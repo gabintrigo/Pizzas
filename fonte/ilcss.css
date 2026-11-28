@@ -1,0 +1,20 @@
+:root{--il-bg:light-dark(#F7ECE2,#251C17);--il-ink:light-dark(#2B211B,#EFE4D6);--il-ac:light-dark(#C2381F,#FF7A5C);--il-sup:light-dark(#FFFFFF,#3A2F28);--il-massa:light-dark(#F2DDB4,#CFAF84);--il-farinha:light-dark(#FFFDF8,#E9E2D6);--il-tom:light-dark(#D4472D,#E0553A);--il-tom2:light-dark(#A9341E,#B9442E);--il-queijo:light-dark(#F8DD8A,#E7C96A);--il-queijo2:light-dark(#E4B94E,#C9A84E);--il-bufala:light-dark(#FFFFFF,#F2EEE6);--il-pep:light-dark(#B8361E,#C8452C);--il-pep2:light-dark(#86301C,#9E3A22);--il-pepd:light-dark(#6E1E10,#5A180C);--il-calab:light-dark(#C9603E,#D06A47);--il-metal:light-dark(#D9DDE2,#6B727B);--il-metal-claro:light-dark(#EEF1F4,#545A62);--il-agua:light-dark(#CDE7F3,#2E5466);--il-vidro:light-dark(#F2F8FB,#33434B);--il-escuro:light-dark(#2B211B,#120D0B);--il-brasa:#F08A3C;--il-madeira:light-dark(#E2B57E,#B88A55);--il-caixa:light-dark(rgba(214,232,240,.8),rgba(120,150,165,.35));--il-tampa:light-dark(#BFD9E6,#4F6B78);--il-etiqueta:#FFF8EE;--il-pano:light-dark(#CFE3D3,#3F6B4C);--il-pele:light-dark(#F1C9A5,#C79C79);--il-covinha:light-dark(rgba(150,100,50,.28),rgba(60,35,15,.45));--il-azul:light-dark(#3C8DBC,#7FC3EA);--il-rucula:light-dark(#4F8A3A,#6FAE57);--il-manj:light-dark(#2F7D46,#58A86F);--il-cartao:light-dark(#E5C9A0,#A88A63);--il-cartao2:light-dark(#D7B88C,#937653);--il-sal:light-dark(#FFFFFF,#F4F4F4);--il-fermento:light-dark(#E9D3A8,#C9AE7E);--il-semola:light-dark(#E2B95F,#D9B562);--il-seco:light-dark(#8E2A18,#A33A22);--il-parm:#FFF6DC;--il-sombra:light-dark(rgba(60,30,10,.09),rgba(0,0,0,.35))}
+.il{display:block;width:100%;height:100%}
+.il .s{fill:none;stroke:var(--il-ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.il .fino{stroke-width:2}.il .grosso{stroke-width:5}.il .ac{stroke:var(--il-ac)}.il .az{stroke:var(--il-azul)}
+.il .brilho{stroke:rgba(255,255,255,.75);stroke-width:3;fill:none}
+.il .tracejado{stroke-dasharray:6 6}.il .tracejado-ac{fill:none;stroke:var(--il-ac);stroke-width:2.5;stroke-dasharray:5 6}
+.il .espiral{stroke:var(--il-tom);stroke-width:7;fill:none}.il .corte{stroke:var(--il-ink);stroke-width:2.5;opacity:.7}
+.il .fino-massa{fill:none;stroke:rgba(120,80,40,.25);stroke-width:2}
+.il .s-pep{stroke:var(--il-pepd);stroke-width:1.5}.il .fino-pep{fill:none;stroke:var(--il-pepd);stroke-width:1.5}
+.il .queijo-fio{stroke:var(--il-queijo2);stroke-width:3}
+.il .f-sup{fill:var(--il-sup)}.il .f-massa{fill:var(--il-massa)}.il .f-farinha{fill:var(--il-farinha)}.il .f-tom{fill:var(--il-tom)}.il .f-tom2{fill:var(--il-tom2)}
+.il .f-queijo{fill:var(--il-queijo)}.il .f-queijo2{fill:var(--il-queijo2)}.il .f-bufala{fill:var(--il-bufala)}.il .f-pep{fill:var(--il-pep)}.il .f-pep2{fill:var(--il-pep2)}.il .f-pepd{fill:var(--il-pepd)}
+.il .f-calab{fill:var(--il-calab)}.il .f-metal{fill:var(--il-metal)}.il .f-metal-claro{fill:var(--il-metal-claro)}.il .f-agua{fill:var(--il-agua)}.il .f-vidro{fill:var(--il-vidro)}
+.il .f-escuro{fill:var(--il-escuro)}.il .f-brasa{fill:var(--il-brasa)}.il .f-madeira{fill:var(--il-madeira)}.il .f-caixa{fill:var(--il-caixa)}.il .f-tampa{fill:var(--il-tampa)}
+.il .f-etiqueta{fill:var(--il-etiqueta)}.il .f-pano{fill:var(--il-pano)}.il .f-pele{fill:var(--il-pele)}.il .f-covinha{fill:var(--il-covinha)}.il .f-rucula{fill:var(--il-rucula)}.il .f-manj{fill:var(--il-manj)}
+.il .f-cartao{fill:var(--il-cartao)}.il .f-cartao2{fill:var(--il-cartao2)}.il .f-sal{fill:var(--il-sal);stroke:var(--il-ink);stroke-width:1}.il .f-fermento{fill:var(--il-fermento)}.il .f-semola{fill:var(--il-semola)}
+.il .f-seco{fill:var(--il-seco)}.il .f-parm{fill:var(--il-parm)}.il .f-sombra{fill:var(--il-sombra)}.il .f-ac{fill:var(--il-ac)}.il .f-raio{fill:#F6C343}
+.il .f-ecra{fill:#1E1A17}.il .f-ecra-claro{fill:var(--il-bg)}
+.il .tx{font:600 15px Inter,system-ui,sans-serif;fill:var(--il-ink)}.il .tx-ac{fill:var(--il-ac)}.il .tx-mut{fill:var(--il-ink);opacity:.62;font-weight:500;font-size:14px}.il .tx-az{fill:var(--il-azul)}
+.il .tx-ecra{font:600 12px "IBM Plex Mono",ui-monospace,monospace;fill:#9BE0A9}.il .tx-chip{fill:#FFF8EE;font-size:13px}.il .tx-et{font:600 12px "IBM Plex Mono",ui-monospace,monospace;fill:#2B211B}.il .grande{font-size:30px}

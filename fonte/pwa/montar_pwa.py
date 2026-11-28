@@ -1,0 +1,96 @@
+"""Monta a app Compras como PWA (pasta site/) a partir da mesma página da versão no Claude.
+
+python3 montar_pwa.py  →  site/index.html, ligacao.js, supabase.js, sw.js, manifest.webmanifest, .nojekyll
+"""
+import hashlib, json, pathlib, re, shutil, sys
+
+D = pathlib.Path(__file__).parent
+SITE = D / "site"
+SITE.mkdir(exist_ok=True)
+h = (D.parent / "compras-hoje.html").read_text(encoding="utf-8")
+
+
+def rep(velho, novo, n=1):
+    global h
+    c = h.count(velho)
+    if c != n:
+        sys.exit("esperava %d, encontrei %d: %r" % (n, c, velho[:90]))
+    h = h.replace(velho, novo)
+
+
+rep('<meta name="claude:viewport-fit-sides" content="cover">\n', "")
+# textos que falavam do Claude
+rep("O Claude lê a foto ou a fatura e tu confirmas tudo antes de entrar no stock.", "A app lê a foto ou a fatura e tu confirmas tudo antes de entrar no stock.")
+rep("O stock guarda-se no Claude. Abre esta página na app do Claude para o ver.", "Sem ligação ao stock. Verifica a internet e abre outra vez.")
+rep("Ler fotos e faturas só funciona com esta página aberta no Claude. Também podes mandar a fatura ao Claude no chat.", "A leitura de fotos e faturas não está disponível agora.")
+rep("A sessão do Claude terminou. Entra outra vez e repete.", "A sessão terminou. Abre a app outra vez, entra e repete.")
+rep("A leitura de fotos não está disponível aqui. Podes mandar a fatura ao Claude no chat.", "A leitura de fotos não está disponível agora.")
+rep("Não consegui abrir o PDF. Tira uma foto à fatura ou manda-a ao Claude no chat.", "Não consegui abrir o PDF. Tira uma foto à fatura.")
+rep("As sugestões vêm do stock, que se guarda no Claude. Abre esta página na app do Claude.", "Sem ligação ao stock. Verifica a internet.")
+rep("As receitas guardam o progresso no Claude. Abre esta página na app do Claude.", "Sem ligação. Verifica a internet.")
+rep("A fermentação guarda-se no Claude. Abre esta página na app do Claude.", "Sem ligação. Verifica a internet.")
+rep("Esta lista guarda-se no Claude. Abre-a na app do Claude para a ver e riscar.", "Sem ligação à lista. Verifica a internet.")
+if "Claude" in h:
+    sys.exit("ainda há «Claude» na página: " + re.search(r".{40}Claude.{40}", h).group(0))
+
+lig = (D / "ligacao.js").read_text(encoding="utf-8")
+supa = (D.parent.parent / "npmdl" / "package" / "dist" / "umd" / "supabase.js").read_text(encoding="utf-8")
+versao = hashlib.sha1((h + lig + supa).encode("utf-8")).hexdigest()[:10]
+
+CABECA = f"""<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Compras">
+<meta name="application-name" content="Compras">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#EDEBE7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D0C0F" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<script src="supabase.js?v={versao}"></script>
+<script src="ligacao.js?v={versao}"></script>
+</head>
+<body>
+"""
+# no ecrã principal a barra de cima do iPhone fica por cima da app: pinta-a com o fundo
+EXTRA = """
+<style>
+body::before{background:var(--bg)}
+html{-webkit-text-size-adjust:100%}
+</style>
+</body>
+</html>
+"""
+(SITE / "index.html").write_text(CABECA + h.strip() + "\n" + EXTRA, encoding="utf-8")
+(SITE / "ligacao.js").write_text(lig, encoding="utf-8")
+(SITE / "supabase.js").write_text(supa, encoding="utf-8")
+(SITE / "sw.js").write_text((D / "sw.js").read_text(encoding="utf-8").replace("__VERSAO__", versao), encoding="utf-8")
+(SITE / "manifest.webmanifest").write_text(json.dumps({
+    "name": "Compras · Fogo & Sabor",
+    "short_name": "Compras",
+    "description": "Lista de compras, stock e testes de massa do Fogo & Sabor.",
+    "lang": "pt-PT",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#EDEBE7",
+    "theme_color": "#EDEBE7",
+    "icons": [
+        {"src": "icone-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": "icone-512.png", "sizes": "512x512", "type": "image/png"},
+        {"src": "icone-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    ],
+}, ensure_ascii=False, indent=2), encoding="utf-8")
+(SITE / ".nojekyll").write_text("", encoding="utf-8")
+(SITE / "LEIA-ME.md").write_text(
+    "# Compras · Fogo & Sabor\n\nApp do iPhone (no ecrã principal) para a lista de compras, o stock e os testes de massa.\n"
+    "Os dados estão no Supabase do Fogo & Sabor (tabela `cs_docs`), com entrada pela conta da app fogo-e-sabor.\n"
+    "Esta pasta é gerada: não editar à mão.\n", encoding="utf-8")
+print("ok", versao, len((SITE / "index.html").read_bytes()))

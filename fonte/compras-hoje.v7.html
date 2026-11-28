@@ -1,0 +1,2183 @@
+<title>Compras e Stock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* VOICE everyday: a list used with one hand in a supermarket aisle, then a pantry count back in the kitchen
+   IDEA a supermarket receipt (talão) you tick off, held over a tomato-red counter; the stock is the same paper, kept
+   PICTURE the receipt itself: every item, its quantity, where to look, with a torn edge
+   COLOUR tomato-red band, white paper, near-black ink, basil green for what is already in the cart
+   TYPE Space Grotesk 700 + Inter, IBM Plex Mono only for quantities and money
+   LAYOUT red band with Lista/Stock switch, title and count; one receipt column up to 720px on every width */
+:root{color-scheme:light dark;--bg:light-dark(#F3ECE1,#141110);--band:light-dark(#C2381F,#82261A);--paper:light-dark(#FFFFFF,#1E1A17);--ink:light-dark(#1E1A17,#F4ECE1);--muted:light-dark(#6B5F56,#B9AB9D);--line:light-dark(#ECE3D7,#332C27);--basil:light-dark(#2E6A3F,#86C796);--chip:light-dark(#F5EBDD,#2A2420);--chipon:light-dark(#1E1A17,#F4ECE1);--chipontx:light-dark(#FFFFFF,#141110);--alert:light-dark(#A3301A,#FF9B85)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--band);z-index:6}
+.wrap{max-width:720px;margin:0 auto}
+.band{background:var(--band);color:#FFF8EE;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 1.4rem);padding-bottom:2.6rem;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.16);margin-bottom:22px}
+.tab{min-height:40px;padding:0 18px;border-radius:99px;border:0;background:transparent;color:#FFE3D8;font:600 15px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab .n{font:500 12px "IBM Plex Mono",ui-monospace,monospace;opacity:.85}
+.tab[aria-selected=true]{background:#FFF8EE;color:var(--band)}
+.tab:focus-visible{outline:3px solid #FFF8EE;outline-offset:2px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{font:700 clamp(32px,7vw,46px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;color:#FFE3D8;font-size:15px}
+.prog{text-align:right}
+.prog b{font:700 30px/1 "Space Grotesk",Inter,sans-serif;white-space:nowrap}
+.prog span{display:inline;margin-left:8px;font-size:14px;color:#FFE3D8}
+@media (max-width:520px){.prog{text-align:left}}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);margin-top:18px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#FFF8EE;border-radius:99px;transition:width .35s}
+.bar.cheio i{background:#9BE0A9}
+.chips{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+.chiprow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chiprow::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--chipon);color:var(--chipontx);border-color:var(--chipon)}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tool{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);font:500 13px Inter,sans-serif;cursor:pointer}
+.tool[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+main{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+.paper{background:var(--paper);margin-top:-18px;border-radius:6px 6px 0 0;box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(40,20,10,.45);padding:8px 0 4px;position:relative}
+.tear{height:14px;background:linear-gradient(135deg,var(--paper) 7px,transparent 0) 0 0/14px 14px repeat-x,linear-gradient(225deg,var(--paper) 7px,transparent 0) 0 0/14px 14px repeat-x}
+.sec{padding:14px 18px 4px}
+.sec h2,.h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0 4px;font:700 19px/1.2 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em}
+.sec h2 small{font:500 13px Inter,sans-serif;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:flex-start;gap:6px;border-top:1px dashed var(--line)}
+li:first-child{border-top:0}
+label.row{flex:1;display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:start;padding:13px 0;cursor:pointer}
+label.row input,label.ck input{position:absolute;opacity:0;pointer-events:none}
+.box{width:28px;height:28px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center;margin-top:1px;transition:background .15s,border-color .15s}
+.box svg{width:16px;height:16px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
+input:checked+.box{background:var(--basil);border-color:var(--basil)}
+input:checked+.box svg{opacity:1;transform:none}
+input:focus-visible+.box{outline:3px solid var(--band);outline-offset:2px}
+.nm{margin:0;font-weight:600;line-height:1.3}
+.nt{margin:3px 0 0;font-size:14px;color:var(--muted)}
+.st{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0}
+.st span{font-size:13px;padding:1px 8px;border-radius:99px;background:var(--chip);color:var(--muted)}
+.q{font:500 14px "IBM Plex Mono",ui-monospace,monospace;white-space:nowrap;color:var(--ink);padding-top:2px}
+li.done .nm{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+li.done .nt,li.done .st{opacity:.55}
+.del{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+li > .del{margin-top:8px}
+li.srow > .del{margin-top:0}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+.add{display:flex;gap:8px;padding:14px 18px 18px;border-top:1px solid var(--line);margin-top:8px}
+.add input,.add select,.fld{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px;width:100%}
+.add input{flex:1}
+.add button,.btn{min-height:46px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--paper);font:600 15px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace!important}
+.msg{margin:0;padding:22px 18px;color:var(--muted);text-align:center}
+.foot{margin:16px 2px 0;font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);max-width:calc(100% - 32px);z-index:30;min-height:46px}
+.toast button{min-height:36px;border:0;border-radius:8px;padding:0 12px;background:var(--paper);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+/* Stock: reading card */
+.ler{padding:14px 18px 16px;border-bottom:1px solid var(--line)}
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.acao{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px/1.25 Inter,sans-serif;text-align:left;cursor:pointer}
+.acao svg{width:28px;height:28px;color:var(--band);margin-bottom:4px}
+.acao small{font:400 13px/1.35 Inter,sans-serif;color:var(--muted)}
+.acao:disabled{opacity:.55;cursor:default}
+.acao:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+@media (max-width:340px){.acoes{grid-template-columns:1fr}}
+.dica{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.erro{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--chip);color:var(--alert);font-size:14px;font-weight:500}
+.lendo{display:flex;gap:14px;align-items:center;margin-top:12px;padding:16px;border-radius:12px;background:var(--bg)}
+.lendo p{margin:0;font-weight:600}
+.lendo small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.lendo .btn{margin-left:auto;min-height:40px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--band);animation:gira .9s linear infinite;flex:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+.thumbs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.thumbs img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none}
+/* Stock: review */
+.revmeta{margin:2px 0 0;color:var(--muted);font-size:14px}
+.rv{display:grid;grid-template-columns:30px 1fr;gap:10px 12px;padding:14px 0;border-top:1px dashed var(--line)}
+.rv:first-child{border-top:0}
+label.ck{display:block;padding-top:8px;cursor:pointer;position:relative}
+.campos{display:grid;gap:8px}
+.l2{display:grid;grid-template-columns:1fr 76px 1fr;gap:8px}
+.fld{min-height:44px;font-size:16px;padding:0 10px}
+select.fld{padding-right:4px}
+.eur{position:relative;display:block}
+.eur input{padding-right:26px}
+.eur i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);pointer-events:none}
+.rv.off .campos{opacity:.4}
+.revt{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 2px;border-top:1px solid var(--line);margin-top:4px;color:var(--muted);font-size:14px}
+.revt b{font:500 17px "IBM Plex Mono",ui-monospace,monospace;color:var(--ink)}
+.revf{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.revf .btn:first-child{flex:1}
+/* Stock: list */
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px 0}
+.shead .h2{margin:0}
+li.srow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0}
+.meta{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.qbox{display:flex;align-items:center;gap:4px}
+.stp{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 20px/1 Inter,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.stp:disabled{opacity:.35;cursor:default}
+select.cf{background:transparent;color:var(--muted)}
+.qv{min-width:66px;text-align:center;font:500 15px "IBM Plex Mono",ui-monospace,monospace;background:transparent;border:0;color:var(--ink);cursor:pointer;padding:8px 4px;border-radius:8px;white-space:nowrap}
+.qv:hover{background:var(--chip)}
+.qin{width:86px;min-height:38px;text-align:center;font:500 16px "IBM Plex Mono",ui-monospace,monospace;border:1.5px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink)}
+.acabou{display:flex;align-items:center;gap:8px;margin:7px 0 0;flex-wrap:wrap}
+.tag0{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--band);color:#FFF8EE}
+.mini{min-height:34px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer}
+li.zero .nm{color:var(--muted)}
+li.zero .qv{color:var(--muted)}
+.sadd{display:grid;grid-template-columns:1fr 84px 72px auto}
+@media (max-width:480px){.sadd{grid-template-columns:1fr 1fr auto}.sadd #sNome{grid-column:1/-1}}
+@media (max-width:400px){.stp{width:36px;height:36px}.qv{min-width:58px}.tab{padding:0 13px}}
+/* Pizzas */
+.pzsec{padding:14px 18px 6px}
+.pzint{margin:0 0 2px;color:var(--muted);font-size:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin:12px 0}
+.ctop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctop h3{flex:1 1 auto;margin:0;font:700 18px/1.2 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em}
+.da{flex:none;font:500 13px "IBM Plex Mono",ui-monospace,monospace;color:var(--basil);white-space:nowrap}
+.da.nao{color:var(--alert)}
+.cnota{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.tags span{font-size:13px;font-weight:500;padding:2px 9px;border-radius:99px;background:var(--chip)}
+.ings{margin-top:8px}
+.ing{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;min-height:42px;padding:3px 0;border-top:1px dashed var(--line);font-size:14px}
+.ing:first-child{border-top:0}
+.ing .r{color:var(--muted)}
+.ing .it{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ing.falta .it{color:var(--alert);font-weight:500}
+.ing select{width:100%;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Inter,sans-serif;padding:0 4px}
+.ing .g{font:500 14px "IBM Plex Mono",ui-monospace,monospace;white-space:nowrap;text-align:right;min-width:42px}
+.cacoes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cacoes .btn{min-height:44px}
+.cacoes .btn:first-child{flex:1}
+li.feita{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;font-size:15px}
+li.feita time{font:500 13px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);margin-right:10px}
+details.mais{border-top:1px solid var(--line);padding:0 18px}
+details.mais summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:58px;font:700 18px/1.2 "Space Grotesk",Inter,sans-serif}
+details.mais summary::-webkit-details-marker{display:none}
+details.mais summary small{font:500 13px Inter,sans-serif;color:var(--muted)}
+details.mais summary::after{content:"+";margin-left:auto;font:400 24px/1 Inter,sans-serif;color:var(--muted)}
+details.mais[open] summary::after{content:"−"}
+details.mais summary:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+details.mais > div{padding-bottom:12px}
+.gramas{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.gr{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;min-height:46px}
+.gr input{width:76px;min-height:40px;text-align:right;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px "IBM Plex Mono",ui-monospace,monospace;padding:0 8px}
+@media (max-width:420px){.gramas{grid-template-columns:1fr}.ing{grid-template-columns:74px 1fr auto}}
+/* Passo a passo */
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--chip);margin:2px 0 4px}
+.segb{flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 15px Inter,sans-serif;cursor:pointer}
+.segb[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.segb:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+.h2.pzh{justify-content:flex-start;margin-top:18px}
+.nb{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--band);color:#FFF8EE;font:700 14px/1 "Space Grotesk",Inter,sans-serif;flex:none}
+.ptxt{margin:4px 0 8px;color:var(--muted);font-size:14px}
+.ptxt b{color:var(--ink);font-weight:600}
+details.tarefa{border:1px solid var(--line);border-radius:14px;margin:10px 0}
+details.tarefa summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 14px;font:700 17px/1.25 "Space Grotesk",Inter,sans-serif}
+details.tarefa summary::-webkit-details-marker{display:none}
+details.tarefa summary:focus-visible{outline:3px solid var(--band);outline-offset:-3px;border-radius:14px}
+details.tarefa summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 2px 0 0}
+details.tarefa[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.tsub{display:block;font:400 13px/1.35 Inter,sans-serif;color:var(--muted);margin-top:2px}
+.pr{margin-left:auto;font:500 13px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);white-space:nowrap}
+.pr.ok{color:var(--basil)}
+ul.passos{padding:0 14px 4px;border-top:1px solid var(--line)}
+label.prow{flex:1;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;padding:11px 0;cursor:pointer;position:relative}
+label.prow input{position:absolute;opacity:0;pointer-events:none}
+.ptexto{font-size:15px;line-height:1.45}
+.ptexto b{font-weight:600}
+.pnum{font:500 12px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);margin-right:7px}
+ul.passos li.done .ptexto{color:var(--muted)}
+ul.passos li.done .ptexto b{color:var(--muted)}
+.frio{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px 14px;border-top:1px solid var(--line);font-size:14px}
+.frio input{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px "IBM Plex Mono",ui-monospace,monospace;padding:0 8px;margin-left:6px}
+.agenda{flex-basis:100%;color:var(--muted);font-size:13px}
+.dias{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:8px 0 4px;padding-bottom:2px}
+.dia{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.dia[aria-pressed=true]{background:var(--chipon);color:var(--chipontx);border-color:var(--chipon)}
+.dia .ok{color:var(--basil)}
+.dia[aria-pressed=true] .ok{color:inherit}
+.bolas{margin:8px 0 0;font-size:15px}
+.bolas b{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:500}
+.tacao{padding:0 14px 14px}
+.tacao .btn{width:100%}
+.okmsg{margin:0;color:var(--basil);font-weight:600;font-size:14px}
+/* Lista de receitas */
+ul.sel{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:8px 0 6px}
+ul.sel li{display:block;border-top:1px solid var(--line)}
+ul.sel li:first-child{border-top:0}
+.selb{width:100%;display:grid;grid-template-columns:42px 1fr 14px;gap:12px;align-items:center;min-height:68px;padding:12px 14px;border:0;background:transparent;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.selb:hover{background:var(--bg)}
+.selb:focus-visible{outline:3px solid var(--band);outline-offset:-3px}
+.lt{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--chip);color:var(--ink);font:700 18px/1 "Space Grotesk",Inter,sans-serif}
+.lt.ok{background:var(--basil);color:var(--paper)}
+.lt.sm{font-size:14px}
+.lt.pz svg{width:24px;height:24px;color:var(--band)}
+.sx{display:block;min-width:0}
+.tt{display:block;font-weight:600;line-height:1.25}
+.ss{display:block;font-size:13px;line-height:1.35;color:var(--muted);margin-top:2px}
+.chev{width:9px;height:9px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg)}
+/* Janela da receita */
+.wiz{position:fixed;inset:0;z-index:20;background:rgba(20,12,8,.55);display:flex;justify-content:center;align-items:stretch}
+.wizbox{width:100%;max-width:600px;height:100%;display:flex;flex-direction:column;background:var(--paper);color:var(--ink)}
+@media (min-width:700px){.wiz{align-items:center;padding:24px}.wizbox{height:min(820px,calc(100dvh - 48px));border-radius:20px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);overflow:hidden}}
+.wizh{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.wizx{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 26px/1 Inter,sans-serif;cursor:pointer}
+.wizx:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+.wizt{flex:1;min-width:0}
+.wizk{margin:0;font:500 12px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wizt h2{margin:2px 0 0;font:700 19px/1.2 "Space Grotesk",Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wizpill{flex:none;font:500 14px "IBM Plex Mono",ui-monospace,monospace;padding:7px 11px;border-radius:99px;background:var(--band);color:#FFF8EE}
+.wizpill.fim{background:var(--basil);color:var(--paper)}
+.wizbar{height:5px;margin:0 16px;border-radius:99px;background:var(--line);overflow:hidden}
+.wizbar i{display:block;height:100%;width:0;background:var(--band);border-radius:99px;transition:width .3s}
+.wizc{flex:1;overflow-y:auto;padding:24px 22px 18px;overscroll-behavior:contain}
+.wizf{display:flex;gap:10px;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:1px solid var(--line);background:var(--paper)}
+.wizf .btn{min-height:56px;border-radius:14px;font-size:17px}
+.wizf .btn.prim{flex:1}
+.wizf .btn.ant{width:56px;padding:0;font-size:26px;flex:none}
+.esec{margin:0 0 4px;font:600 12px Inter,sans-serif;color:var(--band);text-transform:uppercase;letter-spacing:.06em}
+.enum{margin:0;font:500 14px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)}
+.eh{margin:6px 0 10px;font:700 26px/1.15 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em}
+.egrande{margin:14px 0 4px;font:700 clamp(44px,13vw,72px)/1.02 "Space Grotesk",Inter,sans-serif;letter-spacing:-.03em;color:var(--band);overflow-wrap:anywhere}
+.egrande.menor{font-size:clamp(32px,9vw,50px)}
+body.wizon .toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.etxt{margin:14px 0 0;font-size:clamp(20px,5.6vw,25px);line-height:1.42}
+.etxt b{font-weight:700}
+.etimer{display:flex;align-items:center;gap:14px;margin-top:26px;padding:14px 14px 14px 18px;border-radius:16px;background:var(--bg)}
+.etimer b{font:500 34px/1 "IBM Plex Mono",ui-monospace,monospace}
+.etimer span{color:var(--muted);font-size:14px}
+.etimer .btn{margin-left:auto;min-height:48px}
+.etimer.corre b{color:var(--band)}
+.etimer.fim{background:var(--basil);color:var(--paper)}
+.etimer.fim span{color:inherit;font-weight:600}
+ul.prep li{border-top:1px dashed var(--line)}
+ul.prep li:first-child{border-top:0}
+ul.prep .ptexto{font-size:17px}
+.est{display:block;font-size:13px;margin-top:2px;color:var(--muted)}
+.est.ok{color:var(--basil)}
+.est.pouco,.est.falta{color:var(--alert);font-weight:500}
+.rok{text-align:center;padding:6px 0 4px}
+.rcheck{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--basil);color:var(--paper);font:700 30px/1 Inter,sans-serif}
+.rcheck.aviso{background:var(--alert)}
+.rok h3{margin:12px 0 2px;font:700 26px/1.15 "Space Grotesk",Inter,sans-serif}
+.rhora{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 4px;font-size:15px}
+.rhora input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:17px "IBM Plex Mono",ui-monospace,monospace;padding:0 10px}
+.rh{margin:20px 0 6px;font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+ul.rprov li{display:grid;grid-template-columns:58px 1fr;gap:2px 10px;padding:9px 0;border-top:1px dashed var(--line)}
+ul.rprov li:first-child{border-top:0}
+ul.rprov b{font:600 15px "IBM Plex Mono",ui-monospace,monospace;grid-row:span 2}
+ul.rprov span{font-weight:600}
+ul.rprov small{color:var(--muted);font-size:13px}
+.rbloco{margin:16px 0 0}
+.rbloco .btn{width:100%;min-height:50px}
+.linkb{display:block;margin:22px auto 4px;border:0;background:transparent;color:var(--muted);font:500 14px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.spin{animation-duration:2.4s}}
+:root{--il-bg:light-dark(#F7ECE2,#251C17);--il-ink:light-dark(#2B211B,#EFE4D6);--il-ac:light-dark(#C2381F,#FF7A5C);--il-sup:light-dark(#FFFFFF,#3A2F28);--il-massa:light-dark(#F2DDB4,#CFAF84);--il-farinha:light-dark(#FFFDF8,#E9E2D6);--il-tom:light-dark(#D4472D,#E0553A);--il-tom2:light-dark(#A9341E,#B9442E);--il-queijo:light-dark(#F8DD8A,#E7C96A);--il-queijo2:light-dark(#E4B94E,#C9A84E);--il-bufala:light-dark(#FFFFFF,#F2EEE6);--il-pep:light-dark(#B8361E,#C8452C);--il-pep2:light-dark(#86301C,#9E3A22);--il-pepd:light-dark(#6E1E10,#5A180C);--il-calab:light-dark(#C9603E,#D06A47);--il-metal:light-dark(#D9DDE2,#6B727B);--il-metal-claro:light-dark(#EEF1F4,#545A62);--il-agua:light-dark(#CDE7F3,#2E5466);--il-vidro:light-dark(#F2F8FB,#33434B);--il-escuro:light-dark(#2B211B,#120D0B);--il-brasa:#F08A3C;--il-madeira:light-dark(#E2B57E,#B88A55);--il-caixa:light-dark(rgba(214,232,240,.8),rgba(120,150,165,.35));--il-tampa:light-dark(#BFD9E6,#4F6B78);--il-etiqueta:#FFF8EE;--il-pano:light-dark(#CFE3D3,#3F6B4C);--il-pele:light-dark(#F1C9A5,#C79C79);--il-covinha:light-dark(rgba(150,100,50,.28),rgba(60,35,15,.45));--il-azul:light-dark(#3C8DBC,#7FC3EA);--il-rucula:light-dark(#4F8A3A,#6FAE57);--il-manj:light-dark(#2F7D46,#58A86F);--il-cartao:light-dark(#E5C9A0,#A88A63);--il-cartao2:light-dark(#D7B88C,#937653);--il-sal:light-dark(#FFFFFF,#F4F4F4);--il-fermento:light-dark(#E9D3A8,#C9AE7E);--il-semola:light-dark(#E2B95F,#D9B562);--il-seco:light-dark(#8E2A18,#A33A22);--il-parm:#FFF6DC;--il-sombra:light-dark(rgba(60,30,10,.09),rgba(0,0,0,.35))}
+.il{display:block;width:100%;height:100%}
+.il .s{fill:none;stroke:var(--il-ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.il .fino{stroke-width:2}.il .grosso{stroke-width:5}.il .ac{stroke:var(--il-ac)}.il .az{stroke:var(--il-azul)}
+.il .brilho{stroke:rgba(255,255,255,.75);stroke-width:3;fill:none}
+.il .tracejado{stroke-dasharray:6 6}.il .tracejado-ac{fill:none;stroke:var(--il-ac);stroke-width:2.5;stroke-dasharray:5 6}
+.il .espiral{stroke:var(--il-tom);stroke-width:7;fill:none}.il .corte{stroke:var(--il-ink);stroke-width:2.5;opacity:.7}
+.il .fino-massa{fill:none;stroke:rgba(120,80,40,.25);stroke-width:2}
+.il .s-pep{stroke:var(--il-pepd);stroke-width:1.5}.il .fino-pep{fill:none;stroke:var(--il-pepd);stroke-width:1.5}
+.il .queijo-fio{stroke:var(--il-queijo2);stroke-width:3}
+.il .f-sup{fill:var(--il-sup)}.il .f-massa{fill:var(--il-massa)}.il .f-farinha{fill:var(--il-farinha)}.il .f-tom{fill:var(--il-tom)}.il .f-tom2{fill:var(--il-tom2)}
+.il .f-queijo{fill:var(--il-queijo)}.il .f-queijo2{fill:var(--il-queijo2)}.il .f-bufala{fill:var(--il-bufala)}.il .f-pep{fill:var(--il-pep)}.il .f-pep2{fill:var(--il-pep2)}.il .f-pepd{fill:var(--il-pepd)}
+.il .f-calab{fill:var(--il-calab)}.il .f-metal{fill:var(--il-metal)}.il .f-metal-claro{fill:var(--il-metal-claro)}.il .f-agua{fill:var(--il-agua)}.il .f-vidro{fill:var(--il-vidro)}
+.il .f-escuro{fill:var(--il-escuro)}.il .f-brasa{fill:var(--il-brasa)}.il .f-madeira{fill:var(--il-madeira)}.il .f-caixa{fill:var(--il-caixa)}.il .f-tampa{fill:var(--il-tampa)}
+.il .f-etiqueta{fill:var(--il-etiqueta)}.il .f-pano{fill:var(--il-pano)}.il .f-pele{fill:var(--il-pele)}.il .f-covinha{fill:var(--il-covinha)}.il .f-rucula{fill:var(--il-rucula)}.il .f-manj{fill:var(--il-manj)}
+.il .f-cartao{fill:var(--il-cartao)}.il .f-cartao2{fill:var(--il-cartao2)}.il .f-sal{fill:var(--il-sal);stroke:var(--il-ink);stroke-width:1}.il .f-fermento{fill:var(--il-fermento)}.il .f-semola{fill:var(--il-semola)}
+.il .f-seco{fill:var(--il-seco)}.il .f-parm{fill:var(--il-parm)}.il .f-sombra{fill:var(--il-sombra)}.il .f-ac{fill:var(--il-ac)}.il .f-raio{fill:#F6C343}
+.il .f-ecra{fill:#1E1A17}.il .f-ecra-claro{fill:var(--il-bg)}
+.il .tx{font:600 15px Inter,system-ui,sans-serif;fill:var(--il-ink)}.il .tx-ac{fill:var(--il-ac)}.il .tx-mut{fill:var(--il-ink);opacity:.62;font-weight:500;font-size:14px}.il .tx-az{fill:var(--il-azul)}
+.il .tx-ecra{font:600 12px "IBM Plex Mono",ui-monospace,monospace;fill:#9BE0A9}.il .tx-chip{fill:#FFF8EE;font-size:13px}.il .tx-et{font:600 12px "IBM Plex Mono",ui-monospace,monospace;fill:#2B211B}.il .grande{font-size:30px}
+
+/* ===== Evolução do design ===== */
+:root{--acc:light-dark(#C2381F,#FF7A5C);--band2:light-dark(#9E2B16,#5A190F)}
+.band{background:linear-gradient(160deg,var(--band) 0%,var(--band2) 100%)}
+.paper{border-radius:20px;box-shadow:0 1px 2px rgba(30,15,5,.05),0 24px 48px -32px rgba(40,20,10,.45);padding:6px 0}
+.tear{display:none}
+.foot{margin-top:18px}
+.ti{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tab .tl{line-height:1}
+.h2t{display:inline-flex;align-items:center;gap:10px}
+.ci{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--chip);color:var(--acc);flex:none}
+.ci svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.prox{position:relative;margin:14px 0 6px;padding:18px 18px 16px;border-radius:20px;color:#FFF8EE;background:radial-gradient(120% 140% at 100% 0%,#E2563A 0%,#C2381F 45%,#8E2614 100%);box-shadow:0 18px 36px -24px rgba(140,40,20,.8);overflow:hidden}
+.prox .pk{margin:0;font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.88}
+.prox h3{position:relative;margin:6px 0 2px;font:700 22px/1.2 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em}
+.prox .ps{position:relative;margin:0;font-size:15px;opacity:.94}
+.prox .ps b{font:500 16px "IBM Plex Mono",ui-monospace,monospace}
+.prox .pxb{position:relative;margin-top:14px;background:#FFF8EE;color:#9E2B16;min-height:46px;border-radius:12px;padding:0 18px}
+.prox .pdec{position:absolute;right:-14px;bottom:-22px;width:132px;height:132px;opacity:.16;fill:none;stroke:#FFF8EE;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.ehero{width:100%;margin:-4px 0 18px;border-radius:20px;background:var(--il-bg);aspect-ratio:16/10;max-height:34vh;overflow:hidden}
+.esec2{color:var(--acc);font:600 12px Inter,sans-serif;margin-right:8px;text-transform:uppercase;letter-spacing:.05em}
+.egrande{margin:10px 0 2px;font-size:clamp(36px,10.5vw,58px);color:var(--acc)}
+.egrande.menor{font-size:clamp(28px,8vw,44px)}
+.etxt{margin-top:10px;font-size:clamp(18px,5vw,22px)}
+.wizbar i{background:var(--acc)}
+.esec{color:var(--acc)}
+@keyframes wizIn{from{opacity:0;transform:translateX(var(--dx,18px))}to{opacity:1;transform:none}}
+.wizc.mudou{animation:wizIn .22s ease-out}
+@media (prefers-reduced-motion:reduce){.wizc.mudou{animation:none}}
+@media (max-width:760px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;display:flex;gap:4px;padding:6px max(10px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));border-radius:0;background:var(--paper);box-shadow:0 -1px 0 var(--line),0 -14px 30px -22px rgba(0,0,0,.4)}
+  .tab{position:relative;flex:1;flex-direction:column;justify-content:center;gap:4px;min-height:56px;padding:6px 0 4px;border-radius:14px;background:transparent;color:var(--muted);font:600 12px Inter,sans-serif}
+  .tab .ti{width:24px;height:24px}
+  .tab[aria-selected=true]{background:var(--chip);color:var(--acc)}
+  .tab:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+  .tab .n{position:absolute;top:3px;left:calc(50% + 9px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#FFF8EE;font:600 10px/18px "IBM Plex Mono",ui-monospace,monospace;opacity:1;text-align:center}
+  .tab .n:empty{display:none}
+  .band{padding-top:calc(env(safe-area-inset-top,0px) + 1.8rem)}
+  main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  body.wizon .toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Secções">
+      <button type="button" class="tab" role="tab" id="tabLista" data-t="lista" aria-controls="pLista" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span class="tl">Lista</span> <span class="n" id="nLista"></span></button>
+      <button type="button" class="tab" role="tab" id="tabStock" data-t="stock" aria-controls="pStock" aria-selected="false" tabindex="-1"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span class="tl">Stock</span> <span class="n" id="nStock"></span></button>
+      <button type="button" class="tab" role="tab" id="tabPizzas" data-t="pizzas" aria-controls="pPizzas" aria-selected="false" tabindex="-1"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.6 0 6.9 1.3 8.6 3.5L12 20.5 3.4 7c1.7-2.2 5-3.5 8.6-3.5z"/><circle cx="10" cy="9" r="1.1"/><circle cx="14.2" cy="10.6" r="1.1"/><circle cx="12" cy="14.2" r="1"/></svg><span class="tl">Pizzas</span> <span class="n" id="nPizzas"></span></button>
+    </div>
+    <div class="head" id="headLista">
+      <div>
+        <h1>Compras de hoje</h1>
+        <p class="sub">Sexta, 27 de novembro · teste das 3 massas</p>
+      </div>
+      <div class="prog" aria-live="polite"><b id="cont">0 de 0</b><span id="contTx">no carrinho</span></div>
+    </div>
+    <div class="bar" id="bar"><i id="barI"></i></div>
+    <div class="head" id="headStock" hidden>
+      <div>
+        <h1>Stock</h1>
+        <p class="sub">O que já tens na cozinha</p>
+      </div>
+      <div class="prog" aria-live="polite"><b id="sCont">0</b><span id="sContTx">produtos</span></div>
+    </div>
+    <div class="head" id="headPizzas" hidden>
+      <div>
+        <h1>Pizzas</h1>
+        <p class="sub">Para os testes, com o que há no stock</p>
+      </div>
+      <div class="prog" aria-live="polite"><b id="pzCont">0</b><span>feitas hoje</span></div>
+    </div>
+  </div>
+</header>
+
+<div id="pLista" role="tabpanel" aria-labelledby="tabLista">
+  <nav class="chips" aria-label="Filtrar por loja">
+    <div class="wrap">
+      <div class="chiprow" id="lojas"></div>
+      <div class="tools">
+        <button type="button" class="tool" id="esconder" aria-pressed="false">Esconder o que já está no carrinho</button>
+        <button type="button" class="tool" id="editar" aria-pressed="false">Editar lista</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <div class="wrap">
+      <section class="paper" aria-label="Lista de compras">
+        <div id="lista"><p class="msg" id="msg">A abrir a lista…</p></div>
+        <form class="add" id="addForm" autocomplete="off">
+          <label for="novo" style="position:absolute;left:-9999px">Juntar artigo</label>
+          <input id="novo" placeholder="Juntar à lista… (ex.: rúcula)" maxlength="80">
+          <button type="submit">Juntar</button>
+        </form>
+      </section>
+      <div class="tear" aria-hidden="true"></div>
+      <p class="foot">Toca num artigo para o pôr no carrinho. A lista fica guardada e é a mesma no telemóvel e no computador. As lojas são onde é mais provável encontrar.</p>
+    </div>
+  </main>
+</div>
+
+<div id="pStock" role="tabpanel" aria-labelledby="tabStock" hidden>
+  <main>
+    <div class="wrap">
+      <section class="paper" aria-label="Stock">
+        <div class="ler" id="ler"></div>
+        <div id="stockLista"><p class="msg">A abrir o stock…</p></div>
+        <form class="add sadd" id="sAdd" autocomplete="off">
+          <label for="sNome" style="position:absolute;left:-9999px">Nome do produto</label>
+          <input id="sNome" placeholder="Juntar à mão… (ex.: sal fino)" maxlength="80">
+          <label for="sQtd" style="position:absolute;left:-9999px">Quantidade</label>
+          <input id="sQtd" class="num" inputmode="decimal" placeholder="Qtd" maxlength="10">
+          <label for="sUni" style="position:absolute;left:-9999px">Unidade</label>
+          <select id="sUni"><option value="kg">kg</option><option value="L">L</option><option value="un">un.</option></select>
+          <button type="submit">Juntar</button>
+        </form>
+      </section>
+      <div class="tear" aria-hidden="true"></div>
+      <p class="foot">O Claude lê a foto ou a fatura e tu confirmas tudo antes de entrar no stock. O custo fica guardado por kg, litro ou unidade, para depois fazermos o food cost.</p>
+    </div>
+  </main>
+  <input type="file" id="fFatura" class="vh" accept="image/*,application/pdf" multiple tabindex="-1" aria-hidden="true">
+  <input type="file" id="fFotos" class="vh" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+</div>
+
+<div id="pPizzas" role="tabpanel" aria-labelledby="tabPizzas" hidden>
+  <main>
+    <div class="wrap">
+      <section class="paper" aria-label="Pizzas">
+        <div class="pzsec">
+          <div class="seg" role="group" aria-label="O que ver">
+            <button type="button" class="segb" data-v="passos" aria-pressed="true">Passo a passo</button>
+            <button type="button" class="segb" data-v="sug" aria-pressed="false">Sugestões</button>
+          </div>
+          <div id="pzPassos"></div>
+          <div id="pzSug" hidden>
+            <p class="pzint">Em cada teste muda só uma coisa. A base é sempre a que conheces melhor: queijo e pepperoni.</p>
+            <div id="pzTestes"><p class="msg">A abrir o stock…</p></div>
+          </div>
+        </div>
+        <div class="pzsec" id="pzRefSec" hidden><h2 class="h2">Pizzas simples</h2><div id="pzRef"></div></div>
+        <details class="mais" id="dOutras" hidden><summary>Outras com o que tens <small id="nOutras"></small></summary><div id="pzOutras"></div></details>
+        <div class="pzsec" id="pzFeitas" hidden></div>
+        <details class="mais" id="dGramas"><summary>Gramas por pizza</summary><div><p class="dica" style="margin:0 0 6px">Por bola de 160 g, numa pizza ou em 3 minis. Muda aqui se a tua equipa usar outras quantidades.</p><div class="gramas" id="pzGramas"></div></div></details>
+      </section>
+      <div class="tear" aria-hidden="true"></div>
+      <p class="foot">Os passos ficam marcados no telemóvel e no computador. O último passo de cada massa e o «Fiz uma» descontam do stock; se te enganares, desmarca ou carrega em Desfazer.</p>
+    </div>
+  </main>
+</div>
+
+<div class="wiz" id="wiz" role="dialog" aria-modal="true" aria-labelledby="wizTit" hidden>
+  <div class="wizbox">
+    <header class="wizh">
+      <button type="button" class="wizx" id="wizFechar" aria-label="Fechar a receita">×</button>
+      <div class="wizt"><p class="wizk" id="wizK"></p><h2 id="wizTit"></h2></div>
+      <span class="wizpill" id="wizPill" hidden></span>
+    </header>
+    <div class="wizbar"><i id="wizBarI"></i></div>
+    <div class="wizc" id="wizC"></div>
+    <footer class="wizf" id="wizF"></footer>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden role="status"><span id="toastTx"></span><button type="button" id="undo">Desfazer</button></div>
+
+<script>
+{
+const CATS = [["massa","Massas · teste das 3 farinhas"],["molho","Molho"],["queijo","Queijo"],["recheios","Recheios"],["material","Material"],["outros","Outros"]];
+const SCAT = [["massa","Massas"],["molho","Molho"],["queijo","Queijo"],["recheios","Recheios"],["material","Material"],["outros","Outros"]];
+const CATKEYS = SCAT.map((c) => c[0]);
+const UNI = ["kg","L","un"];
+const LOJAS = ["Todas","Continente","Auchan","Mercadona","Lidl","Aldi","Makro","Recheio","Worten"];
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICONE_CAT = {
+  massa: '<path d="M12 21V9"/><path d="M12 9C10 8 9 6 9 3.5c2 .3 3 2.5 3 5.5zM12 9c2-1 3-3 3-5.5-2 .3-3 2.5-3 5.5zM12 14c-2-1-3.5-3-3.5-5.2 2 .4 3.5 2.4 3.5 5.2zM12 14c2-1 3.5-3 3.5-5.2-2 .4-3.5 2.4-3.5 5.2z"/>',
+  molho: '<circle cx="12" cy="13.5" r="7"/><path d="M12 6.5V3.5M9 7l3-1.2L15 7"/>',
+  queijo: '<path d="M3 17.5 16.5 8 21 11v6.5z"/><path d="M3 17.5h18"/><circle cx="9.5" cy="15" r="1"/><circle cx="15" cy="13.8" r="1.2"/>',
+  recheios: '<circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="1.2"/><circle cx="14.5" cy="11" r="1.1"/><circle cx="11.5" cy="15" r="1.2"/>',
+  material: '<path d="M5 20l6.5-6.5"/><path d="M14.5 3.5c3.3 0 6 2.7 6 6 0 2-1.5 3.3-3.5 3.3-2.6 0-6-3.6-6-6 0-2 1.5-3.3 3.5-3.3z"/>',
+  outros: '<path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 8a3 3 0 0 1 6 0"/>'
+};
+const iconeCat = (c) => '<span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24">' + (ICONE_CAT[c] || ICONE_CAT.outros) + "</svg></span>";
+const ICON_FAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21V3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8h6M9 11.5h6M9 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const ICON_CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.3" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+const PISTAS = [
+  ["massa", /farinha|fermento|semola|\bsal\b|levedura/],
+  ["molho", /tomate|pelati|passata|azeite|manjeric|oregao|alho|pimenta/],
+  ["queijo", /mozzarella|mozarela|queijo|grana|parmes|burrata|fior di latte|ricotta|pecorino/],
+  ["recheios", /pepperoni|chourico|linguica|calabresa|salame|fiambre|presunto|bacon|cherry|cogumel|cebola|pimento|azeitona|rucula|atum|frango/],
+  ["material", /batedeira|fatiadora|caixa|etiqueta|balanca|raspa|\baro\b|pelicula|marcador|fita|tabuleiro|termometro|luva|papel|recipiente/]
+];
+
+let items = [], filtro = "Todas", esconder = false, editar = false, db = null, carregado = false, soLeitura = false, desfazer = null, toastT = 0;
+let tab = "lista", stock = [], sCarregado = false, sEditar = false, editandoId = null, sErro = "";
+let sample = null, imgCaps = null, leitura = "aguardar", lendo = null, revisao = null, lerMsg = "";
+const otim = {}, fila = {};
+try {
+  filtro = localStorage.getItem("compras.filtro") || "Todas";
+  esconder = localStorage.getItem("compras.esconder") === "1";
+  const t = localStorage.getItem("compras.tab");
+  tab = ["lista", "stock", "pizzas"].includes(t) ? t : "lista";
+} catch (e) {}
+if (!LOJAS.includes(filtro)) filtro = "Todas";
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const fmtN = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 2 });
+const fmtE = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" });
+const fmtE0 = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const arred = (x) => Math.round(x * 1000) / 1000;
+const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const chave = (nome, uni) => norm(nome) + "|" + uni;
+function num(v) {
+  if (typeof v === "number") return Number.isFinite(v) ? v : NaN;
+  let s = String(v ?? "").replace(/[^\d,.\-]/g, "");
+  if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "");
+  const n = parseFloat(s.replace(",", "."));
+  return Number.isFinite(n) ? n : NaN;
+}
+function fmtQ(q, u) {
+  if (u === "kg" && q > 0 && q < 1) return fmtN.format(Math.round(q * 1000)) + " g";
+  if (u === "L" && q > 0 && q < 1) return fmtN.format(Math.round(q * 1000)) + " ml";
+  return fmtN.format(q) + " " + (u === "un" ? "un." : u);
+}
+const paraInput = (v) => (Number.isFinite(v) ? String(arred(v)).replace(".", ",") : "");
+function dataCurta(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+  return m ? Number(m[3]) + " " + MESES[Number(m[2]) - 1] : "";
+}
+function hojeISO() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function adivinhar(nome) { const n = norm(nome); for (const [c, re] of PISTAS) if (re.test(n)) return c; return "outros"; }
+const catDe = (s) => (CATKEYS.includes(s.cat) ? s.cat : "outros");
+const qtdDe = (s) => (s.id in otim ? otim[s.id] : (Number.isFinite(num(s.qtd)) ? num(s.qtd) : 0));
+
+/* ---------- Avisos e erros ---------- */
+function aviso(t, fn) {
+  $("#toastTx").textContent = t;
+  desfazer = fn;
+  $("#undo").hidden = !fn;
+  $("#toast").hidden = false;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { $("#toast").hidden = true; desfazer = null; }, 6000);
+}
+function falhou(e) {
+  if (e && e.code === "invalid_argument") { soLeitura = true; render(); renderStock(); renderFeitas(); aviso("Isto só se pode ver, não alterar.", null); }
+  else if (e && e.code === "quota_exceeded") aviso("Não há mais espaço para guardar. Apaga alguns produtos.", null);
+  else aviso("Não guardou. Tenta outra vez.", null);
+}
+
+/* ---------- Separadores ---------- */
+const TABS = ["lista", "stock", "pizzas"];
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+function mostrarTab(t, foco) {
+  tab = TABS.includes(t) ? t : "lista";
+  guardar("compras.tab", tab);
+  for (const k of TABS) {
+    const b = $("#tab" + cap(k));
+    b.setAttribute("aria-selected", k === tab);
+    b.tabIndex = k === tab ? 0 : -1;
+    $("#p" + cap(k)).hidden = k !== tab;
+    $("#head" + cap(k)).hidden = k !== tab;
+  }
+  $("#bar").hidden = tab !== "lista";
+  if (foco) $("#tab" + cap(tab)).focus();
+}
+function contTabs() {
+  const feitos = items.filter((i) => i.feito).length;
+  $("#nLista").textContent = items.length ? feitos + "/" + items.length : "";
+  $("#nStock").textContent = stock.length ? String(stock.filter((s) => qtdDe(s) > 0).length) : "";
+  const fh = feitasHoje().reduce((t, f) => t + (num(f.vezes) > 0 ? num(f.vezes) : 1), 0);
+  $("#nPizzas").textContent = fh ? String(fh) : "";
+}
+
+/* ---------- Lista de compras ---------- */
+function msg(t) { $("#lista").innerHTML = '<p class="msg">' + esc(t) + "</p>"; }
+function chips() {
+  $("#lojas").innerHTML = LOJAS.map((l) => '<button type="button" class="chip" data-l="' + esc(l) + '" aria-pressed="' + (l === filtro) + '">' + esc(l) + "</button>").join("");
+  $("#esconder").setAttribute("aria-pressed", esconder);
+  $("#editar").setAttribute("aria-pressed", editar);
+}
+function contagem() {
+  const total = items.length, feitos = items.filter((i) => i.feito).length;
+  $("#cont").textContent = feitos + " de " + total;
+  $("#contTx").textContent = total && feitos === total ? "Está tudo. Boas massas!" : "no carrinho";
+  $("#barI").style.width = (total ? Math.round((feitos / total) * 100) : 0) + "%";
+  $("#bar").classList.toggle("cheio", total > 0 && feitos === total);
+  contTabs();
+}
+function visivel(i) {
+  const lojas = Array.isArray(i.lojas) ? i.lojas : [];
+  if (esconder && i.feito) return false;
+  return filtro === "Todas" || lojas.length === 0 || lojas.includes(filtro);
+}
+function linha(i) {
+  const lojas = Array.isArray(i.lojas) && i.lojas.length ? i.lojas : ["Qualquer supermercado"];
+  return '<li class="' + (i.feito ? "done" : "") + '" data-id="' + esc(i.id) + '">' +
+    '<label class="row"><input type="checkbox" ' + (i.feito ? "checked" : "") + (soLeitura ? " disabled" : "") + ' aria-label="' + esc(i.nome) + '"><span class="box">' + CHECK + "</span>" +
+    '<span><p class="nm">' + esc(i.nome) + "</p>" + (i.nota ? '<p class="nt">' + esc(i.nota) + "</p>" : "") +
+    '<p class="st">' + lojas.map((l) => "<span>" + esc(l) + "</span>").join("") + "</p></span>" +
+    '<span class="q">' + esc(i.qtd || "") + "</span></label>" +
+    (editar && !soLeitura ? '<button type="button" class="del" aria-label="Tirar ' + esc(i.nome) + ' da lista">×</button>' : "") + "</li>";
+}
+function render() {
+  chips();
+  contagem();
+  if (!carregado && !items.length) return;
+  if (!items.length) { msg("A lista está vazia. Junta o primeiro artigo aqui em baixo."); return; }
+  const ordem = (a, b) => (a.ordem ?? 9e15) - (b.ordem ?? 9e15) || String(a.nome).localeCompare(String(b.nome), "pt");
+  const html = CATS.map(([cat, titulo]) => {
+    const todos = items.filter((i) => (CATS.some((c) => c[0] === i.cat) ? i.cat : "outros") === cat);
+    const vis = todos.filter(visivel).sort(ordem);
+    if (!vis.length) return "";
+    const feitos = todos.filter((i) => i.feito).length;
+    return '<div class="sec"><h2><span class="h2t">' + iconeCat(cat) + esc(titulo) + "</span><small>" + feitos + "/" + todos.length + "</small></h2><ul>" + vis.map(linha).join("") + "</ul></div>";
+  }).join("");
+  $("#lista").innerHTML = html || '<p class="msg">' + (esconder ? "Já tens tudo o que há para esta loja." : "Nada para comprar nesta loja.") + "</p>";
+}
+
+/* ---------- Stock: lista ---------- */
+function bandStock() {
+  const comQtd = stock.filter((s) => qtdDe(s) > 0);
+  const valor = comQtd.reduce((t, s) => t + (num(s.custo) > 0 ? num(s.custo) * qtdDe(s) : 0), 0);
+  $("#sCont").textContent = String(comQtd.length);
+  $("#sContTx").textContent = (comQtd.length === 1 ? "produto" : "produtos") + (valor > 0 ? " · cerca de " + fmtE0.format(valor) : "");
+  contTabs();
+}
+function linhaStock(s) {
+  const q = qtdDe(s), zero = q <= 0, u = UNI.includes(s.unidade) ? s.unidade : "un";
+  const custo = num(s.custo);
+  const meta = [s.loja, dataCurta(s.data), custo > 0 ? fmtE.format(custo) + "/" + (u === "un" ? "un." : u) + (s.semIva === true ? " s/IVA" : "") : ""].filter(Boolean).join(" · ");
+  let direita;
+  if (sEditar && !soLeitura) direita = '<button type="button" class="del sdel" aria-label="Apagar ' + esc(s.nome) + ' do stock">×</button>';
+  else {
+    const qv = editandoId === s.id
+      ? '<input class="qin" inputmode="decimal" value="' + esc(paraInput(q)) + '" aria-label="Quantidade de ' + esc(s.nome) + " em " + (u === "un" ? "unidades" : u) + '">'
+      : '<button type="button" class="qv"' + (soLeitura ? " disabled" : "") + ' aria-label="' + esc(s.nome) + ": " + esc(fmtQ(q, u)) + '. Toca para escrever a quantidade">' + esc(fmtQ(q, u)) + "</button>";
+    direita = '<div class="qbox">' +
+      (soLeitura ? "" : '<button type="button" class="stp menos" aria-label="Menos ' + esc(s.nome) + '"' + (zero ? " disabled" : "") + ">−</button>") + qv +
+      (soLeitura ? "" : '<button type="button" class="stp mais" aria-label="Mais ' + esc(s.nome) + '">+</button>') + "</div>";
+  }
+  return '<li class="srow' + (zero ? " zero" : "") + '" data-id="' + esc(s.id) + '"><div><p class="nm">' + esc(s.nome) + "</p>" +
+    (meta ? '<p class="meta">' + esc(meta) + "</p>" : "") +
+    (zero ? '<p class="acabou"><span class="tag0">Acabou</span>' + (soLeitura ? "" : '<button type="button" class="mini plista">Pôr na lista</button>') + "</p>" : "") +
+    "</div>" + direita + "</li>";
+}
+function renderStock() { renderStockLista(); renderPizzas(); }
+function renderStockLista() {
+  bandStock();
+  const el = $("#stockLista");
+  if (!db) { el.innerHTML = '<p class="msg">O stock guarda-se no Claude. Abre esta página na app do Claude para o ver.</p>'; return; }
+  if (sErro) { el.innerHTML = '<p class="msg">' + esc(sErro) + "</p>"; return; }
+  if (!sCarregado && !stock.length) { el.innerHTML = '<p class="msg">A abrir o stock…</p>'; return; }
+  if (!stock.length) { el.innerHTML = '<p class="msg">Ainda não há nada no stock. Tira uma foto à fatura ou às compras, aqui em cima.</p>'; return; }
+  const porNome = (a, b) => String(a.nome).localeCompare(String(b.nome), "pt");
+  const html = SCAT.map(([cat, titulo]) => {
+    const its = stock.filter((s) => catDe(s) === cat).sort(porNome);
+    if (!its.length) return "";
+    return '<div class="sec"><h2><span class="h2t">' + iconeCat(cat) + esc(titulo) + "</span><small>" + its.length + "</small></h2><ul>" + its.map(linhaStock).join("") + "</ul></div>";
+  }).join("");
+  el.innerHTML = '<div class="shead"><h2 class="h2">No stock</h2>' + (soLeitura ? "" : '<button type="button" class="tool" id="sEditar" aria-pressed="' + sEditar + '">' + (sEditar ? "Feito" : "Editar stock") + "</button>") + "</div>" + html;
+  if (editandoId) { const inp = el.querySelector(".qin"); if (inp && document.activeElement !== inp) { inp.focus(); inp.select(); } }
+}
+
+/* Uma escrita de cada vez por produto; a última quantidade pedida ganha. */
+function definirQtd(id, alvo) {
+  alvo = Math.max(0, arred(alvo));
+  otim[id] = alvo;
+  renderStock();
+  const f = fila[id] || (fila[id] = { alvo: null, ocupado: false });
+  f.alvo = alvo;
+  if (!f.ocupado) escreverQtd(id);
+}
+async function escreverQtd(id) {
+  const f = fila[id];
+  f.ocupado = true;
+  while (f.alvo !== null) {
+    const v = f.alvo;
+    f.alvo = null;
+    try { await db.doc("stock/" + id).update({ qtd: v, atualizado: Date.now() }); }
+    catch (e) { f.alvo = null; delete otim[id]; renderStock(); falhou(e); break; }
+  }
+  f.ocupado = false;
+}
+function passo(s) { return s.unidade === "un" ? 1 : 0.1; }
+function guardarEdicao(inp) {
+  const id = editandoId;
+  editandoId = null;
+  if (!id || !inp) { renderStock(); return; }
+  const s = stock.find((x) => x.id === id), v = num(inp.value);
+  if (s && Number.isFinite(v) && v >= 0 && arred(v) !== arred(qtdDe(s))) definirQtd(id, v);
+  else renderStock();
+}
+
+/* ---------- Stock: ler fotos e faturas ---------- */
+function renderLer() {
+  const el = $("#ler");
+  if (lendo) {
+    el.innerHTML = '<h2 class="h2">Juntar ao stock</h2><div class="lendo" role="status"><span class="spin" aria-hidden="true"></span><p>' + esc(lendo.fase) +
+      "<small>Costuma demorar entre 20 segundos e um minuto.</small></p>" + '<button type="button" class="btn alt" id="parar">Parar</button></div>' +
+      (lendo.urls.length ? '<div class="thumbs">' + lendo.urls.map((u) => '<img src="' + esc(u) + '" alt="">').join("") + "</div>" : "");
+    el.querySelectorAll(".thumbs img").forEach((img) => img.addEventListener("error", () => img.remove()));
+    return;
+  }
+  if (revisao) { el.innerHTML = htmlRevisao(); atualizarRevisao(); return; }
+  const off = leitura !== "pronta";
+  const dica = leitura === "off"
+    ? "Ler fotos e faturas só funciona com esta página aberta no Claude. Também podes mandar a fatura ao Claude no chat."
+    : leitura === "aguardar" ? "A preparar…" : "Aceita fotos e PDF. Fatura comprida? Tira 2 ou 3 fotos, de cima para baixo.";
+  el.innerHTML = '<h2 class="h2">Juntar ao stock</h2><div class="acoes">' +
+    '<button type="button" class="acao" id="lerFatura"' + (off || soLeitura ? " disabled" : "") + ">" + ICON_FAT + "Fatura ou talão<small>Lê produtos e preços</small></button>" +
+    '<button type="button" class="acao" id="lerFotos"' + (off || soLeitura ? " disabled" : "") + ">" + ICON_CAM + "Fotos das compras<small>Reconhece produtos e pesos</small></button>" +
+    '</div><p class="dica">' + esc(dica) + "</p>" + (lerMsg ? '<p class="erro" role="alert">' + esc(lerMsg) + "</p>" : "");
+}
+function opcoes(lista, atual) { return lista.map(([v, t]) => '<option value="' + v + '"' + (v === atual ? " selected" : "") + ">" + esc(t) + "</option>").join(""); }
+function htmlRevisao() {
+  const r = revisao;
+  const meta = [r.loja, dataCurta(r.data), r.iva === "sem" ? "preços sem IVA" : r.iva === "com" ? "preços com IVA" : ""].filter(Boolean).join(" · ");
+  const linhas = r.itens.map((x, i) =>
+    '<div class="rv" data-i="' + i + '"><label class="ck"><input type="checkbox" class="incf" checked aria-label="Juntar ' + esc(x.nome) + '"><span class="box">' + CHECK + "</span></label>" +
+    '<div class="campos"><input class="fld nmf" value="' + esc(x.nome) + '" aria-label="Nome" maxlength="80">' +
+    '<div class="l2"><input class="fld num qf" inputmode="decimal" value="' + esc(paraInput(x.qtd)) + '" aria-label="Quantidade">' +
+    '<select class="fld uf" aria-label="Unidade">' + opcoes([["kg", "kg"], ["L", "L"], ["un", "un."]], x.unidade) + "</select>" +
+    '<span class="eur"><input class="fld num tf" inputmode="decimal" value="' + esc(x.total != null ? x.total.toFixed(2).replace(".", ",") : "") + '" placeholder="Preço" aria-label="Preço total em euros"><i>€</i></span></div>' +
+    '<select class="fld cf" aria-label="Categoria">' + opcoes(SCAT, x.cat) + "</select></div></div>"
+  ).join("");
+  return '<h2 class="h2">Confirma o que entra</h2>' + (meta ? '<p class="revmeta">' + esc(meta) + "</p>" : "") +
+    '<p class="dica">Corrige o que estiver mal. Tira o visto ao que não é para o stock.</p>' +
+    '<div class="rvs">' + linhas + "</div>" +
+    '<div class="revt"><span id="revN"></span><b id="revTot"></b></div>' +
+    '<div class="revf"><button type="button" class="btn" id="revOk">Juntar ao stock</button><button type="button" class="btn alt" id="revNao">Cancelar</button></div>';
+}
+function lerLinhas() {
+  return [...document.querySelectorAll("#ler .rv")].map((row) => ({
+    inc: row.querySelector(".incf").checked,
+    nome: row.querySelector(".nmf").value.trim(),
+    qtd: num(row.querySelector(".qf").value),
+    unidade: row.querySelector(".uf").value,
+    total: num(row.querySelector(".tf").value),
+    cat: row.querySelector(".cf").value,
+    row
+  }));
+}
+function atualizarRevisao() {
+  const ls = lerLinhas();
+  let n = 0, tot = 0;
+  for (const l of ls) {
+    l.row.classList.toggle("off", !l.inc);
+    if (l.inc && l.nome && l.qtd > 0) { n++; if (l.total > 0) tot += l.total; }
+  }
+  const nEl = $("#revN"), tEl = $("#revTot"), ok = $("#revOk");
+  if (nEl) nEl.textContent = n + (n === 1 ? " produto" : " produtos") + (tot > 0 ? " · total" : "");
+  if (tEl) tEl.textContent = tot > 0 ? fmtE.format(tot) : "";
+  if (ok) { ok.disabled = n === 0; ok.textContent = n ? "Juntar " + n + " ao stock" : "Nada para juntar"; }
+}
+function normalizar(r, modo) {
+  const o = r && typeof r === "object" && !Array.isArray(r) ? r : { itens: Array.isArray(r) ? r : [] };
+  const itens = (Array.isArray(o.itens) ? o.itens : []).map((x) => {
+    const nome = String(x?.nome ?? "").trim().slice(0, 80);
+    let qtd = num(x?.qtd), u = String(x?.unidade ?? "").trim().toLowerCase().replace(/\.$/, "");
+    if (/^(g|gr|gramas?)$/.test(u)) { qtd = qtd / 1000; u = "kg"; }
+    else if (/^(ml|mililitros?)$/.test(u)) { qtd = qtd / 1000; u = "L"; }
+    else if (/^(kg|kgs|quilos?|kilos?)$/.test(u)) u = "kg";
+    else if (/^(l|lt|litros?)$/.test(u)) u = "L";
+    else u = "un";
+    if (!(qtd > 0)) qtd = 1;
+    const total = num(x?.total);
+    return { nome, qtd: arred(qtd), unidade: u, total: total > 0 ? Math.round(total * 100) / 100 : null, cat: CATKEYS.includes(x?.cat) ? x.cat : adivinhar(nome) };
+  }).filter((x) => x.nome);
+  const data = /^\d{4}-\d{2}-\d{2}$/.test(String(o.data || "")) ? o.data : null;
+  return { modo, loja: o.loja ? String(o.loja).slice(0, 40) : null, data, iva: o.iva === "sem" || o.iva === "com" ? o.iva : null, itens };
+}
+const REGRAS = `Campos de cada item:
+- "nome": curto, em português, com a marca se houver e o que distingue o produto (ex.: "Farinha Napolitana T00 W300", "Linguiça d'Avó Lurdes", "Batedeira Kenwood kMix").
+- "qtd" (número) e "unidade" ("kg", "L" ou "un"): a quantidade TOTAL comprada. Nos ingredientes, converte para kg ou L sempre que o peso ou volume estiver indicado (2 sacos de 10 kg → 20 kg; 4 latas de 400 g → 1.6 kg; 1 cubo de fermento de 42 g → 0.042 kg). Se não der para saber o peso, conta unidades com "un". Equipamento e material: "un".
+- "total": euros pagos por esse item, como número (ex.: 10.49), ou null.
+- "cat": "massa" (farinhas, sêmola, fermento, sal), "molho" (tomate, azeite, ervas, especiarias), "queijo", "recheios" (enchidos, carnes, legumes e outros ingredientes para cobrir), "material" (equipamento, utensílios, caixas, etiquetas, película, limpeza) ou "outros".
+Responde só com o JSON, sem mais texto.`;
+function prompt(modo, n) {
+  if (modo === "fatura") return `Estás a ler ${n > 1 ? n + " imagens de uma fatura ou talão" : "uma imagem de uma fatura ou talão"} de compras para a cozinha de um restaurante em Portugal.${n > 1 ? " As imagens podem ser páginas seguidas ou partes sobrepostas do mesmo documento: não repitas linhas que aparecem em duas imagens." : ""}
+Devolve um objeto JSON assim:
+{"loja":"Recheio","data":"2026-11-27","iva":"sem","itens":[{"nome":"Farinha Napolitana T00 W300","qtd":20,"unidade":"kg","total":20.98,"cat":"massa"}]}
+- Um item por linha de produto. Ignora sacos de compras, cauções, portes, totais, troco e linhas de IVA.
+- "total" é o valor da linha, já com os descontos dessa linha. Se a fatura separa o IVA, usa os valores sem IVA e põe "iva":"sem"; se só mostra preços com IVA, põe "iva":"com".
+- "loja" (nome comercial, ex.: "Recheio", "Worten", "Continente") e "data" (AAAA-MM-DD), se aparecerem; senão null.
+- Se não conseguires ler a fatura, devolve {"loja":null,"data":null,"iva":null,"itens":[]}.
+${REGRAS}`;
+  return `Estás a ver ${n > 1 ? n + " fotografias" : "uma fotografia"} de compras para a cozinha de um restaurante em Portugal: produtos, embalagens, sacos ou equipamento. Diz o que foi comprado, para dar entrada no stock.
+Devolve um objeto JSON assim:
+{"loja":null,"data":null,"iva":null,"itens":[{"nome":"Farinha Espiga Tipo 65","qtd":5,"unidade":"kg","total":null,"cat":"massa"}]}
+- Um item por produto diferente. Junta as embalagens iguais (3 sacos de 10 kg → 30 kg).
+- Lê o peso ou volume no rótulo e multiplica pelo número de embalagens que se vêem. Se o mesmo produto aparece em várias fotos, conta-o uma vez, a não ser que se veja que é outra embalagem.
+- "total": só se uma etiqueta de preço mostrar claramente o preço desse produto (preço × embalagens); senão null. Se a etiqueta mostrar preço sem IVA e com IVA, usa o sem IVA e põe "iva":"sem".
+- Não inventes produtos que não se vejam. Se não houver produtos, devolve "itens":[].
+${REGRAS}`;
+}
+function textoErro(e) {
+  const c = e && e.code;
+  if (c === "rate_limited") return "Foram muitos pedidos seguidos. Tenta outra vez daqui a um bocado.";
+  if (c === "session_expired") return "A sessão do Claude terminou. Entra outra vez e repete.";
+  if (c === "image_rejected") return "Uma das imagens não deu para abrir (formato ou tamanho). Tira outra foto.";
+  if (c === "refused") return "Não consegui ler estas imagens. Tenta outras fotos.";
+  if (c === "invalid_json" || c === "empty_completion") return "Não percebi a fatura. Tenta fotos mais de perto, por partes.";
+  if (c === "prompt_too_large") return "É demasiada coisa de uma vez. Manda menos fotos.";
+  if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed", "images_unavailable"].includes(c)) return "A leitura de fotos não está disponível aqui. Podes mandar a fatura ao Claude no chat.";
+  return "Falhou a ligação. Tenta outra vez.";
+}
+function script(src) {
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("script")); document.head.appendChild(s); });
+}
+async function paginasPdf(file, maxPag) {
+  if (!window.pdfjsLib) {
+    await script(PDFJS + "pdf.worker.min.js");   // corre no próprio separador, sem worker à parte
+    await script(PDFJS + "pdf.min.js");
+  }
+  const lib = window.pdfjsLib;
+  lib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+  const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const out = [];
+  for (let p = 1; p <= Math.min(pdf.numPages, maxPag); p++) {
+    const page = await pdf.getPage(p);
+    const v1 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: 2200 / Math.max(v1.width, v1.height) });
+    const c = document.createElement("canvas");
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: g, viewport: vp }).promise;
+    out.push(c);
+  }
+  return out;
+}
+const paraBlob = (c) => new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob"))), "image/jpeg", 0.9));
+/* Faturas compridas: corta ao meio (com sobreposição) para o texto chegar mais nítido. */
+async function partes(src, dividir) {
+  let fonte = src, w, h;
+  if (src instanceof HTMLCanvasElement) { w = src.width; h = src.height; }
+  else {
+    try { fonte = await createImageBitmap(src, { imageOrientation: "from-image" }); }
+    catch (e) { try { fonte = await createImageBitmap(src); } catch (e2) { return [src]; } }
+    w = fonte.width; h = fonte.height;
+  }
+  const cortes = dividir && h / w >= 1.25 ? [[0, 0.54], [0.46, 1]] : [[0, 1]];
+  const out = [];
+  for (const [a, b] of cortes) {
+    const sy = Math.round(h * a), sh = Math.round(h * (b - a));
+    const k = Math.min(1, Math.sqrt(1.3e6 / (w * sh)));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(sh * k));
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(fonte, 0, sy, w, sh, 0, 0, c.width, c.height);
+    out.push(await paraBlob(c));
+  }
+  if (fonte.close) fonte.close();
+  return out;
+}
+async function prepararImagens(files, modo, max) {
+  let fontes = [];
+  for (const f of files) {
+    if (f.type === "application/pdf" || /\.pdf$/i.test(f.name || "")) {
+      try { fontes.push(...await paginasPdf(f, 4)); }
+      catch (e) { throw new Error("Não consegui abrir o PDF. Tira uma foto à fatura ou manda-a ao Claude no chat."); }
+    } else fontes.push(f);
+  }
+  if (!fontes.length) throw new Error("Não encontrei imagens nesse ficheiro.");
+  fontes = fontes.slice(0, max);
+  const dividir = modo === "fatura" && fontes.length * 2 <= max;
+  const out = [];
+  for (const s of fontes) out.push(...await partes(s, dividir));
+  return out.slice(0, max);
+}
+async function ler(files, modo) {
+  if (!files.length || !sample || leitura !== "pronta" || lendo) return;
+  const max = Math.max(1, Math.min(imgCaps && imgCaps.maxCount ? imgCaps.maxCount : 5, 8));
+  const escolhidos = files.slice(0, max);
+  const ctl = new AbortController();
+  lendo = { ctl, fase: "A preparar as imagens…", urls: escolhidos.filter((f) => /^image\//.test(f.type)).map((f) => URL.createObjectURL(f)) };
+  lerMsg = ""; revisao = null;
+  renderLer();
+  const fim = () => { lendo.urls.forEach((u) => URL.revokeObjectURL(u)); lendo = null; renderLer(); };
+  let blobs;
+  try { blobs = await prepararImagens(escolhidos, modo, max); }
+  catch (e) { lerMsg = e.message || "Não consegui abrir esse ficheiro."; fim(); return; }
+  if (ctl.signal.aborted) { fim(); return; }
+  lendo.fase = modo === "fatura" ? "A ler a fatura…" : "A ver as fotos…";
+  renderLer();
+  try {
+    const r = await sample.json(prompt(modo, blobs.length), { images: blobs, signal: ctl.signal, cache: false });
+    const n = normalizar(r, modo);
+    if (n.itens.length) revisao = n;
+    else lerMsg = modo === "fatura" ? "Não encontrei produtos nesta fatura. Tenta uma foto mais de perto." : "Não encontrei produtos nestas fotos. Tenta mais de perto, com o rótulo à vista.";
+    if (files.length > max) aviso("Só li as primeiras " + max + " imagens.", null);
+  } catch (e) {
+    if (!(e && e.code === "cancelled")) lerMsg = textoErro(e);
+    if (e && ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed", "images_unavailable"].includes(e.code)) leitura = "off";
+  }
+  fim();
+}
+async function confirmar() {
+  const ok = $("#revOk");
+  const novos = lerLinhas().filter((l) => l.inc && l.nome && l.qtd > 0);
+  if (!novos.length || !db) return;
+  ok.disabled = true;
+  const r = revisao, semIva = r.iva === "sem" ? true : r.iva === "com" ? false : null, data = r.data || hojeISO(), agora = Date.now();
+  const juntos = new Map();
+  for (const n of novos) {
+    const k = chave(n.nome, n.unidade), t = n.total > 0 ? n.total : 0, a = juntos.get(k);
+    if (a) { a.qtd += n.qtd; a.total += t; } else juntos.set(k, { nome: n.nome, unidade: n.unidade, cat: n.cat, qtd: n.qtd, total: t });
+  }
+  const ops = [];
+  for (const [k, n] of juntos) {
+    const ex = stock.find((s) => chave(s.nome, s.unidade) === k);
+    const cNovo = n.total > 0 ? n.total / n.qtd : null;
+    if (ex) {
+      const q0 = Math.max(0, qtdDe(ex)), c0 = num(ex.custo) > 0 ? num(ex.custo) : null;
+      const custo = cNovo && c0 && q0 > 0 ? (q0 * c0 + n.total) / (q0 + n.qtd) : (cNovo ?? c0);
+      delete otim[ex.id];
+      ops.push(db.doc("stock/" + ex.id).update({ qtd: arred(q0 + n.qtd), custo: custo ? Math.round(custo * 10000) / 10000 : null, loja: r.loja || ex.loja || null, data, semIva: semIva ?? (ex.semIva ?? null), atualizado: agora }));
+    } else {
+      ops.push(db.collection("stock").add({ nome: n.nome, qtd: arred(n.qtd), unidade: n.unidade, cat: n.cat, custo: cNovo ? Math.round(cNovo * 10000) / 10000 : null, loja: r.loja || null, data, semIva, origem: r.modo, criado: agora, atualizado: agora }));
+    }
+  }
+  try {
+    await Promise.all(ops);
+    revisao = null; lerMsg = "";
+    renderLer();
+    aviso(juntos.size + (juntos.size === 1 ? " produto entrou" : " produtos entraram") + " no stock.", null);
+  } catch (e) { ok.disabled = false; falhou(e); }
+}
+
+/* ---------- Pizzas ---------- */
+const PAPEIS = {
+  molho: { nome: "Molho de tomate", rot: "Molho", cat: "molho", re: /tomate|passata|pelati|polpa/, nao: /seco|secchi|cherry|chucha/, g: 60 },
+  queijo: { nome: "Mozzarella", rot: "Queijo", cat: "queijo", re: /mozzarella|mozarela|fior di latte|bufala/, g: 80 },
+  pepperoni: { nome: "Pepperoni", cat: "recheios", re: /pepperoni/, g: 24 },
+  calabresa: { nome: "Calabresa", cat: "recheios", re: /calabresa/, g: 50 },
+  chourico: { nome: "Chouriço", cat: "recheios", re: /chourico|linguica/, nao: /calabresa/, g: 40 },
+  cherry: { nome: "Tomate cherry", cat: "recheios", re: /cherry/, g: 40 },
+  rucula: { nome: "Rúcula", cat: "recheios", re: /rucula/, g: 10 },
+  seco: { nome: "Tomate seco", cat: "recheios", re: /tomate seco|secchi/, g: 20 },
+  parmesao: { nome: "Parmesão", cat: "queijo", re: /parmigiano|parmesao|parmesan|grana padano/, g: 6 },
+  manjericao: { nome: "Manjericão", cat: "molho", re: /manjeric/, qb: true },
+  farinha: { nome: "Farinha", cat: "massa", re: /farinha/, nao: /bolos|milho|centeio|arroz/ }
+};
+const ORDEM_G = ["molho", "queijo", "pepperoni", "calabresa", "chourico", "cherry", "rucula", "seco", "parmesao"];
+const GENERICAS = new Set(["queijo", "linguica", "fresco", "fresca", "ralado", "ralada", "fatiado", "fatiada", "rodelas", "folhas", "baby", "lavada", "selvagem", "rama", "de", "do", "da"]);
+const OUTRAS = [
+  { id: "margherita", nome: "Margherita", ing: [["molho"], ["queijo"], ["manjericao"]] },
+  { id: "calabresa-cherry", nome: "Calabresa e cherry", ing: [["molho"], ["queijo"], ["calabresa"], ["cherry"]] },
+  { id: "calabresa", nome: "Calabresa", ing: [["molho"], ["queijo"], ["calabresa"]] },
+  { id: "chourico", nome: "Chouriço", ing: [["molho"], ["queijo"], ["chourico"]] },
+  { id: "rucula", nome: "Rúcula, tomate seco e parmesão", ing: [["molho"], ["queijo"], ["seco"], ["rucula"], ["parmesao"]] }
+];
+let feitas = [], gramasDb = {}, escolhas = {}, cartoesAtuais = [], gFila = Promise.resolve();
+try { escolhas = JSON.parse(localStorage.getItem("compras.escolhas") || "{}") || {}; } catch (e) { escolhas = {}; }
+const grama = (p) => { const v = num(gramasDb[p]); return v > 0 ? v : PAPEIS[p].g || 0; };
+const pesoW = (s) => { const m = /\bw\s*±?\s*(\d{3})\b/i.exec(String(s.nome || "")); return m ? Number(m[1]) : 0; };
+const juntarE = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : a.join(""));
+const feitasHoje = () => feitas.filter((f) => f.data === hojeISO());
+const hora = (ts) => { const d = new Date(num(ts)); return isNaN(d) ? "" : String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+function doPapel(p) {
+  const P = PAPEIS[p], peso = (s) => (s.unidade === "un" ? 0 : qtdDe(s));
+  return stock.filter((s) => { const n = norm(s.nome); return qtdDe(s) > 0 && P.re.test(n) && !(P.nao && P.nao.test(n)); })
+    .sort((a, b) => (a.unidade === "un") - (b.unidade === "un") || peso(b) - peso(a) || String(a.nome).localeCompare(String(b.nome), "pt"));
+}
+/* Nome curto para caber nos cartões: a marca e o que distingue. */
+function curto(s, papel) {
+  const n = String(s.nome || "");
+  if (papel === "farinha") {
+    const tipo = /\bt(?:ipo)?\s*(\d{2,3})\b/i.exec(n), w = pesoW(s);
+    const marca = n.replace(/\([^)]*\)/g, " ").split(/\s+/).find((x) => /^[A-ZÀ-Ú]/.test(x) && !/^(farinha|trigo|tipo|t\d+|pizza|profissional|w)$/i.test(x));
+    return [marca, tipo ? "T" + tipo[1] : "", w ? "W" + w : ""].filter(Boolean).join(" ") || n;
+  }
+  const fora = new Set([...GENERICAS, ...norm((PAPEIS[papel] || {}).nome).split(" ")]);
+  const base = n.replace(/\([^)]*\)/g, " ").split(/\s+/).filter(Boolean);
+  const w = base.filter((x) => !fora.has(norm(x)));
+  while (w.length > 1 && /^[a-zà-ú]/.test(w[0])) w.shift();
+  return (w.length ? w : base).slice(0, 3).join(" ") || n;
+}
+function montarCartoes() {
+  const testes = [], refs = [], outras = [];
+  const mf = mapaFarinhas();
+  if (mf.length >= 2) {
+    const letras = mf.map((o) => o.L);
+    testes.push({ id: "massas", nome: "Massas " + juntarE(letras), nota: "A mesma pizza em todas as bolas: meia queijo, meia pepperoni. Só muda a massa.",
+      tags: mf.map((o) => o.L + " · " + o.nome), ing: [["molho"], ["queijo"], ["pepperoni", 0.5]], vezes: mf.length, letras: juntarE(letras) });
+  }
+  const cmp = [
+    ["pepperoni", "Pepperoni lado a lado", "Meia pizza de cada marca. Mesma massa, mesmo queijo e mesmo molho.", (a, b) => [["molho"], ["queijo"], ["pepperoni", 0.5, "Metade 1", a], ["pepperoni", 0.5, "Metade 2", b]]],
+    ["queijo", "Mozzarella lado a lado", "Pizza de queijo, meia de cada. Mesma massa e mesmo molho.", (a, b) => [["molho"], ["queijo", 0.5, "Metade 1", a], ["queijo", 0.5, "Metade 2", b]]],
+    ["molho", "Molho lado a lado", "Pizza de queijo com meio molho de cada. Mesma massa e mesmo queijo.", (a, b) => [["molho", 0.5, "Metade 1", a], ["molho", 0.5, "Metade 2", b], ["queijo"]]]
+  ];
+  for (const [p, nome, nota, ing] of cmp) {
+    const dois = doPapel(p).filter((s) => s.unidade !== "un").slice(0, 2).sort((a, b) => String(a.nome).localeCompare(String(b.nome), "pt"));
+    if (dois.length === 2) testes.push({ id: "cmp-" + p, nome, nota, ing: ing(dois[0].id, dois[1].id) });
+  }
+  refs.push({ id: "queijo", nome: "Queijo", nota: "A tua referência.", ing: [["molho"], ["queijo"]] });
+  refs.push({ id: "pepperoni", nome: "Pepperoni", nota: "A outra referência.", ing: [["molho"], ["queijo"], ["pepperoni"]] });
+  for (const o of OUTRAS) if (o.ing.every(([p]) => doPapel(p).length)) outras.push(o);
+  return { testes, refs, outras };
+}
+function resolver(c) {
+  const linhas = c.ing.map(([papel, fator = 1, rotulo, fixo]) => {
+    const P = PAPEIS[papel], opcoes = fixo ? [] : doPapel(papel);
+    const item = fixo ? stock.find((s) => s.id === fixo && qtdDe(s) > 0) || null
+      : opcoes.find((o) => o.id === escolhas[c.id + ":" + papel]) || opcoes[0] || null;
+    return { papel, P, rotulo: rotulo || P.rot || P.nome, item, opcoes, g: P.qb ? 0 : Math.round(grama(papel) * fator) };
+  });
+  const falta = linhas.filter((l) => !l.item);
+  const precisa = new Map();
+  for (const l of linhas) if (l.item && l.g > 0 && l.item.unidade !== "un") precisa.set(l.item.id, (precisa.get(l.item.id) || 0) + l.g);
+  let da = null;
+  for (const [id, g] of precisa) {
+    const s = stock.find((x) => x.id === id), n = Math.floor((qtdDe(s) * 1000 + 1e-6) / g);
+    da = da === null ? n : Math.min(da, n);
+  }
+  return { linhas, falta, precisa, da: falta.length ? 0 : da };
+}
+function htmlCartao(c) {
+  const r = resolver(c), nao = r.falta.length > 0 || r.da === 0;
+  const daTxt = r.falta.length ? "Falta " + juntarE(r.falta.map((l) => l.P.nome.toLowerCase())) : r.da === null ? "Tens tudo" : r.da === 0 ? "Não chega" : "Dá para " + r.da;
+  const linhas = r.linhas.map((l) => {
+    let meio;
+    if (!l.item) meio = '<span class="it">Não há no stock</span>';
+    else if (l.opcoes.length > 1) meio = '<select class="esc" data-k="' + esc(c.id + ":" + l.papel) + '" aria-label="' + esc(l.rotulo + " para " + c.nome) + '">' +
+      l.opcoes.map((o) => '<option value="' + esc(o.id) + '"' + (o.id === l.item.id ? " selected" : "") + ">" + esc(curto(o, l.papel)) + "</option>").join("") + "</select>";
+    else meio = '<span class="it" title="' + esc(l.item.nome) + '">' + esc(curto(l.item, l.papel)) + "</span>";
+    const g = l.P.qb ? "q.b." : l.g ? fmtN.format(l.g) + " g" : "";
+    return '<div class="ing' + (l.item ? "" : " falta") + '"><span class="r">' + esc(l.rotulo) + "</span>" + meio + '<span class="g">' + g + "</span></div>";
+  }).join("");
+  let acoes = "";
+  if (!soLeitura) {
+    if (r.falta.length) acoes = '<button type="button" class="btn alt pfalta" data-c="' + esc(c.id) + '">Pôr o que falta na lista</button>';
+    else if (c.vezes > 1) acoes = '<button type="button" class="btn fiz" data-c="' + esc(c.id) + '" data-v="' + c.vezes + '"' + (r.da !== null && r.da < c.vezes ? " disabled" : "") + ">Fiz as " + c.vezes + " (" + esc(c.letras) + ")</button>" +
+      '<button type="button" class="btn alt fiz" data-c="' + esc(c.id) + '" data-v="1"' + (r.da === 0 ? " disabled" : "") + ">Só 1</button>";
+    else acoes = '<button type="button" class="btn fiz" data-c="' + esc(c.id) + '" data-v="1"' + (r.da === 0 ? " disabled" : "") + ">Fiz uma</button>";
+  }
+  return '<article class="card"><div class="ctop"><h3>' + esc(c.nome) + '</h3><span class="da' + (nao ? " nao" : "") + '">' + esc(daTxt) + "</span></div>" +
+    (c.nota ? '<p class="cnota">' + esc(c.nota) + "</p>" : "") +
+    (c.tags ? '<p class="tags">' + c.tags.map((t) => "<span>" + esc(t) + "</span>").join("") + "</p>" : "") +
+    '<div class="ings">' + linhas + "</div>" + (acoes ? '<div class="cacoes">' + acoes + "</div>" : "") + "</article>";
+}
+function renderPizzas() {
+  const sug = pzVista === "sug";
+  $("#pzSug").hidden = !sug;
+  $("#pzPassos").hidden = sug;
+  document.querySelectorAll(".segb").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === pzVista));
+  const el = $("#pzTestes"), refSec = $("#pzRefSec"), dOut = $("#dOutras");
+  const vazio = (t) => { el.innerHTML = '<p class="msg">' + esc(t) + "</p>"; refSec.hidden = true; dOut.hidden = true; cartoesAtuais = []; renderPassos(); };
+  if (!db) return vazio("As sugestões vêm do stock, que se guarda no Claude. Abre esta página na app do Claude.");
+  if (!sCarregado && !stock.length) return vazio("A abrir o stock…");
+  if (!stock.some((s) => qtdDe(s) > 0)) return vazio("Ainda não há nada no stock. Junta primeiro o que tens no separador Stock.");
+  const { testes, refs, outras } = montarCartoes();
+  cartoesAtuais = [...testes, ...refs, ...outras];
+  el.innerHTML = testes.length ? '<h2 class="h2" style="margin-top:14px">Testes</h2>' + testes.map(htmlCartao).join("") : "";
+  refSec.hidden = !sug;
+  $("#pzRef").innerHTML = refs.map(htmlCartao).join("");
+  dOut.hidden = !sug || !outras.length;
+  $("#nOutras").textContent = outras.length ? String(outras.length) : "";
+  $("#pzOutras").innerHTML = outras.map(htmlCartao).join("");
+  renderPassos();
+}
+function renderFeitas() {
+  const hoje = feitasHoje().sort((a, b) => num(b.ts) - num(a.ts));
+  const total = hoje.reduce((t, f) => t + (num(f.vezes) > 0 ? num(f.vezes) : 1), 0);
+  $("#pzCont").textContent = String(total);
+  contTabs();
+  const el = $("#pzFeitas");
+  el.hidden = !hoje.length;
+  el.innerHTML = hoje.length ? '<h2 class="h2">Feitas hoje</h2><ul>' + hoje.map((f) =>
+    '<li class="feita" data-id="' + esc(f.id) + '"><span><time>' + esc(hora(f.ts)) + "</time>" + esc((num(f.vezes) > 1 ? f.vezes + " × " : "") + f.nome) + "</span>" +
+    (soLeitura ? "" : '<button type="button" class="mini desf" aria-label="Desfazer ' + esc(f.nome) + '">Desfazer</button>') + "</li>").join("") + "</ul>" : "";
+  renderPassos();
+}
+function renderGramas() {
+  const el = $("#pzGramas");
+  if (el.contains(document.activeElement)) return;
+  el.innerHTML = ORDEM_G.map((p) => '<label class="gr"><span>' + esc(PAPEIS[p].nome) + '</span><input class="num" inputmode="numeric" maxlength="4" data-p="' + p + '" value="' + esc(fmtN.format(grama(p))) + '"' + (soLeitura ? " disabled" : "") + ' aria-label="Gramas de ' + esc(PAPEIS[p].nome.toLowerCase()) + ' por pizza"></label>').join("");
+}
+function guardarGrama(inp) {
+  const p = inp.dataset.p, v = Math.round(num(inp.value));
+  if (!PAPEIS[p] || !(v > 0 && v < 1000)) { inp.value = fmtN.format(grama(p)); return; }
+  if (v === grama(p)) return;
+  gramasDb = { ...gramasDb, [p]: v };
+  const corpo = { ...gramasDb };
+  gFila = gFila.then(() => db.doc("config/gramas").set(corpo)).catch(falhou);
+  renderPizzas();
+}
+/* A primeira escolha usada fica fixa, para o teste não mudar de produto quando o stock baixa. */
+function fixarEscolhas(cardId) {
+  const c = cartoesAtuais.find((x) => x.id === cardId);
+  if (!c) return;
+  let mudou = false;
+  for (const l of resolver(c).linhas) {
+    const k = c.id + ":" + l.papel;
+    if (l.item && l.opcoes.length > 1 && !escolhas[k]) { escolhas[k] = l.item.id; mudou = true; }
+  }
+  if (mudou) guardar("compras.escolhas", JSON.stringify(escolhas));
+}
+function fazer(id, vezes) {
+  const c = cartoesAtuais.find((x) => x.id === id);
+  if (!c || !db) return Promise.resolve(null);
+  fixarEscolhas(id);
+  const r = resolver(c);
+  if (r.falta.length || r.da === 0 || (r.da !== null && r.da < vezes)) {
+    aviso(r.falta.length ? "Falta " + juntarE(r.falta.map((l) => l.P.nome.toLowerCase())) + " no stock." : "Não há stock que chegue para " + vezes + ".", null);
+    return Promise.resolve(null);
+  }
+  const usados = [...r.precisa].map(([sid, g]) => ({ id: sid, nome: (stock.find((s) => s.id === sid) || {}).nome || "", kg: arred((g * vezes) / 1000) }));
+  for (const u of usados) { const s = stock.find((x) => x.id === u.id); if (s) definirQtd(u.id, qtdDe(s) - u.kg); }
+  const doc = { card: c.id, nome: c.nome, vezes, usados, data: hojeISO(), ts: Date.now() };
+  return db.collection("feitas").add(doc)
+    .then((ref) => { aviso((vezes > 1 ? vezes + " × " : "") + c.nome + ": descontado do stock.", () => desfazerFeita(ref.id, doc)); return ref.id; })
+    .catch((e) => { falhou(e); return null; });
+}
+function desfazerFeita(id, f) {
+  for (const u of Array.isArray(f.usados) ? f.usados : []) {
+    const s = stock.find((x) => x.id === u.id);
+    if (s && num(u.kg) > 0) definirQtd(u.id, qtdDe(s) + num(u.kg));
+  }
+  db.doc("feitas/" + id).delete().then(() => aviso("Desfeito. O stock voltou ao que estava.", null)).catch(falhou);
+}
+function porFalta(id) {
+  const c = cartoesAtuais.find((x) => x.id === id);
+  if (!c || !db) return;
+  const nomes = [], ops = [];
+  for (const l of resolver(c).falta) {
+    const k = norm(l.P.nome), ja = items.find((i) => norm(i.nome).includes(k));
+    if (ja && !ja.feito) continue;
+    nomes.push(l.P.nome);
+    ops.push(ja ? db.doc("itens/" + ja.id).update({ feito: false })
+      : db.collection("itens").add({ nome: l.P.nome, qtd: "", nota: "Para a pizza " + c.nome + ".", cat: l.P.cat, lojas: [], feito: false, ordem: Date.now(), extra: true }));
+  }
+  Promise.all(ops).then(() => aviso(nomes.length ? "Na lista de compras: " + nomes.join(", ") : "Já está na lista de compras.", null)).catch(falhou);
+}
+
+/* ---------- Ilustrações dos passos ---------- */
+let ilN = 0;
+const ilP = (d, c) => '<path class="' + (c || "s") + '" d="' + d + '"/>';
+const ilC = (cx, cy, r, c) => '<circle class="' + (c || "s") + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>';
+const ilR = (x, y, w, h, rx, c) => '<rect class="' + (c || "s") + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + rx + '"/>';
+const ilE = (cx, cy, rx, ry, c) => '<ellipse class="' + (c || "s") + '" cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '"/>';
+const ilT = (x, y, t, c) => '<text class="' + (c || "tx") + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + esc(t) + "</text>";
+const ilSvg = (c) => '<svg class="il" viewBox="0 0 320 200" aria-hidden="true" focusable="false">' + c + "</svg>";
+const ilBalcao = () => ilP("M24 170H296", "s fino");
+const ilSombra = (cx, rx) => ilE(cx, 171, rx, 5, "f-sombra");
+function ilSeta(x1, y1, x2, y2, c) {
+  const a = Math.atan2(y2 - y1, x2 - x1), k = 9;
+  const p1 = [x2 - k * Math.cos(a - 0.5), y2 - k * Math.sin(a - 0.5)], p2 = [x2 - k * Math.cos(a + 0.5), y2 - k * Math.sin(a + 0.5)];
+  return ilP("M" + x1 + " " + y1 + "L" + x2 + " " + y2 + "M" + p1[0].toFixed(1) + " " + p1[1].toFixed(1) + "L" + x2 + " " + y2 + "L" + p2[0].toFixed(1) + " " + p2[1].toFixed(1), c || "s ac");
+}
+function ilCurva(d, x2, y2, ang, c) {
+  const k = 9, p1 = [x2 - k * Math.cos(ang - 0.5), y2 - k * Math.sin(ang - 0.5)], p2 = [x2 - k * Math.cos(ang + 0.5), y2 - k * Math.sin(ang + 0.5)];
+  return ilP(d + "M" + p1[0].toFixed(1) + " " + p1[1].toFixed(1) + "L" + x2 + " " + y2 + "L" + p2[0].toFixed(1) + " " + p2[1].toFixed(1), c || "s ac");
+}
+function ilBalanca(cx, txt) {
+  return ilSombra(cx, 70) + ilR(cx - 72, 132, 144, 10, 5, "s f-metal") + ilR(cx - 62, 142, 124, 28, 9, "s f-sup") +
+    ilR(cx - 36, 148, 72, 16, 4, "f-ecra") + ilT(cx, 160.5, txt, "tx-ecra");
+}
+function ilTigela(cx, y, w, cls) {
+  const h = w * 0.42;
+  return ilP("M" + (cx - w / 2) + " " + y + "C" + (cx - w / 2) + " " + (y + h * 1.3) + " " + (cx + w / 2) + " " + (y + h * 1.3) + " " + (cx + w / 2) + " " + y + "Z", "s " + (cls || "f-sup"));
+}
+function ilMonte(cx, y, w, alt, cls) { return ilP("M" + (cx - w / 2) + " " + y + "Q" + cx + " " + (y - alt * 2) + " " + (cx + w / 2) + " " + y + "Z", "s " + cls); }
+function ilFloco(x, y, r) {
+  let d = "";
+  for (const a of [0, 60, 120]) { const t = (a * Math.PI) / 180, dx = Math.cos(t) * r, dy = Math.sin(t) * r; d += "M" + (x - dx).toFixed(1) + " " + (y - dy).toFixed(1) + "L" + (x + dx).toFixed(1) + " " + (y + dy).toFixed(1); }
+  return ilP(d, "s az");
+}
+function ilRelogio(cx, cy, r, txt) {
+  return ilC(cx, cy, r, "s f-sup") + ilP("M" + cx + " " + cy + "V" + (cy - r * 0.58) + "M" + cx + " " + cy + "L" + (cx + r * 0.45) + " " + (cy + r * 0.2), "s ac") +
+    ilC(cx, cy - r - 4, 3.5, "s f-sup") + (txt ? ilT(cx, cy + r + 22, txt, "tx tx-ac") : "");
+}
+function ilChip(cx, y, txt) { const w = 14 + txt.length * 9.2; return ilR(cx - w / 2, y - 15, w, 26, 13, "f-ac") + ilT(cx, y + 3, txt, "tx tx-chip"); }
+function ilBola(cx, cy, rx, ry) { return ilSombra(cx, rx * 0.9) + ilE(cx, cy, rx, ry, "s f-massa") + ilP("M" + (cx - rx * 0.5) + " " + (cy - ry * 0.45) + "Q" + (cx - rx * 0.1) + " " + (cy - ry * 0.85) + " " + (cx + rx * 0.35) + " " + (cy - ry * 0.6), "s brilho"); }
+function ilCaixa(x, y, rot, comBola, tampa) {
+  return (comBola ? ilE(x + 30, y + 30, 22, 12, "s f-massa") : "") + ilR(x, y, 60, 44, 9, "s f-caixa") + (tampa === false ? "" : ilR(x - 4, y - 9, 68, 11, 5, "s f-tampa")) +
+    (rot ? ilR(x + 14, y + 26, 32, 14, 3, "f-etiqueta") + ilT(x + 30, y + 37, rot, "tx tx-et") : "");
+}
+function ilFrigorifico(x, comFloco) {
+  return ilSombra(x + 45, 48) + ilR(x, 20, 90, 150, 14, "s f-sup") + ilP("M" + x + " 70H" + (x + 90), "s") + ilP("M" + (x + 74) + " 36V56M" + (x + 74) + " 86V120", "s") +
+    (comFloco ? ilFloco(x + 36, 45, 11) : "") + ilT(x + 40, 132, "4 °C", "tx tx-az");
+}
+function ilForno(cx, cy, k) {
+  k = k || 1;
+  const w = 220 * k, h = 100 * k, x = cx - w / 2, y = cy - h / 2;
+  return ilSombra(cx, w / 2 - 6) + ilR(x, y, w, h, 18 * k, "s f-sup") + ilR(x + 18 * k, y + 20 * k, 150 * k, 60 * k, 11 * k, "s f-escuro") +
+    ilR(x + 26 * k, y + 62 * k, 134 * k, 10 * k, 4 * k, "f-brasa") + ilC(x + 192 * k, y + 56 * k, 13 * k, "s f-metal") + ilR(x + 180 * k, y + 20 * k, 24 * k, 12 * k, 3 * k, "f-ecra") +
+    ilP("M" + (x + 30 * k) + " " + (y + h) + "v6M" + (x + w - 30 * k) + " " + (y + h) + "v6", "s");
+}
+function ilPa(x, y, w) { return ilR(x, y, w, 14, 7, "s f-madeira") + ilR(x + w - 4, y + 3, 70, 8, 4, "s f-madeira"); }
+function ilEstrela(cx, cy, r, cheia) {
+  let d = "";
+  for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = -Math.PI / 2 + (i * Math.PI) / 5; d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1); }
+  return ilP(d + "Z", "s " + (cheia ? "f-ac" : "f-sup"));
+}
+
+/* Pizza vista de cima, com as camadas que já foram postas. */
+const IL_PEP = [[-34, -30], [0, -42], [34, -30], [-46, 2], [-14, -12], [18, -6], [46, 4], [-30, 32], [2, 22], [32, 30], [-6, 46], [16, 44]];
+const IL_QJ = [[-30, -30], [0, -38], [30, -30], [-40, 0], [-12, -10], [16, -12], [40, 0], [-30, 28], [0, 20], [30, 28], [-10, 44], [14, 42], [0, 0], [-44, -16], [44, -16], [-22, 46], [22, -46]];
+function ilPizza(st, extra) {
+  const id = "ilc" + ++ilN, cx = 160, cy = 100;
+  const clip = (lado) => (lado === "esq" ? ' clip-path="url(#' + id + 'e)"' : lado === "dir" ? ' clip-path="url(#' + id + 'd)"' : "");
+  const grupo = (lado, c) => "<g" + clip(lado) + ">" + c + "</g>";
+  let c = "<defs><clipPath id=\"" + id + "e\"><rect x=\"0\" y=\"0\" width=\"160\" height=\"200\"/></clipPath><clipPath id=\"" + id + "d\"><rect x=\"160\" y=\"0\" width=\"160\" height=\"200\"/></clipPath></defs>";
+  c += ilE(cx, 186, 74, 6, "f-sombra") + ilC(cx, cy, 80, "s f-massa") + ilC(cx, cy, 66, "fino-massa");
+  const camada = (v, fn) => { if (!v) return ""; if (v === "ambas") return grupo("esq", fn(1)) + grupo("dir", fn(2)); return grupo(v === "tudo" ? "" : v, fn(1)); };
+  c += camada(st.molho, (n) => ilC(cx, cy, 66, n === 2 ? "f-tom2" : "f-tom"));
+  if (st.espiral) c += ilP("M160 100c0-8 12-8 12 0s-10 16-20 12-14-20-4-28 30-10 34 6-6 34-24 36-40-6-40-28 18-44 40-42 46 14 44 38", "s espiral");
+  c += camada(st.queijo, (n) => IL_QJ.map(([x, y], i) => ilC(cx + x, cy + y, 15 + (i % 3) * 2, n === 2 ? "f-bufala" : "f-queijo")).join(""));
+  c += camada(st.pep, (n) => IL_PEP.map(([x, y]) => ilC(cx + x, cy + y, 9, "s-pep " + (n === 2 ? "f-pep2" : "f-pep")) + ilC(cx + x - 3, cy + y - 2, 1.6, "f-pepd") + ilC(cx + x + 3, cy + y + 3, 1.4, "f-pepd")).join(""));
+  if (st.calabresa) c += IL_PEP.filter((_, i) => i % 2 === 0).map(([x, y]) => ilC(cx + x + 4, cy + y + 2, 8, "s-pep f-calab") + ilC(cx + x + 4, cy + y + 2, 4, "fino-pep")).join("");
+  if (st.chourico) c += IL_PEP.filter((_, i) => i % 2 === 1).map(([x, y]) => ilC(cx + x, cy + y, 8, "s-pep f-pep") + ilC(cx + x, cy + y, 3.5, "fino-pep")).join("");
+  if (st.cherry) c += [[-24, -18], [26, -22], [-34, 20], [12, 26], [38, 12]].map(([x, y]) => ilP("M" + (cx + x - 8) + " " + (cy + y) + "a8 8 0 0 1 16 0Z", "s-pep f-tom") + ilC(cx + x, cy + y - 3, 1.5, "f-sup")).join("");
+  if (st.seco) c += [[-20, -34], [20, -30], [-40, -6], [0, 6], [30, 18], [-14, 36]].map(([x, y], i) => '<rect class="f-seco" x="' + (cx + x - 9) + '" y="' + (cy + y - 3) + '" width="18" height="6" rx="3" transform="rotate(' + (i * 37 - 40) + " " + (cx + x) + " " + (cy + y) + ')"/>').join("");
+  if (st.parmesao) c += IL_QJ.map(([x, y]) => ilC(cx + x * 1.05 + 5, cy + y * 1.05 - 4, 1.8, "f-parm")).join("");
+  const folha = (x, y, a, s, cls) => '<path class="' + cls + '" d="M0 0C' + 4 * s + " " + -6 * s + " " + 12 * s + " " + -6 * s + " " + 16 * s + " 0C" + 12 * s + " " + 6 * s + " " + 4 * s + " " + 6 * s + ' 0 0Z" transform="translate(' + (cx + x) + " " + (cy + y) + ") rotate(" + a + ')"/>';
+  if (st.rucula) c += [[-40, -20, 20], [-10, -40, -30], [20, -30, 40], [36, 0, 100], [10, 10, -60], [-20, 10, 150], [-36, 30, -20], [6, 36, 70], [30, 30, -120], [-6, -10, 200]].map(([x, y, a]) => folha(x, y, a, 1.1, "f-rucula")).join("");
+  if (st.manjericao) c += [[-30, -26, 30], [24, -24, 150], [-6, 8, -40], [30, 26, 60], [-30, 30, 200]].map(([x, y, a]) => folha(x, y, a, 1.5, "f-manj")).join("");
+  if (st.metades) c += ilP("M160 22V178", "s tracejado") + ilT(118, 196, "1", "tx tx-mut") + ilT(202, 196, "2", "tx tx-mut");
+  return ilSvg(c + (extra || ""));
+}
+
+/* Massa */
+function ilPesarFarinha(L) { return ilSvg(ilBalcao() + ilBalanca(160, "400 g") + ilMonte(160, 92, 96, 13, "f-farinha") + ilTigela(160, 92, 124)); }
+function ilAgua() {
+  const cx = 160, b = 132;
+  return ilSvg(ilBalcao() + ilBalanca(cx, "248 g") + ilP("M" + (cx - 26) + " " + (b - 74) + "L" + (cx - 30) + " " + b + "H" + (cx + 30) + "L" + (cx + 26) + " " + (b - 74) + "Z", "f-vidro") +
+    ilP("M" + (cx - 28.4) + " " + (b - 40) + "L" + (cx - 30) + " " + b + "H" + (cx + 30) + "L" + (cx + 28.4) + " " + (b - 40) + "Z", "f-agua") +
+    ilP("M" + (cx - 26) + " " + (b - 74) + "L" + (cx - 30) + " " + b + "H" + (cx + 30) + "L" + (cx + 26) + " " + (b - 74) + "M" + (cx - 26) + " " + (b - 74) + "L" + (cx - 35) + " " + (b - 80), "s") +
+    ilP("M" + (cx + 27) + " " + (b - 64) + "C" + (cx + 52) + " " + (b - 64) + " " + (cx + 52) + " " + (b - 22) + " " + (cx + 29) + " " + (b - 20), "s") +
+    ilP("M" + (cx - 22) + " " + (b - 20) + "h10M" + (cx - 22) + " " + (b - 34) + "h10M" + (cx - 22) + " " + (b - 48) + "h10", "s fino") + ilFloco(cx + 78, 50, 14) + ilFloco(cx - 84, 66, 9));
+}
+function ilSalFermento() {
+  let sal = "";
+  for (let i = 0; i < 9; i++) sal += ilR(92 + (i % 3) * 9 + (i > 5 ? 4 : 0), 104 - Math.floor(i / 3) * 6, 5, 5, 1, "f-sal");
+  return ilSvg(ilBalcao() + ilSombra(100, 46) + sal + ilTigela(100, 112, 92) + ilT(100, 192, "11 g sal", "tx") +
+    ilSombra(220, 46) + ilR(206, 92, 28, 22, 5, "s f-fermento") + ilTigela(220, 112, 92) + ilT(220, 192, "2 g fermento", "tx") +
+    ilSeta(150, 70, 128, 70) + ilSeta(170, 70, 192, 70));
+}
+function ilDissolver() {
+  return ilSvg(ilBalcao() + ilSombra(160, 80) + ilTigela(160, 88, 150, "f-metal-claro") + ilE(160, 88, 72, 9, "s fino f-agua") +
+    ilC(140, 87, 4, "f-fermento") + ilC(156, 90, 3, "f-fermento") + ilC(174, 86, 3.5, "f-fermento") + ilC(188, 89, 2.5, "f-fermento") +
+    ilP("M214 18L180 88", "s grosso") + ilE(178, 92, 11, 5, "s f-metal") + ilCurva("M126 124C148 140 182 138 198 122", 198, 122, -0.7));
+}
+
+function ilBatedeira(rotulo, comMassa) {
+  return ilSvg(ilBalcao() + ilSombra(160, 100) + ilR(56, 156, 196, 14, 7, "s f-sup") + ilR(62, 46, 34, 112, 12, "s f-sup") +
+    ilP("M62 40C62 26 72 20 86 20H214C230 20 240 30 240 42C240 54 230 62 214 62H96V46", "s f-sup") +
+    ilP("M176 62V76C176 86 192 86 192 96C192 106 162 104 162 114C162 122 178 124 178 130", "s grosso") +
+    (comMassa ? "" : ilMonte(176, 108, 96, 9, "f-farinha")) + ilTigela(176, 108, 124, "f-metal") + (comMassa ? ilMonte(176, 108, 100, 11, "f-massa") : "") +
+    ilCurva("M146 82C140 70 150 60 164 62", 164, 62, 0.15) + ilChip(176, 187, rotulo));
+}
+
+function ilDescansar() {
+  return ilSvg(ilBalcao() + ilSombra(130, 80) + ilE(130, 98, 56, 16, "s f-massa") + ilP("M58 94C70 82 92 90 104 84S136 80 150 86 186 80 202 92L204 102C190 96 170 102 154 98S120 94 104 100 72 98 58 106Z", "s f-pano") +
+    ilTigela(130, 100, 150) + ilRelogio(252, 74, 28, "20 min"));
+}
+function ilDividir() {
+  return ilSvg(ilBalcao() + ilSombra(92, 70) + ilR(24, 134, 136, 34, 16, "s f-massa") + ilP("M58 126V176M92 126V176M126 126V176", "s ac tracejado") +
+    ilBalanca(244, "160 g") + ilE(244, 120, 30, 13, "s f-massa") + ilT(92, 108, "4 × 160 g", "tx tx-ac"));
+}
+
+function ilBolear() {
+  return ilSvg(ilBalcao() + ilSombra(90, 50) + ilP("M48 160C38 140 54 120 72 124C80 106 108 108 116 122C136 120 142 146 130 160Z", "s f-massa") +
+    ilCurva("M40 110C50 92 66 96 72 112", 72, 112, 1.2) + ilCurva("M140 104C130 90 112 94 108 112", 108, 112, 1.9) + ilCurva("M90 82V108", 90, 108, Math.PI / 2) +
+    ilSeta(162, 140, 198, 140) + ilBola(250, 140, 46, 28));
+}
+function ilCaixas(L) {
+  return ilSvg(ilBalcao() + [0, 1, 2, 3].map((i) => ilSombra(52 + i * 72, 30) + ilCaixa(22 + i * 72, 124, L + (i + 1), true)).join(""));
+}
+function ilFrio(L) {
+  return ilSvg(ilBalcao() + ilCaixa(30, 124, L + "1", true) + ilCaixa(36, 72, L + "2", true) + ilSeta(118, 110, 168, 110) + ilFrigorifico(190, true));
+}
+
+/* Dia da prova */
+function ilTirarFrio(bolas) {
+  const pos = [[150, 124], [222, 124], [186, 66]];
+  return ilSvg(ilBalcao() + ilFrigorifico(26, true) + ilSeta(124, 100, 146, 112) + bolas.slice(0, 3).map((b, i) => (i < 2 ? ilSombra(pos[i][0] + 30, 30) : "") + ilCaixa(pos[i][0], pos[i][1], b, true)).join("") + ilRelogio(284, 52, 18, "2–3 h"));
+}
+function ilAmbiente(bolas) {
+  return ilSvg(ilBalcao() + bolas.slice(0, 3).map((b, i) => { const x = 28 + i * 78; return ilSombra(x + 30, 30) + ilP("M" + (x + 5) + " 128C" + (x + 5) + " 96 " + (x + 55) + " 96 " + (x + 55) + " 128Z", "s f-massa") + ilCaixa(x, 124, b, false, false); }).join("") +
+    ilR(272, 40, 16, 96, 8, "s f-sup") + ilR(276, 80, 8, 52, 4, "f-tom") + ilC(280, 136, 14, "s f-tom") + ilT(280, 30, "20 °C", "tx tx-ac"));
+}
+
+function ilDedo() {
+  return ilSvg(ilBalcao() + ilBola(160, 140, 74, 32) + ilE(168, 118, 12, 5, "f-covinha") +
+    ilP("M150 26C150 16 166 14 170 24L184 104C186 114 170 120 164 110Z", "s f-pele") + ilP("M171 104c-4 2-8 2-11-1", "s fino") +
+    ilCurva("M212 112C224 96 226 82 216 70", 216, 70, -1.9) + ilT(256, 64, "volta devagar", "tx tx-mut"));
+}
+function ilTriturar(g) {
+  return ilSvg(ilBalcao() + ilSombra(70, 34) + ilR(40, 82, 60, 88, 8, "s f-metal") + ilR(40, 104, 60, 42, 0, "f-tom") + ilP("M40 104H100M40 146H100", "s") + ilE(70, 82, 30, 7, "s f-metal") +
+    ilSombra(200, 70) + ilTigela(200, 112, 112) + ilE(200, 112, 54, 7, "s fino f-tom") +
+    ilR(186, 14, 28, 52, 10, "s f-sup") + ilR(195, 66, 10, 40, 4, "s f-metal") + ilP("M186 112C186 98 214 98 214 112Z", "s f-metal") + ilT(200, 194, g, "tx tx-ac"));
+}
+
+function ilRalar(g) {
+  let furos = "";
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) furos += ilC(92 + k * 14 - r, 70 + r * 22, 3, "f-escuro");
+  return ilSvg(ilBalcao() + ilSombra(104, 44) + ilP("M76 40H132L144 168H64Z", "s f-metal") + furos + ilR(92, 26, 24, 16, 6, "s f-sup") +
+    ilSombra(226, 58) + ilP("M182 150L270 132V166H182Z", "s f-queijo") + ilC(208, 156, 5, "f-queijo2") + ilC(240, 150, 4, "f-queijo2") +
+    ilP("M160 168c6-14 12-6 16-16M168 170c4-10 12-4 14-14", "s queijo-fio") + ilT(226, 116, g, "tx tx-ac"));
+}
+function ilPepperoni(g) {
+  return ilSvg(ilBalcao() + ilBalanca(160, g) + ilE(160, 124, 64, 12, "s f-sup") + [[-36, 0], [-12, -4], [12, -2], [36, 2], [-24, -12], [24, -12]].map(([x, y]) => ilE(160 + x, 118 + y, 12, 6, "s-pep f-pep")).join(""));
+}
+function ilTacas(bolas) {
+  return ilSvg(ilBalcao() + bolas.slice(0, 3).map((b, i) => {
+    const cx = 64 + i * 96;
+    return ilSombra(cx, 40) + ilE(cx - 14, 120, 16, 9, "s f-tom") + ilE(cx + 12, 118, 16, 9, "s f-queijo") + ilE(cx, 108, 8, 4, "s-pep f-pep") + ilTigela(cx, 122, 86) + ilR(cx - 18, 140, 36, 16, 4, "f-etiqueta") + ilT(cx, 152.5, b, "tx tx-et");
+  }).join(""));
+}
+function ilFornoModo(modo, extra) { return ilSvg(ilBalcao() + ilForno(150, 104) + ilChip(150, 30, modo) + (extra || "")); }
+function ilBoost() { return ilFornoModo("Boost", ilP("M98 70L84 92H96L88 112L112 86H100L108 70Z", "f-raio s")); }
+function ilIgual() { return ilSvg(ilBalcao() + ilForno(160, 70, 0.62) + [0, 1, 2].map((i) => ilC(70 + i * 90, 148, 20, "s f-massa") + ilC(70 + i * 90, 148, 15, "f-tom")).join("") + ilT(115, 154, "=", "tx tx-ac grande") + ilT(205, 154, "=", "tx tx-ac grande")); }
+function ilSemola() {
+  let p = "", q = "";
+  for (let i = 0; i < 30; i++) p += ilC(48 + ((i * 37) % 160), 70 + ((i * 53) % 70), 1.9, "f-semola");
+  for (let i = 0; i < 10; i++) q += ilC(90 + ((i * 29) % 90), 14 + ((i * 41) % 36), 1.9, "f-semola");
+  return ilSvg(ilP("M58 56H190C208 56 220 68 220 86V126C220 144 208 156 190 156H58C40 156 28 144 28 126V86C28 68 40 56 58 56Z", "s f-madeira") +
+    ilP("M220 94L244 99V113L220 118Z", "s f-madeira") + ilR(242, 98, 66, 16, 8, "s f-madeira") + p + q);
+}
+
+function ilRaspa() {
+  return ilSvg(ilBalcao() + ilSombra(110, 64) + ilR(50, 110, 120, 60, 10, "s f-caixa") + ilE(124, 112, 40, 16, "s f-massa") +
+    '<g transform="rotate(-24 150 110)">' + ilR(120, 106, 70, 8, 3, "s f-metal") + ilR(186, 98, 30, 22, 8, "s f-madeira") + "</g>" + ilCurva("M222 70C210 52 186 52 172 66", 172, 66, 2.4));
+}
+function ilAbrir() {
+  const dedos = [[-20, -14], [0, -24], [20, -14], [-26, 10], [0, 4], [26, 10], [-12, 28], [12, 28]].map(([x, y]) => ilE(160 + x, 100 + y, 6, 8, "f-covinha")).join("");
+  return ilPizza({}, ilC(160, 100, 66, "s tracejado-ac") + dedos + ilP("M246 100H262M246 92V108M262 92V108", "s ac") + ilT(276, 70, "1,5 cm", "tx tx-ac"));
+}
+function ilEsticar() { return ilPizza({}, ilP("M104 100H216", "s ac tracejado") + ilSeta(110, 100, 84, 100) + ilSeta(210, 100, 236, 100) + ilR(126, 70, 68, 24, 12, "f-sup") + ilT(160, 87, "25 cm", "tx tx-ac")); }
+
+function ilCortar(st) {
+  let d = "";
+  for (let i = 0; i < 3; i++) { const a = (i * Math.PI) / 3 + Math.PI / 6, dx = Math.cos(a) * 80, dy = Math.sin(a) * 80; d += "M" + (160 - dx).toFixed(1) + " " + (100 - dy).toFixed(1) + "L" + (160 + dx).toFixed(1) + " " + (100 + dy).toFixed(1); }
+  return ilPizza(st || { molho: "tudo", queijo: "tudo" }, ilP(d, "s corte") + ilC(264, 44, 16, "s f-metal") + ilC(264, 44, 4, "s") + ilP("M276 56L300 82", "s grosso"));
+}
+function ilEnfornar() {
+  return ilSvg(ilBalcao() + ilForno(196, 100, 0.95) + ilE(150, 132, 52, 9, "s f-massa") + ilE(150, 129, 42, 6, "f-tom") + ilPa(84, 138, 120) + ilP("M44 120h24M36 132h26M48 144h18", "s ac fino") + ilRelogio(60, 52, 20, "3–4 min"));
+}
+function ilFoto() {
+  return ilSvg(ilBalcao() + ilR(100, 10, 120, 160, 18, "s f-sup") + ilR(110, 26, 100, 120, 8, "f-ecra-claro") + ilC(160, 86, 34, "s f-massa") + ilC(160, 86, 27, "f-tom") +
+    ilP("M118 38v-6h8M202 38v-6h-8M118 134v6h8M202 134v6h-8", "s ac") + ilC(160, 156, 6, "s") + ilR(232, 120, 40, 18, 4, "f-etiqueta") + ilT(252, 133.5, "A1", "tx tx-et"));
+}
+function ilEstrelas() { return ilSvg([0, 1, 2, 3, 4].map((i) => ilEstrela(64 + i * 48, 92, 20, i < 4)).join("") + ilT(160, 150, "crocância · sabor · aspeto", "tx tx-mut")); }
+function ilCaixa20() {
+  return ilSvg(ilBalcao() + ilSombra(120, 84) + ilP("M40 120L80 96H204L164 120Z", "s f-cartao") + ilP("M40 120H164V164H40Z", "s f-cartao2") + ilP("M164 120L204 96V140L164 164Z", "s f-cartao") +
+    ilT(102, 148, "20 min", "tx tx-ac") + ilRelogio(258, 92, 28, ""));
+}
+function ilNotas() {
+  return ilSvg(ilSombra(150, 70) + ilR(96, 22, 116, 148, 12, "s f-sup") + ilR(128, 14, 52, 18, 6, "s f-metal") +
+    [0, 1, 2].map((i) => ilP("M112 " + (60 + i * 34) + "h44", "s fino") + [0, 1, 2, 3, 4].map((k) => ilC(166 + k * 9, 60 + i * 34, 3.4, k < 4 - i ? "f-ac" : "s fino")).join("")).join("") +
+    '<g transform="rotate(35 240 120)">' + ilR(232, 60, 14, 90, 4, "s f-madeira") + ilP("M232 150L239 166L246 150Z", "s f-sup") + "</g>");
+}
+function ilGuardar() {
+  return ilSvg(ilBalcao() + ilSombra(80, 50) + ilE(80, 150, 54, 10, "s f-sup") + ilE(62, 142, 22, 9, "s f-queijo") + ilE(100, 144, 10, 5, "s-pep f-pep") + ilE(110, 138, 10, 5, "s-pep f-pep") + ilSeta(146, 120, 178, 120) + ilFrigorifico(196, true));
+}
+
+/* ---------- Passo a passo ---------- */
+const DIAS = [["24", 1, "24 h"], ["48", 2, "48 h"], ["72", 3, "72 h"]];
+const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const TAREFAS_DIA = [["frio", "Tirar do frio"], ["molho", "Molho, queijo e pepperoni"], ["forno", "Forno"], ["cozer", "Abrir, montar e cozer"], ["provar", "Provar e registar"]];
+const ULTIMO = 10;
+const LADO = { "Metade 1": "esquerda", "Metade 2": "direita" };
+const ICON_PIZZA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9.3" cy="9.8" r="1.4" fill="currentColor"/><circle cx="14.8" cy="10.2" r="1.2" fill="currentColor"/><circle cx="12.2" cy="14.8" r="1.4" fill="currentColor"/></svg>';
+let pzVista = "passos", pzDia = null, passos = {}, passosPend = {}, filaP = {}, passosCarregado = false;
+let wiz = null, timer = null, actx = null, wl = null;
+const abertos = new Set(), pizzaFeitas = {}, pizzaProg = {};
+try {
+  pzVista = localStorage.getItem("compras.pzvista") === "sug" ? "sug" : "passos";
+  const d = localStorage.getItem("compras.pzdia");
+  if (DIAS.some((x) => x[0] === d)) pzDia = d;
+} catch (e) {}
+const diaHora = (ts) => { const d = new Date(num(ts)); return isNaN(d) ? "" : SEMANA[d.getDay()] + " " + d.getDate() + ", " + hora(ts); };
+const feitosDe = (id) => new Set(Array.isArray((passos[id] || {}).feitos) ? passos[id].feitos : []);
+const fmtG = (g) => fmtN.format(g) + " g";
+const mmss = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const tomatePara = (g) => Math.ceil((g * 1.4) / 10) * 10;
+function farinhasTeste() {
+  return stock.filter((s) => { const n = norm(s.nome); return PAPEIS.farinha.re.test(n) && !PAPEIS.farinha.nao.test(n) && s.unidade !== "un"; })
+    .sort((a, b) => pesoW(a) - pesoW(b) || String(a.nome).localeCompare(String(b.nome), "pt"));
+}
+/* As letras ficam presas à farinha a partir do primeiro passo marcado. */
+function mapaFarinhas() {
+  const usadas = new Set(), out = [];
+  for (const L of "ABCD") {
+    const p = passos["massa-" + L];
+    if (p && p.farinhaId) {
+      const it = stock.find((s) => s.id === p.farinhaId);
+      out.push({ L, item: it || null, nome: it ? curto(it, "farinha") : p.farinhaNome || "" });
+      usadas.add(p.farinhaId);
+    } else out.push({ L, item: null, nome: "" });
+  }
+  const livres = farinhasTeste().filter((s) => !usadas.has(s.id));
+  for (const o of out) if (!o.nome && livres.length) { o.item = livres.shift(); o.nome = curto(o.item, "farinha"); }
+  return out.filter((o) => o.nome);
+}
+function estadoStock(item, kg) {
+  if (!item) return { cls: "falta", txt: "Não está no stock" };
+  if (item.unidade === "un") return { cls: "ok", txt: "Tens no stock" };
+  const q = qtdDe(item);
+  return q + 1e-9 >= kg ? { cls: "ok", txt: "Tens " + fmtQ(q, item.unidade) } : { cls: "pouco", txt: "Só tens " + fmtQ(Math.max(0, q), item.unidade) };
+}
+function infoDia() {
+  const c = cartoesAtuais.find((x) => x.id === "massas"), r = c ? resolver(c) : null;
+  const linha = (p) => (r && r.linhas.find((x) => x.papel === p)) || null;
+  const nomeDe = (p) => { const l = linha(p); return l && l.item ? curto(l.item, p) : ""; };
+  return { m: grama("molho"), q: grama("queijo"), p: Math.round(grama("pepperoni") * 0.5), molho: nomeDe("molho"), queijo: nomeDe("queijo"), pep: nomeDe("pepperoni"), item: (p) => (linha(p) || {}).item || null };
+}
+
+/* ---- Receitas ---- */
+function passosMassa(L, F) {
+  return [
+    { g: "400 g", il: () => ilPesarFarinha(L), t: "Pesa <b>400 g</b> de farinha " + esc(F) + "." },
+    { g: "248 g", il: ilAgua, t: "Pesa <b>248 g</b> de água fria, do frigorífico." },
+    { g: "11 g + 2 g", il: ilSalFermento, t: "Pesa <b>11 g</b> de sal e <b>2 g</b> de fermento fresco, em taças separadas. O sal não pode tocar no fermento." },
+    { il: ilDissolver, t: "Na taça da batedeira, desfaz o fermento na água com uma colher, até não haver grumos." },
+    { g: "2 min", timer: 120, il: () => ilBatedeira("mín · 2 min", false), t: "Junta a farinha. Com o gancho na velocidade mínima, mistura <b>2 minutos</b>, até não haver farinha seca." },
+    { g: "8 min", timer: 480, il: () => ilBatedeira("vel. 1 · 8 min", true), t: "Junta o sal. Amassa <b>8 minutos</b> na velocidade 1, até a massa descolar da taça e ficar lisa. Usa o mesmo tempo nas três massas." },
+    { g: "20 min", timer: 1200, il: ilDescansar, t: "Tapa a taça e deixa descansar <b>20 minutos</b>." },
+    { g: "4 × 160 g", il: ilDividir, t: "Divide em <b>4 pedaços de 160 g</b>, pesados na balança. O que sobrar fica de fora." },
+    { il: ilBolear, t: "Boleia cada pedaço: dobra as pontas para o centro, vira e roda na bancada até ficar liso por cima." },
+    { g: L + "1 · " + L + "2 · " + L + "3 · " + L + "4", il: () => ilCaixas(L), t: "Põe cada bola numa caixa com tampa, untada com um fio de azeite. Etiqueta <b>" + L + "1, " + L + "2, " + L + "3 e " + L + "4</b>." },
+    { g: "Para o frio", il: () => ilFrio(L), t: "Leva as 4 caixas para o frigorífico. Ao concluíres, a hora fica guardada para contar as 24, 48 e 72 horas." }
+  ];
+}
+function passosDia(n, letras, i, d) {
+  const k = letras.length, bolas = letras.map((L) => L + n), lista = juntarE(bolas);
+  const tom = tomatePara(i.m * k), sal = Math.max(1, Math.round(tom * 0.012));
+  const nm = (s) => (s ? " " + esc(s) : "");
+  const tirar = d ? mapaFarinhas().map((o) => ({ L: o.L, ts: num((passos["massa-" + o.L] || {}).frioTs) })).filter((x) => x.ts > 0)
+    .map((x) => x.L + n + " às " + hora(x.ts + (Number(d) - 2) * 3600e3)) : [];
+  const teste = { molho: "tudo", queijo: "tudo", pep: "dir", metades: true };
+  return {
+    frio: [
+      { g: bolas.join(" · "), il: () => ilTirarFrio(bolas), t: "Tira do frigorífico as bolas <b>" + lista + "</b>, 2 a 3 horas antes de cozer." + (tirar.length ? " Horas: " + esc(juntarE(tirar)) + "." : "") },
+      { g: "2 a 3 h", il: () => ilAmbiente(bolas), t: "Deixa-as nas caixas fechadas, à temperatura ambiente e longe do forno." },
+      { il: ilDedo, t: "Estão prontas quando cresceram e estão macias: ao carregar com o dedo, a marca volta devagar." }
+    ],
+    molho: [
+      { g: tom + " g", il: () => ilTriturar(tom + " g"), t: "Tritura <b>" + tom + " g</b> de tomate" + nm(i.molho) + " com a varinha e junta <b>" + sal + " g</b> de sal. Não vai ao lume." },
+      { g: i.q * k + " g", il: () => ilRalar(i.q * k + " g"), t: "Corta ou rala <b>" + i.q * k + " g</b> de mozzarella" + nm(i.queijo) + "." },
+      { g: i.p * k + " g", il: () => ilPepperoni(i.p * k + " g"), t: "Separa <b>" + i.p * k + " g</b> de pepperoni" + nm(i.pep) + "." },
+      { g: k + " taças", il: () => ilTacas(bolas), t: "Pesa tudo em " + k + " taças, uma por bola: <b>" + i.m + " g</b> de molho, <b>" + i.q + " g</b> de queijo e <b>" + i.p + " g</b> de pepperoni em cada." },
+      { il: ilGuardar, t: "Guarda o queijo e o pepperoni no frigorífico até montares." }
+    ],
+    forno: [
+      { g: "20 min", timer: 1200, il: () => ilFornoModo("Thin & Crispy"), t: "Liga o Volt 2 no modo <b>Thin &amp; Crispy</b>. Demora cerca de 20 minutos a aquecer. É o modo mais parecido com as pizzas de queijo e pepperoni que conheces." },
+      { il: ilIgual, t: "Usa o mesmo modo e a mesma temperatura em todas as pizzas do teste." },
+      { g: "Boost", il: ilBoost, t: "Entre pizzas, carrega no <b>Boost</b> enquanto montas a seguinte, para a pedra recuperar o calor." }
+    ],
+    cozer: [
+      { il: ilSemola, t: "Polvilha a bancada e a pá com sêmola." },
+      { il: ilRaspa, t: "Com a raspa, tira a bola da caixa sem a rasgar, põe-na na sêmola e vira-a uma vez." },
+      { g: "1,5 cm", il: ilAbrir, t: "Abre com as pontas dos dedos, do centro para fora, sem tocar nos últimos <b>1,5 cm</b>: é a borda." },
+      { g: "25 cm", il: ilEsticar, t: "Estica com as mãos até cerca de <b>25 cm</b>. Não uses rolo." },
+      { g: i.m + " g", il: () => ilPizza({ espiral: true }), t: "Espalha <b>" + i.m + " g</b> de molho do centro para fora, em espiral, até 1,5 cm da borda." },
+      { g: i.q + " g + " + i.p + " g", il: () => ilPizza(teste), t: "Põe <b>" + i.q + " g</b> de queijo por igual e <b>" + i.p + " g</b> de pepperoni só na metade direita." },
+      { g: "3 a 4 min", timer: 210, il: ilEnfornar, t: "Passa para a pá, abana para ver se desliza e mete no forno. Tira quando a borda estiver dourada e o queijo a borbulhar, normalmente <b>3 a 4 minutos</b>. Se um lado dourar mais, roda a pizza a meio." },
+      { g: bolas.join(" → "), il: () => ilCortar(teste), t: "Anota o tempo, espera 1 minuto e corta em 6. Faz as outras pela mesma ordem: <b>" + bolas.join(", ") + "</b>." }
+    ],
+    provar: [
+      { il: ilFoto, t: "Tira uma foto de cima e outra da borda cortada de cada pizza, com a etiqueta ao lado." },
+      { g: "1 a 5", il: ilEstrelas, t: "Prova logo à saída e dá nota de 1 a 5 à crocância, ao sabor e ao aspeto." },
+      { g: "20 min", timer: 1200, il: ilCaixa20, t: "Fecha uma fatia de cada numa caixa durante <b>20 minutos</b>, como numa entrega, e prova outra vez." },
+      { il: ilNotas, t: "Regista as notas de <b>" + lista + "</b> no Laboratório." }
+    ]
+  };
+}
+
+function chavesDia() {
+  const L = passosDia(1, ["A"], { m: 0, q: 0, p: 0 }, null), out = [];
+  for (const [t] of TAREFAS_DIA) L[t].forEach((_, i) => out.push(t + "." + i));
+  return out;
+}
+function diaCompleto(d) { const fe = feitosDe("prova-" + d); return chavesDia().every((k) => fe.has(k)); }
+function passoCobertura(l) {
+  const lado = LADO[l.rotulo], so = lado ? " só na metade " + lado : "", nome = l.item ? " " + esc(curto(l.item, l.papel)) : "";
+  const g = "<b>" + fmtG(l.g) + "</b>";
+  switch (l.papel) {
+    case "molho": return { g: fmtG(l.g), t: "Espalha " + g + " de molho" + (lado ? nome + so : " do centro para fora, em espiral") + ", até 1,5 cm da borda." };
+    case "queijo": return { g: fmtG(l.g), t: "Põe " + g + " de mozzarella" + nome + (so || " por igual") + "." };
+    case "pepperoni": return { g: fmtG(l.g), t: "Espalha " + g + " de pepperoni" + nome + (so || " por cima do queijo") + "." };
+    case "calabresa": return { g: fmtG(l.g), t: "Espalha " + g + " de calabresa" + nome + ", às rodelas finas." };
+    case "chourico": return { g: fmtG(l.g), t: "Espalha " + g + " de chouriço" + nome + ", às rodelas finas." };
+    case "cherry": return { g: fmtG(l.g), t: "Corta " + g + " de tomate cherry ao meio e espalha." };
+    case "seco": return { g: fmtG(l.g), t: "Corta " + g + " de tomate seco às tiras e espalha." };
+    case "parmesao": return { g: fmtG(l.g), t: "Polvilha " + g + " de parmesão por cima." };
+    case "rucula": return { g: fmtG(l.g), t: "Quando sair do forno, põe " + g + " de rúcula por cima." };
+    case "manjericao": return { t: "Quando sair do forno, põe umas folhas de manjericão." };
+    default: return null;
+  }
+}
+
+/* ---- Fluxos da janela ---- */
+function fluxoMassa(L) {
+  const o = mapaFarinhas().find((x) => x.L === L);
+  if (!o) return null;
+  const ps = passosMassa(L, o.nome), fer = stock.find((s) => /fermento/.test(norm(s.nome)) && s.unidade === "kg");
+  return {
+    k: "Massa " + L, titulo: o.nome, docId: "massa-" + L, chaves: ps.map((_, i) => String(i)), passos: ps,
+    preparar: [
+      { t: "<b>400 g</b> de farinha " + esc(o.nome), s: estadoStock(o.item, 0.4) },
+      { t: "<b>248 g</b> de água fria, do frigorífico" },
+      { t: "<b>11 g</b> de sal fino" },
+      { t: "<b>2 g</b> de fermento fresco", s: estadoStock(fer, 0.002) },
+      { t: "Batedeira com gancho" },
+      { t: "Balança, de preferência de 0,1 g para o fermento" },
+      { t: "4 caixas com tampa e um fio de azeite" },
+      { t: "Etiquetas, marcador e raspa" }
+    ],
+    resumo: () => resumoMassa(L)
+  };
+}
+function fluxoDia(d) {
+  const mf = mapaFarinhas();
+  if (!mf.length) return null;
+  const n = DIAS.find((x) => x[0] === d)[1], letras = mf.map((o) => o.L), k = letras.length, i = infoDia(), sec = passosDia(n, letras, i, d);
+  const ps = [], chaves = [];
+  for (const [t, titulo] of TAREFAS_DIA) sec[t].forEach((p, j) => { ps.push({ ...p, sec: titulo }); chaves.push(t + "." + j); });
+  const tom = tomatePara(i.m * k), sal = Math.max(1, Math.round(tom * 0.012)), sem = stock.find((s) => /semola/.test(norm(s.nome)));
+  const nm = (s) => (s ? " · " + esc(s) : "");
+  return {
+    k: "Pizzas do teste · " + d + " h", titulo: juntarE(letras.map((L) => L + n)), docId: "prova-" + d, chaves, passos: ps,
+    preparar: [
+      { t: "Bolas <b>" + juntarE(letras.map((L) => L + n)) + "</b>, no frigorífico" },
+      { t: "<b>" + tom + " g</b> de tomate e <b>" + sal + " g</b> de sal" + nm(i.molho), s: estadoStock(i.item("molho"), tom / 1000) },
+      { t: "<b>" + i.q * k + " g</b> de mozzarella" + nm(i.queijo), s: estadoStock(i.item("queijo"), (i.q * k) / 1000) },
+      { t: "<b>" + i.p * k + " g</b> de pepperoni" + nm(i.pep), s: estadoStock(i.item("pepperoni"), (i.p * k) / 1000) },
+      { t: "Sêmola para polvilhar", s: estadoStock(sem, 0.05) },
+      { t: "Volt 2, pá, raspa, varinha e balança" },
+      { t: k + " taças, cortador de pizza e uma caixa para a prova dos 20 minutos" }
+    ],
+    resumo: () => resumoDia(d)
+  };
+}
+function fluxoPizza(cardId) {
+  const c = cartoesAtuais.find((x) => x.id === cardId);
+  if (!c) return null;
+  const r = resolver(c), mol = r.linhas.filter((l) => l.papel === "molho");
+  const antes = r.linhas.filter((l) => l.papel !== "rucula" && l.papel !== "manjericao"), depois = r.linhas.filter((l) => l.papel === "rucula" || l.papel === "manjericao");
+  const est = {};
+  const juntar = (l) => {
+    const lado = LADO[l.rotulo] === "esquerda" ? "esq" : LADO[l.rotulo] === "direita" ? "dir" : "tudo";
+    const k = { molho: "molho", queijo: "queijo", pepperoni: "pep" }[l.papel];
+    if (k) { est[k] = lado === "tudo" ? "tudo" : est[k] && est[k] !== lado ? "ambas" : lado; if (lado !== "tudo") est.metades = true; }
+    else est[l.papel] = true;
+    const snap = { ...est };
+    return () => ilPizza(snap);
+  };
+  const cob = (l) => { const p = passoCobertura(l); if (p) p.il = juntar(l); return p; };
+  const tomG = tomatePara(mol[0] ? mol[0].g : grama("molho"));
+  const tritura = mol.length > 1
+    ? { il: () => ilTriturar("2 molhos"), t: "Tritura cada tomate em separado com a varinha, com uma pitada de sal: " + mol.map((l) => "<b>" + tomatePara(l.g) + " g</b>" + (l.item ? " de " + esc(curto(l.item, "molho")) : "")).join(" e ") + ". Não vai ao lume." }
+    : { g: tomG + " g", il: () => ilTriturar(tomG + " g"), t: "Tritura <b>" + tomG + " g</b> de tomate" + (mol[0] && mol[0].item ? " " + esc(curto(mol[0].item, "molho")) : "") + " com a varinha e junta uma pitada de sal. Não vai ao lume." };
+  const ps = [
+    { g: "20 min", timer: 1200, il: () => ilFornoModo("Thin & Crispy"), t: "Liga o Volt 2 no modo <b>Thin &amp; Crispy</b>. Demora cerca de 20 minutos a aquecer." },
+    tritura,
+    { il: ilSemola, t: "Polvilha a bancada e a pá com sêmola." },
+    { il: ilRaspa, t: "Com a raspa, tira a bola da caixa sem a rasgar, põe-na na sêmola e vira-a uma vez." },
+    { g: "1,5 cm", il: ilAbrir, t: "Abre com as pontas dos dedos, do centro para fora, sem tocar nos últimos <b>1,5 cm</b>: é a borda." },
+    { g: "25 cm", il: ilEsticar, t: "Estica com as mãos até cerca de <b>25 cm</b>. Não uses rolo." },
+    ...antes.map(cob).filter(Boolean),
+    { g: "3 a 4 min", timer: 210, il: ilEnfornar, t: "Passa para a pá, abana para ver se desliza e mete no forno. Tira quando a borda estiver dourada e o queijo a borbulhar, normalmente <b>3 a 4 minutos</b>. Se um lado dourar mais, roda a pizza a meio." },
+    ...depois.map(cob).filter(Boolean),
+    { g: "6 fatias", il: ((snap) => () => ilCortar(snap))({ ...est }), t: "Espera 1 minuto, corta em 6 e prova." + (cardId.startsWith("cmp-") ? " Compara as duas metades à saída e outra vez passados 20 minutos." : "") }
+  ];
+  const sem = stock.find((s) => /semola/.test(norm(s.nome)));
+  const prep = [{ t: "1 bola de massa, tirada do frio 2 a 3 horas antes" }].concat(r.linhas.map((l) => {
+    const lado = LADO[l.rotulo] ? " (metade " + LADO[l.rotulo] + ")" : "", nome = l.item ? " · " + esc(curto(l.item, l.papel)) : "";
+    if (l.P.qb) return { t: "Manjericão fresco" + nome, s: estadoStock(l.item, 0) };
+    if (l.papel === "molho") return { t: "<b>" + tomatePara(l.g) + " g</b> de tomate" + nome + lado, s: estadoStock(l.item, tomatePara(l.g) / 1000) };
+    return { t: "<b>" + fmtG(l.g) + "</b> de " + esc(l.P.nome.toLowerCase()) + nome + lado, s: estadoStock(l.item, l.g / 1000) };
+  })).concat([{ t: "Sêmola para polvilhar", s: estadoStock(sem, 0.03) }, { t: "Volt 2, pá, raspa, varinha e balança" }]);
+  return { k: "Pizza", titulo: c.nome, docId: null, chaves: ps.map((_, i) => String(i)), passos: ps, preparar: prep, resumo: () => resumoPizza(cardId) };
+}
+
+function fluxo(w) { return w.tipo === "massa" ? fluxoMassa(w.L) : w.tipo === "dia" ? fluxoDia(w.d) : fluxoPizza(w.c); }
+const idFluxo = (w) => w.tipo + ":" + (w.L || w.d || w.c);
+function feitosFluxo(w, f) { return f.docId ? feitosDe(f.docId) : pizzaProg[w.c] || new Set(); }
+
+/* ---- Resumos ---- */
+function btnRecomecar(docId) {
+  if (!docId || soLeitura) return "";
+  const conf = wiz && wiz.conf && Date.now() - wiz.conf < 4000;
+  return '<button type="button" class="linkb" data-w="reset">' + (conf ? "Toca outra vez para recomeçar do início" : "Recomeçar do início") + "</button>";
+}
+function resumoMassa(L) {
+  const id = "massa-" + L, p = passos[id] || {}, ts = num(p.frioTs), o = mapaFarinhas().find((x) => x.L === L);
+  if (!(ts > 0)) return '<div class="rok"><span class="rcheck aviso">!</span><h3>Falta concluir</h3><p class="ptxt">Volta ao último passo e carrega em Concluir, para a massa ficar registada no frio.</p></div>';
+  const usados = (Array.isArray(p.usados) ? p.usados : []).map((u) => {
+    const s = stock.find((x) => x.id === u.id), nome = u.id === p.farinhaId ? "farinha " + (o ? o.nome : "") : s && /fermento/.test(norm(s.nome)) ? "fermento" : s && /^sal\b/.test(norm(s.nome)) ? "sal" : s ? s.nome : "";
+    return fmtQ(num(u.kg), "kg") + " de " + nome;
+  });
+  const provas = DIAS.map(([d, n, rot]) => "<li><b>" + rot + "</b><span>" + esc(diaHora(ts + Number(d) * 3600e3)) + "</span><small>tira " + L + n + " às " + hora(ts + (Number(d) - 2) * 3600e3) + "</small></li>").join("");
+  return '<div class="rok"><span class="rcheck">✓</span><h3>Massa ' + L + " no frio</h3><p class=\"ptxt\">" + esc(o ? o.nome : "") + "</p></div>" +
+    '<label class="rhora">Foi para o frio às<input type="time" class="hfrio" data-doc="' + id + '" value="' + hora(ts) + '"' + (soLeitura ? " disabled" : "") + "></label>" +
+    '<h4 class="rh">Provas</h4><ul class="rprov">' + provas + '</ul><p class="ptxt">A bola ' + L + "4 fica de reserva.</p>" +
+    (usados.length ? '<h4 class="rh">Saiu do stock</h4><p class="ptxt">' + esc(juntarE(usados)) + ".</p>" : "") +
+    '<h4 class="rh">Receita usada</h4><p class="ptxt">400 g de farinha · 248 g de água · 11 g de sal · 2 g de fermento · 2 + 8 minutos a amassar · 20 minutos de descanso · 4 bolas de 160 g.</p>' +
+    btnRecomecar(id);
+}
+function resumoDia(d) {
+  const mf = mapaFarinhas(), n = DIAS.find((x) => x[0] === d)[1], letras = mf.map((o) => o.L), k = letras.length, bolas = juntarE(letras.map((L) => L + n));
+  const p = passos["prova-" + d] || {}, feita = p.feitaId && feitas.some((f) => f.id === p.feitaId);
+  const prox = DIAS.find(([dd]) => Number(dd) > Number(d));
+  let proxTxt = "";
+  if (prox) {
+    const [pd, pn, prot] = prox;
+    const tir = mf.map((o) => ({ L: o.L, ts: num((passos["massa-" + o.L] || {}).frioTs) })).filter((x) => x.ts > 0).map((x) => x.L + pn + " às " + hora(x.ts + (Number(pd) - 2) * 3600e3));
+    const quando = mf.map((o) => num((passos["massa-" + o.L] || {}).frioTs)).filter((x) => x > 0);
+    proxTxt = '<h4 class="rh">Próxima prova · ' + prot + (quando.length ? ", " + esc(SEMANA[new Date(Math.min(...quando) + Number(pd) * 3600e3).getDay()]) : "") + "</h4>" +
+      '<p class="ptxt">' + (tir.length ? "Tira do frio " + esc(juntarE(tir)) + "." : "Bolas " + esc(juntarE(letras.map((L) => L + pn))) + ".") + "</p>";
+  }
+  const podeDescontar = cartoesAtuais.some((x) => x.id === "massas") && !soLeitura && db;
+  return '<div class="rok"><span class="rcheck">✓</span><h3>Pizzas do teste · ' + d + ' h</h3><p class="ptxt">' + esc(bolas) + "</p></div>" +
+    '<div class="rbloco">' + (feita ? '<p class="okmsg">✓ As ' + k + " pizzas já saíram do stock.</p>" : podeDescontar ? '<button type="button" class="btn fizdia" data-d="' + d + '">Descontar as ' + k + " pizzas do stock</button>" : "") + "</div>" +
+    '<h4 class="rh">Agora</h4><p class="ptxt">Regista as notas de ' + esc(bolas) + " no Laboratório: à saída e aos 20 minutos.</p>" + proxTxt + btnRecomecar("prova-" + d);
+}
+function resumoPizza(cardId) {
+  const c = cartoesAtuais.find((x) => x.id === cardId);
+  if (!c) return "";
+  const r = resolver(c), fid = pizzaFeitas[cardId], feita = fid && feitas.some((f) => f.id === fid);
+  const usados = r.linhas.filter((l) => l.item && l.g > 0).map((l) => fmtG(l.g) + " de " + curto(l.item, l.papel));
+  return '<div class="rok"><span class="rcheck">✓</span><h3>' + esc(c.nome) + " feita</h3></div>" +
+    (usados.length ? '<h4 class="rh">Usaste</h4><p class="ptxt">' + esc(juntarE(usados)) + ".</p>" : "") +
+    '<div class="rbloco">' + (feita ? '<p class="okmsg">✓ Já saiu do stock.</p>' : !soLeitura && db ? '<button type="button" class="btn" data-w="descontar">Descontar do stock</button>' : "") + "</div>" +
+    (cardId.startsWith("cmp-") ? '<p class="ptxt">Regista qual das metades ganhou, à saída e aos 20 minutos, no Laboratório.</p>' : "");
+}
+
+/* ---- Cartão «A seguir» ---- */
+function falta(ms) {
+  const m = Math.round(ms / 60000);
+  if (m <= 0) return "agora";
+  if (m < 60) return "daqui a " + m + " min";
+  const h = Math.floor(m / 60), r = m % 60;
+  if (h < 24) return "daqui a " + h + " h" + (h < 6 && r ? " " + r + " min" : "");
+  const d = Math.round(h / 24);
+  return "daqui a " + d + (d === 1 ? " dia" : " dias");
+}
+const PDEC = '<svg class="pdec" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.6 0 6.9 1.3 8.6 3.5L12 20.5 3.4 7c1.7-2.2 5-3.5 8.6-3.5z"/><circle cx="10" cy="9" r="1.1"/><circle cx="14.2" cy="10.6" r="1.1"/><circle cx="12" cy="14.2" r="1"/></svg>';
+function htmlProxima(mf) {
+  const agora = Date.now();
+  let k, tit, sub, btn = "", attrs = "";
+  if (timer && !wiz) {
+    k = "Temporizador";
+    tit = timer.rotulo;
+    sub = timer.acabou ? "Já está!" : "Faltam <b data-tmv>" + mmss((timer.fim - agora) / 1000) + "</b>";
+    btn = "Abrir";
+    attrs = 'data-w="timer"';
+    return '<div class="prox" role="status">' + PDEC + '<p class="pk">' + esc(k) + "</p><h3>" + esc(tit) + '</h3><p class="ps">' + sub + '</p><button type="button" class="btn pxb" ' + attrs + ">" + btn + "</button></div>";
+  }
+  const porFazer = mf.filter((o) => !(feitosDe("massa-" + o.L).has(String(ULTIMO)) && num((passos["massa-" + o.L] || {}).frioTs) > 0));
+  const frios = mf.map((o) => num((passos["massa-" + o.L] || {}).frioTs)).filter((x) => x > 0);
+  let dia = null;
+  if (frios.length) for (const [d, n, rot] of DIAS) if (!diaCompleto(d)) { dia = { d, n, rot, tirar: Math.min(...frios) + (Number(d) - 2) * 3600e3 }; break; }
+  if (porFazer.length && (!dia || dia.tirar - agora > 3 * 3600e3)) {
+    const o = porFazer[0];
+    k = "A seguir";
+    tit = "Fazer a massa " + o.L;
+    sub = esc(o.nome) + (porFazer.length > 1 ? " · faltam " + porFazer.length + " massas" : " · é a última");
+    btn = fe0(o.L) ? "Continuar" : "Começar";
+    attrs = 'data-w="massa" data-l="' + o.L + '"';
+  } else if (dia) {
+    const bolas = juntarE(mf.map((o) => o.L + dia.n));
+    if (agora < dia.tirar) { k = "A seguir · " + cap(SEMANA[new Date(dia.tirar).getDay()]); tit = "Tirar " + bolas + " do frio"; sub = "às <b>" + hora(dia.tirar) + "</b> · " + falta(dia.tirar - agora); }
+    else { k = "Agora · prova de " + dia.rot; tit = "Pizzas do teste"; sub = "Bolas " + esc(bolas) + " · tira-as do frio a partir das " + hora(dia.tirar); }
+    btn = "Ver os passos";
+    attrs = 'data-w="dia" data-d="' + dia.d + '"';
+  } else if (frios.length) { k = "Teste concluído"; tit = "As 3 provas estão feitas"; sub = "Compara as notas no Laboratório."; }
+  else return "";
+  return '<div class="prox" role="status">' + PDEC + '<p class="pk">' + esc(k) + "</p><h3>" + esc(tit) + '</h3><p class="ps">' + sub + "</p>" + (btn ? '<button type="button" class="btn pxb" ' + attrs + ">" + esc(btn) + "</button>" : "") + "</div>";
+}
+const fe0 = (L) => feitosDe("massa-" + L).size > 0;
+
+/* ---- Lista para escolher ---- */
+function linhaSel(attrs, badge, badgeCls, titulo, sub) {
+  return '<li><button type="button" class="selb" ' + attrs + '><span class="lt ' + badgeCls + '">' + badge + '</span><span class="sx"><span class="tt">' + esc(titulo) + '</span><span class="ss">' + esc(sub) + '</span></span><span class="chev" aria-hidden="true"></span></button></li>';
+}
+function renderPassos() {
+  if (wiz) renderWiz();
+  const el = $("#pzPassos");
+  if (!db) { el.innerHTML = '<p class="msg">As receitas guardam o progresso no Claude. Abre esta página na app do Claude.</p>'; return; }
+  if (!sCarregado && !stock.length) { el.innerHTML = '<p class="msg">A abrir…</p>'; return; }
+  const mf = mapaFarinhas();
+  let h = htmlProxima(mf);
+  if (mf.length) {
+    h += '<h2 class="h2 pzh"><span class="nb">1</span>Massas</h2><p class="ptxt">Toca na massa que vais fazer para abrir a receita, passo a passo.</p><ul class="sel">';
+    for (const o of mf) {
+      const id = "massa-" + o.L, p = passos[id] || {}, fe = feitosDe(id), ts = num(p.frioTs), noFrio = fe.has(String(ULTIMO)) && ts > 0;
+      const prox = passosMassa(o.L, o.nome).findIndex((_, i) => !fe.has(String(i)));
+      const sub = noFrio ? "No frio desde " + diaHora(ts) + " · prova de 24 h " + diaHora(ts + 864e5) : fe.size ? "A meio · vais no passo " + (prox + 1) + " de 11" : "Por fazer · 4 bolas de 160 g";
+      h += linhaSel('data-w="massa" data-l="' + o.L + '"', noFrio ? "✓" : o.L, noFrio ? "ok" : "", "Massa " + o.L + " · " + o.nome, sub);
+    }
+    h += "</ul>";
+    if (!pzDia || !DIAS.some((x) => x[0] === pzDia)) pzDia = (DIAS.find(([d]) => !diaCompleto(d)) || DIAS[0])[0];
+    const frios = mf.map((o) => ({ L: o.L, ts: num((passos["massa-" + o.L] || {}).frioTs) })).filter((f) => f.ts > 0);
+    const t0 = frios.length ? Math.min(...frios.map((f) => f.ts)) : 0;
+    h += '<h2 class="h2 pzh"><span class="nb">2</span>Pizzas do teste</h2><p class="ptxt">A mesma pizza em todas as bolas do dia: meia queijo, meia pepperoni.</p><div class="dias" role="group" aria-label="Dia da prova">' + DIAS.map(([d, , rot]) =>
+      '<button type="button" class="dia" data-d="' + d + '" aria-pressed="' + (d === pzDia) + '">' + (t0 ? cap(SEMANA[new Date(t0 + Number(d) * 3600e3).getDay()]) + " · " : "") + rot + (diaCompleto(d) ? ' <span class="ok">✓</span>' : "") + "</button>").join("") + "</div>";
+    const n = DIAS.find((x) => x[0] === pzDia)[1], horas = Number(pzDia), bolas = mf.map((o) => o.L + n);
+    const tirar = frios.map((f) => f.L + n + " às " + hora(f.ts + (horas - 2) * 3600e3));
+    const fe = feitosDe("prova-" + pzDia), tot = chavesDia().length, feitosN = chavesDia().filter((k) => fe.has(k)).length;
+    const sub = diaCompleto(pzDia) ? "Feito" : (tirar.length ? "Tira do frio " + juntarE(tirar) : "As horas aparecem quando as massas forem para o frio") + (feitosN ? " · passo " + Math.min(tot, feitosN + 1) + " de " + tot : "");
+    h += '<ul class="sel">' + linhaSel('data-w="dia" data-d="' + pzDia + '"', pzDia + "h", diaCompleto(pzDia) ? "ok sm" : "sm", "Bolas " + juntarE(bolas), sub) + "</ul>";
+    h += '<p class="ptxt">As bolas 4 (' + juntarE(mf.map((o) => o.L + "4")) + ") ficam de reserva para as pizzas lado a lado, aqui em baixo.</p>";
+  } else h += '<p class="msg">Junta as farinhas ao stock para veres as receitas das massas.</p>';
+  const outras = cartoesAtuais.filter((c) => c.id !== "massas");
+  if (outras.length) {
+    h += '<h2 class="h2 pzh"><span class="nb">' + (mf.length ? 3 : 1) + "</span>Outras pizzas</h2><ul class=\"sel\">" + outras.map((c) => {
+      const r = resolver(c), sub = r.falta.length ? "Falta " + juntarE(r.falta.map((l) => l.P.nome.toLowerCase())) : r.da === null ? "Tens tudo" : r.da === 0 ? "Não chega o stock" : "Dá para " + r.da;
+      return linhaSel('data-w="pizza" data-c="' + esc(c.id) + '"', ICON_PIZZA, "pz", c.nome, sub);
+    }).join("") + "</ul>";
+  }
+  el.innerHTML = h;
+}
+
+/* ---- Janela ---- */
+function abrirWiz(w, origem, ecra) {
+  if (w.tipo === "dia") fixarEscolhas("massas");
+  else if (w.tipo === "pizza") fixarEscolhas(w.c);
+  const f = fluxo(w);
+  if (!f) return;
+  const fe = feitosFluxo(w, f), prox = f.chaves.findIndex((k) => !fe.has(k));
+  w.ecra = fe.size === 0 ? -1 : prox === -1 ? f.passos.length : prox;
+  if (typeof ecra === "number") w.ecra = ecra;
+  w.dir = 1;
+  w.reunidos = new Set();
+  w.origem = origem || null;
+  w.mostrado = null;
+  wiz = w;
+  $("#wiz").hidden = false;
+  document.body.style.overflow = "hidden";
+  document.body.classList.add("wizon");
+  manterEcra(true);
+  renderWiz(true);
+}
+function fecharWiz() {
+  if (!wiz) return;
+  const origem = wiz.origem;
+  wiz = null;
+  $("#wiz").hidden = true;
+  document.body.style.overflow = "";
+  document.body.classList.remove("wizon");
+  manterEcra(false);
+  renderPassos();
+  const b = origem && document.querySelector(origem);
+  if (b) b.focus();
+}
+function htmlTimer(seg, e) {
+  const meu = timer && timer.id === idFluxo(wiz) && timer.passo === e;
+  if (meu && timer.acabou) return '<div class="etimer fim" role="status"><b>0:00</b><span>Já está!</span><button type="button" class="btn alt" data-w="tok">OK</button></div>';
+  if (meu) return '<div class="etimer corre"><b data-tmv>' + mmss((timer.fim - Date.now()) / 1000) + '</b><span>a contar</span><button type="button" class="btn alt" data-w="tstop">Parar</button></div>';
+  return '<div class="etimer"><b>' + mmss(seg) + '</b><span>temporizador</span><button type="button" class="btn" data-w="tgo" data-s="' + seg + '">Iniciar</button></div>';
+}
+function renderWiz(foco) {
+  if (!wiz) return;
+  const box = $("#wiz");
+  if (box.contains(document.activeElement) && document.activeElement.classList.contains("hfrio")) return;
+  const f = fluxo(wiz);
+  if (!f) { fecharWiz(); return; }
+  const n = f.passos.length, e = Math.max(-1, Math.min(wiz.ecra, n));
+  wiz.ecra = e;
+  $("#wizK").textContent = f.k;
+  $("#wizTit").textContent = f.titulo;
+  $("#wizBarI").style.width = Math.round(((e + 1) / (n + 1)) * 100) + "%";
+  let c, ft;
+  if (e < 0) {
+    c = '<p class="esec">Antes de começar</p><h3 class="eh">O que vais precisar</h3><ul class="prep">' + f.preparar.map((p, i) =>
+      '<li><label class="prow"><input type="checkbox" class="reun" data-i="' + i + '"' + (wiz.reunidos.has(i) ? " checked" : "") + '><span class="box">' + CHECK + '</span><span class="ptexto">' + p.t +
+      (p.s ? '<small class="est ' + p.s.cls + '">' + esc(p.s.txt) + "</small>" : "") + "</span></label></li>").join("") + "</ul>";
+    const tudo = wiz.reunidos.size >= f.preparar.length;
+    ft = '<button type="button" class="btn prim" data-w="seg">' + (tudo ? "Tenho tudo · Começar" : "Começar") + "</button>";
+  } else if (e < n) {
+    const p = f.passos[e];
+    c = (p.il ? '<div class="ehero">' + p.il() + "</div>" : "") + '<p class="enum">' + (p.sec ? '<span class="esec2">' + esc(p.sec) + "</span>" : "") + "Passo " + (e + 1) + " de " + n + "</p>" +
+      (p.g ? '<p class="egrande' + (p.g.length > 9 ? " menor" : "") + '">' + esc(p.g) + "</p>" : "") + '<p class="etxt">' + p.t + "</p>" + (p.timer ? htmlTimer(p.timer, e) : "");
+    ft = '<button type="button" class="btn alt ant" data-w="ant" aria-label="Passo anterior">‹</button><button type="button" class="btn prim" data-w="seg">' + (e === n - 1 ? "Concluir" : "Seguinte ›") + "</button>";
+  } else {
+    c = f.resumo();
+    let prox = "";
+    if (wiz.tipo === "massa") {
+      const o = mapaFarinhas().find((x) => x.L !== wiz.L && !feitosDe("massa-" + x.L).has(String(ULTIMO)));
+      if (o) prox = '<button type="button" class="btn alt" data-w="prox" data-l="' + o.L + '">Massa ' + o.L + " ›</button>";
+    }
+    ft = '<button type="button" class="btn alt ant" data-w="ant" aria-label="Voltar ao último passo">‹</button>' + prox + '<button type="button" class="btn prim" data-w="fechar">Fechar</button>';
+  }
+  $("#wizC").innerHTML = c;
+  $("#wizF").innerHTML = ft;
+  if (wiz.mostrado !== e) {
+    const wc = $("#wizC");
+    wc.scrollTop = 0;
+    wc.style.setProperty("--dx", (wiz.dir === -1 ? -18 : 18) + "px");
+    wc.classList.remove("mudou");
+    void wc.offsetWidth;
+    wc.classList.add("mudou");
+    wiz.mostrado = e;
+  }
+  atualizarPill();
+  if (foco) { const b = $("#wizF .prim"); if (b) b.focus({ preventScroll: true }); }
+}
+function wizAvancar() {
+  const f = fluxo(wiz);
+  if (!f) return;
+  const n = f.passos.length, e = wiz.ecra;
+  if (e >= 0 && e < n) {
+    const k = f.chaves[e];
+    if (f.docId) { if (!feitosDe(f.docId).has(k)) alternarPasso(f.docId, k, true); }
+    else (pizzaProg[wiz.c] = pizzaProg[wiz.c] || new Set()).add(k);
+  }
+  wiz.ecra = Math.min(n, e + 1);
+  wiz.dir = 1;
+  renderWiz(true);
+}
+function wizRecuar() { wiz.ecra = Math.max(-1, wiz.ecra - 1); wiz.dir = -1; renderWiz(true); }
+function recomecar() {
+  const f = fluxo(wiz);
+  if (!f || !f.docId) return;
+  if (!(wiz.conf && Date.now() - wiz.conf < 4000)) { wiz.conf = Date.now(); renderWiz(); return; }
+  wiz.conf = 0;
+  let corpo = { ...(passos[f.docId] || {}), feitos: [] };
+  if (f.docId.startsWith("massa-")) corpo = tirarDoFrio(corpo);
+  wiz.ecra = -1;
+  wiz.reunidos = new Set();
+  gravarPasso(f.docId, corpo);
+  renderWiz(true);
+}
+
+/* ---- Temporizador, som e ecrã ligado ---- */
+function prepararSom() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) { actx = null; }
+}
+function apito() {
+  try {
+    if (actx) {
+      const t = actx.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const o = actx.createOscillator(), g = actx.createGain(), t1 = t + i * 0.38;
+        o.frequency.value = 880;
+        o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0.0001, t1);
+        g.gain.exponentialRampToValueAtTime(0.35, t1 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t1 + 0.28);
+        o.start(t1); o.stop(t1 + 0.3);
+      }
+    }
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+}
+function iniciarTimer(seg) {
+  pararTimer();
+  prepararSom();
+  const f = fluxo(wiz), p = f && f.passos[wiz.ecra];
+  timer = { id: idFluxo(wiz), passo: wiz.ecra, fim: Date.now() + seg * 1000, acabou: false, rotulo: (f ? f.k + ": " : "") + (p && p.g ? p.g : "temporizador") };
+  timer.iv = setInterval(tiqueTimer, 250);
+  renderWiz();
+}
+function pararTimer() { if (timer) clearInterval(timer.iv); timer = null; }
+function tiqueTimer() {
+  if (!timer) return;
+  if (!timer.acabou && Date.now() >= timer.fim) {
+    timer.acabou = true;
+    clearInterval(timer.iv);
+    apito();
+    if (wiz) renderWiz(); else { aviso("Acabou o tempo · " + timer.rotulo, null); renderPassos(); }
+    return;
+  }
+  const r = mmss((timer.fim - Date.now()) / 1000);
+  document.querySelectorAll("[data-tmv]").forEach((x) => { x.textContent = r; });
+  atualizarPill();
+}
+function atualizarPill() {
+  const pill = $("#wizPill");
+  if (!timer || !wiz) { pill.hidden = true; return; }
+  const aqui = timer.id === idFluxo(wiz) && timer.passo === wiz.ecra;
+  pill.hidden = aqui;
+  pill.textContent = timer.acabou ? "Já está!" : mmss((timer.fim - Date.now()) / 1000);
+  pill.classList.toggle("fim", timer.acabou);
+}
+async function manterEcra(ligar) {
+  try {
+    if (ligar && !wl && navigator.wakeLock && document.visibilityState === "visible") {
+      wl = await navigator.wakeLock.request("screen");
+      wl.addEventListener("release", () => { wl = null; });
+    } else if (!ligar && wl) { const x = wl; wl = null; await x.release(); }
+  } catch (e) { wl = null; }
+}
+document.addEventListener("visibilitychange", () => { if (wiz && document.visibilityState === "visible") manterEcra(true); });
+
+/* ---- Gravar passos e stock ---- */
+function gravarPasso(id, corpo) {
+  passos[id] = corpo;
+  passosPend[id] = (passosPend[id] || 0) + 1;
+  filaP[id] = (filaP[id] || Promise.resolve()).then(() => db.doc("passos/" + id).set(corpo)).catch(falhou).finally(() => { passosPend[id]--; });
+  renderPizzas();
+}
+function meterNoFrio(L, corpo) {
+  corpo.frioTs = num(corpo.frioTs) > 0 ? corpo.frioTs : Date.now();
+  if (corpo.descontado) return corpo;
+  const usados = [], partes = [];
+  const far = stock.find((s) => s.id === corpo.farinhaId && s.unidade !== "un");
+  if (far) { usados.push({ id: far.id, kg: 0.4 }); partes.push("400 g de farinha"); }
+  const fer = stock.find((s) => /fermento/.test(norm(s.nome)) && s.unidade === "kg" && qtdDe(s) > 0);
+  if (fer) { usados.push({ id: fer.id, kg: 0.002 }); partes.push("2 g de fermento"); }
+  const sal = stock.find((s) => /^sal\b/.test(norm(s.nome)) && s.unidade === "kg" && qtdDe(s) > 0);
+  if (sal) { usados.push({ id: sal.id, kg: 0.011 }); partes.push("11 g de sal"); }
+  for (const u of usados) { const s = stock.find((x) => x.id === u.id); if (s) definirQtd(u.id, qtdDe(s) - u.kg); }
+  corpo.descontado = true;
+  corpo.usados = usados;
+  aviso("Massa " + L + " no frio." + (partes.length ? " Saíram do stock " + juntarE(partes) + "." : ""), null);
+  return corpo;
+}
+function tirarDoFrio(corpo) {
+  if (corpo.descontado) for (const u of Array.isArray(corpo.usados) ? corpo.usados : []) {
+    const s = stock.find((x) => x.id === u.id);
+    if (s && num(u.kg) > 0) definirQtd(u.id, qtdDe(s) + num(u.kg));
+  }
+  corpo.descontado = false;
+  corpo.usados = [];
+  corpo.frioTs = null;
+  return corpo;
+}
+function alternarPasso(docId, key, on) {
+  if (!db || soLeitura) return;
+  const atual = passos[docId] || {}, fe = new Set(Array.isArray(atual.feitos) ? atual.feitos : []);
+  if (on) fe.add(key); else fe.delete(key);
+  let corpo = { ...atual, feitos: [...fe] };
+  if (docId.startsWith("massa-")) {
+    const L = docId.slice(6), o = mapaFarinhas().find((x) => x.L === L);
+    if (!corpo.farinhaId && o && o.item) { corpo.farinhaId = o.item.id; corpo.farinhaNome = o.nome; }
+    if (key === String(ULTIMO)) corpo = on ? meterNoFrio(L, corpo) : tirarDoFrio(corpo);
+  }
+  gravarPasso(docId, corpo);
+}
+function mudarHoraFrio(docId, v) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(v || ""), p = passos[docId];
+  if (!m || !p || !(num(p.frioTs) > 0)) return;
+  const d = new Date(num(p.frioTs));
+  d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  if (d.getTime() > Date.now() + 60e3) d.setDate(d.getDate() - 1);
+  gravarPasso(docId, { ...p, frioTs: d.getTime() });
+}
+async function fazerDia(d) {
+  const k = mapaFarinhas().length, id = await fazer("massas", k);
+  if (id) gravarPasso("prova-" + d, { ...(passos["prova-" + d] || {}), feitaId: id });
+  else renderPizzas();
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener("click", (ev) => {
+  const t = ev.target;
+  const chip = t.closest(".chip");
+  if (chip) { filtro = chip.dataset.l; guardar("compras.filtro", filtro); render(); return; }
+  const tb = t.closest(".tab");
+  if (tb) { mostrarTab(tb.dataset.t); return; }
+  const sb = t.closest(".segb");
+  if (sb) { pzVista = sb.dataset.v === "sug" ? "sug" : "passos"; guardar("compras.pzvista", pzVista); renderPizzas(); return; }
+  const sel = t.closest(".selb, .pxb");
+  if (sel) {
+    const w = sel.dataset.w;
+    if (w === "timer" && timer) {
+      const [tp, ref] = timer.id.split(":"), o = tp === "massa" ? { tipo: "massa", L: ref } : tp === "dia" ? { tipo: "dia", d: ref } : { tipo: "pizza", c: ref };
+      abrirWiz(o, null, timer.passo);
+      return;
+    }
+    if (w === "massa") abrirWiz({ tipo: "massa", L: sel.dataset.l }, '.selb[data-w="massa"][data-l="' + sel.dataset.l + '"]');
+    else if (w === "dia") abrirWiz({ tipo: "dia", d: sel.dataset.d }, '.selb[data-w="dia"]');
+    else if (w === "pizza") abrirWiz({ tipo: "pizza", c: sel.dataset.c }, '.selb[data-w="pizza"][data-c="' + sel.dataset.c + '"]');
+    return;
+  }
+  const dia = t.closest(".dia");
+  if (dia) { pzDia = dia.dataset.d; guardar("compras.pzdia", pzDia); renderPassos(); return; }
+  const del = t.closest(".del:not(.sdel)");
+  if (del && db) {
+    const id = del.closest("li").dataset.id, it = items.find((i) => i.id === id);
+    if (!it) return;
+    const { id: _x, ...corpo } = it;
+    db.doc("itens/" + id).delete().then(() => aviso("Tirado da lista: " + it.nome, () => db.doc("itens/" + id).set(corpo).catch(falhou))).catch(falhou);
+    return;
+  }
+  if (!db) return;
+  if (t.closest("#lerFatura")) { $("#fFatura").value = ""; $("#fFatura").click(); return; }
+  if (t.closest("#lerFotos")) { $("#fFotos").value = ""; $("#fFotos").click(); return; }
+  if (t.closest("#parar")) { if (lendo) lendo.ctl.abort(); return; }
+  if (t.closest("#revNao")) { revisao = null; renderLer(); return; }
+  if (t.closest("#revOk")) { confirmar(); return; }
+  if (t.closest("#sEditar")) { sEditar = !sEditar; editandoId = null; renderStock(); return; }
+  const fz = t.closest(".fiz");
+  if (fz) { fazer(fz.dataset.c, Number(fz.dataset.v) || 1); return; }
+  const fd = t.closest(".fizdia");
+  if (fd) { fd.disabled = true; fazerDia(fd.dataset.d); return; }
+  const pf = t.closest(".pfalta");
+  if (pf) { porFalta(pf.dataset.c); return; }
+  const df = t.closest(".desf");
+  if (df) { const id = df.closest("li").dataset.id, f = feitas.find((x) => x.id === id); if (f) desfazerFeita(id, f); return; }
+  const row = t.closest("li.srow");
+  if (!row) return;
+  const id = row.dataset.id, s = stock.find((x) => x.id === id);
+  if (!s) return;
+  if (t.closest(".menos")) { definirQtd(id, qtdDe(s) - passo(s)); return; }
+  if (t.closest(".mais")) { definirQtd(id, qtdDe(s) + passo(s)); return; }
+  if (t.closest(".qv")) { editandoId = id; renderStock(); return; }
+  if (t.closest(".sdel")) {
+    const { id: _x, ...corpo } = s;
+    db.doc("stock/" + id).delete().then(() => aviso("Apagado do stock: " + s.nome, () => db.doc("stock/" + id).set(corpo).catch(falhou))).catch(falhou);
+    return;
+  }
+  if (t.closest(".plista")) {
+    const k = norm(s.nome), ja = items.find((i) => norm(i.nome) === k);
+    if (ja && !ja.feito) { aviso("Já está na lista de compras.", null); return; }
+    const p = ja ? db.doc("itens/" + ja.id).update({ feito: false })
+      : db.collection("itens").add({ nome: s.nome, qtd: "", nota: "Acabou no stock.", cat: catDe(s), lojas: LOJAS.includes(s.loja) && s.loja !== "Todas" ? [s.loja] : [], feito: false, ordem: Date.now(), extra: true });
+    p.then(() => aviso("Na lista de compras: " + s.nome, null)).catch(falhou);
+  }
+});
+$("#lista").addEventListener("change", (ev) => {
+  const box = ev.target.closest('input[type="checkbox"]');
+  if (!box || !db) return;
+  const id = box.closest("li").dataset.id;
+  db.doc("itens/" + id).update({ feito: box.checked }).catch((e) => { box.checked = !box.checked; falhou(e); });
+});
+$("#ler").addEventListener("input", atualizarRevisao);
+$("#ler").addEventListener("change", atualizarRevisao);
+$("#stockLista").addEventListener("keydown", (ev) => {
+  if (!ev.target.classList.contains("qin")) return;
+  if (ev.key === "Enter") { ev.preventDefault(); guardarEdicao(ev.target); }
+  if (ev.key === "Escape") { editandoId = null; renderStock(); }
+});
+$("#stockLista").addEventListener("focusout", (ev) => { if (ev.target.classList.contains("qin") && editandoId) guardarEdicao(ev.target); });
+$("#fFatura").addEventListener("change", (ev) => ler([...ev.target.files], "fatura"));
+$("#fFotos").addEventListener("change", (ev) => ler([...ev.target.files], "fotos"));
+$(".tabs").addEventListener("keydown", (ev) => {
+  if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+  ev.preventDefault();
+  const i = TABS.indexOf(tab), n = TABS.length;
+  mostrarTab(TABS[(i + (ev.key === "ArrowRight" ? 1 : n - 1)) % n], true);
+});
+$("#pPizzas").addEventListener("change", (ev) => {
+  const ps = ev.target.closest("input.passo");
+  if (ps) { alternarPasso(ps.dataset.doc, ps.dataset.k, ps.checked); return; }
+  const hf = ev.target.closest("input.hfrio");
+  if (hf) { mudarHoraFrio(hf.dataset.doc, hf.value); return; }
+  const s = ev.target.closest("select.esc");
+  if (s) { escolhas[s.dataset.k] = s.value; guardar("compras.escolhas", JSON.stringify(escolhas)); renderPizzas(); return; }
+  const g = ev.target.closest("#pzGramas input");
+  if (g && db && !soLeitura) guardarGrama(g);
+});
+$("#pzGramas").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.tagName === "INPUT") { ev.preventDefault(); ev.target.blur(); } });
+$("#wiz").addEventListener("click", (ev) => {
+  if (!wiz) return;
+  if (ev.target.closest("#wizFechar")) { fecharWiz(); return; }
+  const b = ev.target.closest("[data-w]");
+  if (!b) return;
+  const a = b.dataset.w;
+  if (a === "seg") wizAvancar();
+  else if (a === "ant") wizRecuar();
+  else if (a === "fechar") fecharWiz();
+  else if (a === "prox") { const L = b.dataset.l; fecharWiz(); abrirWiz({ tipo: "massa", L }, '.selb[data-w="massa"][data-l="' + L + '"]'); }
+  else if (a === "tgo") iniciarTimer(Number(b.dataset.s) || 60);
+  else if (a === "tstop" || a === "tok") { pararTimer(); renderWiz(); }
+  else if (a === "descontar") { b.disabled = true; const c = wiz.c; fazer(c, 1).then((id) => { if (id) pizzaFeitas[c] = id; renderWiz(); }); }
+  else if (a === "reset") recomecar();
+});
+let toque = null;
+$("#wizC").addEventListener("touchstart", (ev) => {
+  if (ev.touches.length !== 1) { toque = null; return; }
+  const p = ev.touches[0];
+  toque = { x: p.clientX, y: p.clientY, t: Date.now(), alvo: ev.target };
+}, { passive: true });
+$("#wizC").addEventListener("touchend", (ev) => {
+  if (!toque || !wiz) return;
+  const p = ev.changedTouches[0], dx = p.clientX - toque.x, dy = p.clientY - toque.y, dt = Date.now() - toque.t, alvo = toque.alvo;
+  toque = null;
+  if (alvo && alvo.closest && alvo.closest("input, select, button, label")) return;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && dt < 700) { if (dx < 0) wizAvancar(); else if (wiz.ecra > -1) wizRecuar(); }
+}, { passive: true });
+$("#wiz").addEventListener("change", (ev) => {
+  if (!wiz) return;
+  const r = ev.target.closest("input.reun");
+  if (r) {
+    const i = Number(r.dataset.i), f = fluxo(wiz), b = $("#wizF .prim");
+    if (r.checked) wiz.reunidos.add(i); else wiz.reunidos.delete(i);
+    if (b && f) b.textContent = wiz.reunidos.size >= f.preparar.length ? "Tenho tudo · Começar" : "Começar";
+    return;
+  }
+  const hf = ev.target.closest("input.hfrio");
+  if (hf) mudarHoraFrio(hf.dataset.doc, hf.value);
+});
+$("#wiz").addEventListener("focusout", (ev) => { if (ev.target.classList && ev.target.classList.contains("hfrio")) setTimeout(() => renderWiz(), 0); });
+document.addEventListener("keydown", (ev) => {
+  if (!wiz) return;
+  if (ev.key === "Escape") { ev.preventDefault(); fecharWiz(); return; }
+  const tag = (ev.target.tagName || "").toLowerCase(), escreve = (tag === "input" && ev.target.type !== "checkbox") || tag === "select" || tag === "textarea";
+  if (!escreve && ev.key === "ArrowRight") { ev.preventDefault(); wizAvancar(); return; }
+  if (!escreve && ev.key === "ArrowLeft") { ev.preventDefault(); if (wiz.ecra > -1) wizRecuar(); return; }
+  if (ev.key === "Tab") {
+    const foc = [...$("#wiz").querySelectorAll("button:not([disabled]), input:not([disabled]), select")].filter((x) => x.offsetParent !== null);
+    if (!foc.length) return;
+    const a = foc[0], z = foc[foc.length - 1];
+    if (ev.shiftKey && document.activeElement === a) { ev.preventDefault(); z.focus(); }
+    else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); }
+    else if (!$("#wiz").contains(document.activeElement)) { ev.preventDefault(); a.focus(); }
+  }
+});
+$("#esconder").addEventListener("click", () => { esconder = !esconder; guardar("compras.esconder", esconder ? "1" : "0"); render(); });
+$("#editar").addEventListener("click", () => { editar = !editar; render(); });
+$("#undo").addEventListener("click", () => { const f = desfazer; $("#toast").hidden = true; desfazer = null; if (f) f(); });
+$("#addForm").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const nome = $("#novo").value.trim();
+  if (!nome || !db || soLeitura) return;
+  $("#novo").value = "";
+  db.collection("itens").add({ nome, qtd: "", nota: "", cat: "outros", lojas: [], feito: false, ordem: Date.now(), extra: true }).catch(falhou);
+});
+$("#sAdd").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const nome = $("#sNome").value.trim(), q = num($("#sQtd").value), u = $("#sUni").value;
+  if (!nome || !db || soLeitura) return;
+  const qtd = q > 0 ? arred(q) : 1, k = chave(nome, u), ex = stock.find((s) => chave(s.nome, s.unidade) === k);
+  $("#sNome").value = ""; $("#sQtd").value = "";
+  if (ex) { definirQtd(ex.id, qtdDe(ex) + qtd); aviso("Somado ao stock: " + ex.nome, null); return; }
+  db.collection("stock").add({ nome, qtd, unidade: u, cat: adivinhar(nome), custo: null, loja: null, data: hojeISO(), semIva: null, origem: "manual", criado: Date.now(), atualizado: Date.now() }).catch(falhou);
+});
+
+setInterval(() => { if (tab === "pizzas" && pzVista === "passos" && !wiz) renderPassos(); }, 60000);
+mostrarTab(tab);
+render();
+renderLer();
+renderStock();
+renderFeitas();
+renderGramas();
+
+(async () => {
+  const use = window.claude && window.claude.use ? window.claude.use : null;
+  (async () => {
+    try { sample = use ? await use("sample") : null; } catch (e) { sample = null; }
+    if (sample) {
+      try { const lim = await sample.limits(); imgCaps = lim && lim.images ? lim.images : null; } catch (e) { imgCaps = null; }
+    }
+    leitura = sample && imgCaps ? "pronta" : "off";
+    if (imgCaps && Array.isArray(imgCaps.mediaTypes) && imgCaps.mediaTypes.length) {
+      $("#fFotos").accept = imgCaps.mediaTypes.join(",");
+      $("#fFatura").accept = imgCaps.mediaTypes.join(",") + ",application/pdf";
+    }
+    if (!lendo && !revisao) renderLer();
+  })();
+  db = use ? await use("db") : null;
+  if (!db) { msg("Esta lista guarda-se no Claude. Abre-a na app do Claude para a ver e riscar."); renderStock(); return; }
+  const t = setTimeout(() => { if (!carregado) msg(items.length ? "Pode não estar atualizada: sem ligação." : "Ainda não consegui abrir a lista. Verifica a ligação."); }, 10000);
+  const t2 = setTimeout(() => { if (!sCarregado && !stock.length) { sErro = "Ainda não consegui abrir o stock. Verifica a ligação."; renderStock(); } }, 10000);
+  db.collection("itens").onSnapshot((snap) => {
+    items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (!snap.metadata.fromCache) { carregado = true; clearTimeout(t); }
+    render();
+  }, (e) => { clearTimeout(t); carregado = true; msg("Não foi possível abrir a lista agora."); });
+  db.collection("stock").onSnapshot((snap) => {
+    stock = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    for (const s of stock) if (s.id in otim && !(fila[s.id] && fila[s.id].ocupado) && arred(num(s.qtd)) === arred(otim[s.id])) delete otim[s.id];
+    if (!snap.metadata.fromCache) { sCarregado = true; sErro = ""; clearTimeout(t2); }
+    renderStock();
+  }, (e) => { clearTimeout(t2); sCarregado = true; sErro = "Não foi possível abrir o stock agora."; renderStock(); });
+  db.collection("feitas").onSnapshot((snap) => { feitas = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderFeitas(); }, () => {});
+  db.doc("config/gramas").onSnapshot((snap) => { gramasDb = snap.exists ? { ...snap.data() } : {}; renderGramas(); renderPizzas(); }, () => {});
+  db.collection("passos").onSnapshot((snap) => {
+    const ids = new Set();
+    for (const d of snap.docs) { ids.add(d.id); if (!passosPend[d.id]) passos[d.id] = { ...d.data() }; }
+    for (const k of Object.keys(passos)) if (!ids.has(k) && !passosPend[k]) delete passos[k];
+    if (!snap.metadata.fromCache) passosCarregado = true;
+    renderPizzas();
+  }, () => { passosCarregado = true; renderPizzas(); });
+})();
+}
+</script>
