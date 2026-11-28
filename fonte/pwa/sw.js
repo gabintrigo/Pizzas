@@ -2,7 +2,7 @@
 const VERSAO = "__VERSAO__";
 const CACHE = "compras-" + VERSAO;
 const EXTERNOS = "compras-externos";
-const BASE = ["./", "index.html", "ligacao.js?v=" + VERSAO, "supabase.js?v=" + VERSAO, "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png"];
+const BASE = ["./", "index.html", "ligacao.js?v=" + VERSAO, "ecra.js?v=" + VERSAO, "supabase.js?v=" + VERSAO, "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting()));

@@ -34,8 +34,26 @@ if "Claude" in h:
     sys.exit("ainda há «Claude» na página: " + re.search(r".{40}Claude.{40}", h).group(0))
 
 lig = (D / "ligacao.js").read_text(encoding="utf-8")
+ecra = (D / "ecra.js").read_text(encoding="utf-8")
 supa = (D.parent.parent / "npmdl" / "package" / "dist" / "umd" / "supabase.js").read_text(encoding="utf-8")
-versao = hashlib.sha1((h + lig + supa).encode("utf-8")).hexdigest()[:10]
+EXTRA_CSS = """
+<style>
+body::before{background:var(--bg)}
+html{-webkit-text-size-adjust:100%}
+/* enquanto o teclado está aberto, a barra de baixo esconde-se (ecra.js) */
+@media (max-width:760px){
+  .tabs{transition:opacity .2s ease}
+  html.cs-teclado .tabs,html.cs-teclado .tpill{opacity:0;pointer-events:none}
+}
+/* ecrã desalinhado pelo iPhone depois do teclado (ecra.js): o que está fixo vai para a parte que se vê */
+html.cs-vv body::before{transform:translateY(var(--vv-t,0px))}
+html.cs-vv .toast,html.cs-vv .tpill{transform:translate(-50%,var(--vv-b,0px))}
+html.cs-vv .folha,html.cs-vv .wiz,html.cs-vv .loja,html.cs-vv #csEntrar{top:var(--vv-t,0px);bottom:calc(-1*var(--vv-b,0px))}
+html.cs-vv .chips{top:calc(env(safe-area-inset-top,0px) + var(--vv-t,0px))}
+@media (max-width:760px){html.cs-vv .tabs{transform:translateY(var(--vv-b,0px))}}
+</style>
+"""
+versao = hashlib.sha1((h + lig + ecra + supa + EXTRA_CSS).encode("utf-8")).hexdigest()[:10]
 
 CABECA = f"""<!doctype html>
 <html lang="pt-PT">
@@ -58,17 +76,15 @@ CABECA = f"""<!doctype html>
 </head>
 <body>
 """
-# no ecrã principal a barra de cima do iPhone fica por cima da app: pinta-a com o fundo
-EXTRA = """
-<style>
-body::before{background:var(--bg)}
-html{-webkit-text-size-adjust:100%}
-</style>
+# no ecrã principal a barra de cima do iPhone fica por cima da app: pinta-a com o fundo (body::before);
+# ecra.js corrige o ecrã quando o iPhone o deixa desalinhado depois do teclado
+EXTRA = EXTRA_CSS + f"""<script src="ecra.js?v={versao}"></script>
 </body>
 </html>
 """
 (SITE / "index.html").write_text(CABECA + h.strip() + "\n" + EXTRA, encoding="utf-8")
 (SITE / "ligacao.js").write_text(lig, encoding="utf-8")
+(SITE / "ecra.js").write_text(ecra, encoding="utf-8")
 (SITE / "supabase.js").write_text(supa, encoding="utf-8")
 (SITE / "sw.js").write_text((D / "sw.js").read_text(encoding="utf-8").replace("__VERSAO__", versao), encoding="utf-8")
 (SITE / "manifest.webmanifest").write_text(json.dumps({
