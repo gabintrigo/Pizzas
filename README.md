@@ -23,3 +23,7 @@ App do iPhone para a lista de compras, o stock e os testes de massa do Fogo & Sa
 `ligacao.js` faz o papel do `window.claude` da versão que corria no Claude (`use("db")` e `use("sample")`), por isso o resto da app é igual nas duas.
 
 `ecra.js` contorna um erro do iPhone (iOS 26 e 27): depois de o teclado fechar, o que está fixo no ecrã (a barra de baixo, a faixa de cima, as folhas) pode ficar desalinhado, com a barra a meio do ecrã. Esconde a barra enquanto o teclado está aberto, pede ao iPhone para medir o ecrã outra vez e, se não chegar, compensa com o `visualViewport`. Guarda um registo pequeno em `config/_ecra` (os documentos começados por `_` ficam fora da app). Teste: `fonte/teste/ecra-teste.js`.
+
+## Testes
+
+Em `fonte/teste/` (Playwright, com `supabase-mock.js` no lugar do Supabase): `pwa-teste.js` (entrada, lista, stock, faturas, sem rede), `ecra-teste.js` e `topo-teste.js` (ecrã do iPhone), `ficha-teste.js` (ficha de prova e resultados), `ny-teste.js` (receita de Nova Iorque) e `cal-teste.js` (avisos no calendário). Os três últimos usam uma cópia dos dados reais, `dados-reais.json`, que fica fora do repositório (o repositório é público).
