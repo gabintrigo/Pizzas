@@ -14,8 +14,9 @@ App do iPhone para a lista de compras, o stock e os testes de massa do Fogo & Sa
 
 ## Como mudar e publicar
 
-1. A página vem da versão base `fonte/compras-hoje.v7.html` e dos `splice_*.py`, por esta ordem:
-   `cp compras-hoje.v7.html compras-hoje.html && python3 splice_cartoes.py && python3 splice_hoje.py && python3 splice_widgets.py && python3 splice_bento.py && python3 splice_skin.py && python3 splice_ux.py`
+1. A app é uma página só: `fonte/compras-hoje.html` (CSS, HTML e JS juntos). Edita-se diretamente.
+   Até 28 nov era montada a partir de `compras-hoje.v7.html` e de 6 scripts `splice_*.py`, que trocavam pedaços de texto;
+   ficaram em `fonte/antigo/` só para consulta. Não voltar a correr essa cadeia: apagava as mudanças feitas depois.
 2. `fonte/pwa/montar_pwa.py` junta a página, `ligacao.js` (entrada, base de dados e leitura), `ecra.js` (ecrã do iPhone), `supabase.js`, `sw.js` e o manifesto numa pasta `site/`.
 3. Publicar o conteúdo de `site/` no ramo `gh-pages`.
 
