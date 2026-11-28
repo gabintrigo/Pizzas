@@ -8,8 +8,8 @@
    3) se continuar desalinhado, põe o que está fixo onde o iPhone diz que está a parte visível (visualViewport);
    4) guarda um registo pequeno (config/_ecra) do que o iPhone reportou, para se perceber o que fez se voltar a acontecer.
    Também tira o zoom com dois dedos (o resto do zoom sai pelo viewport e pelo touch-action do index.html),
-   acerta o topo quando a área da app começa abaixo da barra de estado (cs-sob) e faz cada separador
-   lembrar-se de onde estava. O CSS que usa as classes cs-teclado, cs-vv e cs-sob está no fim do index.html. */
+   mede o topo para o registo e faz cada separador lembrar-se de onde estava.
+   O CSS que usa as classes cs-teclado e cs-vv está no fim do index.html. */
 (function () {
   "use strict";
   if (window.top !== window) return;
@@ -19,29 +19,11 @@
     document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
   });
 
-  /* topo: no iOS 26 a área da app pode começar logo abaixo da barra de estado (innerHeight = ecrã − barra).
-     Nesse caso marca cs-sob: o CSS não repete o espaço da barra e põe a faixa de cima por cima dela.
-     Antes, essa faixa ficava por cima do título de cada página, que não se via. */
-  var topoInfo = null;
-  function topo() {
-    var sb = 0;
-    try {
-      var d = document.createElement("div");
-      d.style.cssText = "position:absolute;top:0;left:0;width:1px;visibility:hidden;pointer-events:none;height:var(--cs-sb,0px)";
-      document.body.appendChild(d);
-      sb = d.getBoundingClientRect().height;
-      d.remove();
-    } catch (e) {}
-    var w = window.innerWidth, h = window.innerHeight;
-    var app = navigator.standalone === true || !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-    var retrato = h > w && Math.abs(screen.width - w) <= 2;
-    var fora = Math.round(screen.height - h);
-    var sob = app && retrato && sb > 0 && Math.abs(fora - sb) <= 3;
-    raiz.classList.toggle("cs-sob", sob);
-    topoInfo = { sb: Math.round(sb), fora: fora, sob: sob };
-  }
-  topo();
-  window.addEventListener("orientationchange", function () { setTimeout(topo, 650); });
+  /* topo: só se mede, para o registo. No iPhone do Gabriel (iOS 26.6) a área da app tem 894 px ao abrir e passa
+     a 956 (o ecrã todo) logo a seguir, por isso não se muda nada com base nisto: o título já não fica tapado
+     porque o cabeçalho deixou de subir para baixo da faixa de cima (CSS no fim do index.html). */
+  var topoInfo = { inicio: window.innerHeight };
+  setTimeout(function () { topoInfo.depois = window.innerHeight; }, 2500);
 
   /* separadores: cada um guarda onde estava. Antes, ao mudar de separador com a página a meio, a nova abria
      também a meio e o título ficava fora do ecrã. Tocar no separador onde já se está volta ao início. */
@@ -91,7 +73,16 @@
   function comZoom(m) { return Math.abs(m.s - 1) > 0.01; }
   // diferença em relação ao normal deste iPhone (medido quando a app abriu, sem teclado)
   function desvio(m) { var o = base || { t: 0, b: 0 }; return { t: m.t - o.t, b: m.b - o.b }; }
-  function torto(m) { var d = desvio(m); return Math.abs(d.t) > LIMIAR || Math.abs(d.b) > LIMIAR; }
+  // desalinhado = a parte visível ficou abaixo da app (o erro depois do teclado) ou mais baixa do que ela.
+  // Deslocamento para cima (negativo) é o elástico ao puxar a página no topo: não é erro, não se mexe.
+  function torto(m) { var d = desvio(m); return d.t >= -LIMIAR && (d.t > LIMIAR || Math.abs(d.b) > LIMIAR); }
+  // com o dedo no ecrã (ou logo a seguir, enquanto a página ainda balança) não se compensa nada
+  var tocando = false, tSolto = 0;
+  document.addEventListener("touchstart", function () { tocando = true; }, { passive: true, capture: true });
+  function soltou() { tocando = false; tSolto = Date.now(); }
+  document.addEventListener("touchend", soltou, { passive: true, capture: true });
+  document.addEventListener("touchcancel", soltou, { passive: true, capture: true });
+  function aMexer() { return tocando || Date.now() - tSolto < 700; }
   function tecladoVisivel() { return vv.height < Math.max(maxAlt[window.innerWidth] || 0, window.innerHeight) - 100; }
 
   /* compensação: --vv-t (o que está preso em cima) e --vv-b (o que está preso em baixo) */
@@ -158,6 +149,7 @@
     motivoVer = "";
     tVer = 0;
     if (escrevendo || document.hidden) return;
+    if (aMexer()) { agendar(400, motivo); return; }
     var m = medir();
     if (comZoom(m)) { limpar(); if (motivo === "teclado") mostrarBarra(); return; }
     if (!base) base = Math.abs(m.t) <= 40 && Math.abs(m.b) <= 40 ? { t: m.t, b: m.b } : { t: 0, b: 0 };

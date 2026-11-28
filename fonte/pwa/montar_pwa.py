@@ -44,15 +44,10 @@ body::before{background:var(--bg)}
 html{-webkit-text-size-adjust:100%}
 /* dois toques seguidos (ex.: no + do stock) não fazem zoom; as regras próprias (pan-x, pan-y, none) continuam a valer */
 *{touch-action:manipulation}
-/* topo: o título de cada página começa abaixo da barra de estado (antes ficava por baixo da faixa de cima e não se via) */
+/* topo: o título de cada página começa abaixo da barra de estado (antes o cabeçalho subia para baixo da faixa
+   que tapa a barra de estado e o título não se via) */
 :root{--cs-sb:env(safe-area-inset-top,0px)}
 .band{margin-top:0}
-/* iOS 26: a área da app começa logo abaixo da barra de estado (ecra.js marca cs-sob): não repetir esse espaço,
-   a faixa de cima passa para cima da barra e as folhas cobrem-na */
-html.cs-sob .band{margin-top:calc(-1*var(--cs-sb))}
-html.cs-sob body::before{top:calc(-1*var(--cs-sb))}
-html.cs-sob .chips{top:0}
-html.cs-sob .folha,html.cs-sob .wiz,html.cs-sob .loja,html.cs-sob #csEntrar{top:calc(-1*var(--cs-sb))}
 /* enquanto o teclado está aberto, a barra de baixo esconde-se (ecra.js) */
 @media (max-width:760px){
   .tabs{transition:opacity .2s ease}
@@ -62,9 +57,7 @@ html.cs-sob .folha,html.cs-sob .wiz,html.cs-sob .loja,html.cs-sob #csEntrar{top:
 html.cs-vv body::before{transform:translateY(var(--vv-t,0px))}
 html.cs-vv .toast,html.cs-vv .tpill{transform:translate(-50%,var(--vv-b,0px))}
 html.cs-vv .folha,html.cs-vv .wiz,html.cs-vv .loja,html.cs-vv #csEntrar{top:var(--vv-t,0px);bottom:calc(-1*var(--vv-b,0px))}
-html.cs-sob.cs-vv .folha,html.cs-sob.cs-vv .wiz,html.cs-sob.cs-vv .loja,html.cs-sob.cs-vv #csEntrar{top:calc(var(--vv-t,0px) - var(--cs-sb))}
 html.cs-vv .chips{top:calc(var(--cs-sb) + var(--vv-t,0px))}
-html.cs-sob.cs-vv .chips{top:var(--vv-t,0px)}
 @media (max-width:760px){html.cs-vv .tabs{transform:translateY(var(--vv-b,0px))}}
 </style>
 """
