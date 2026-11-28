@@ -353,6 +353,15 @@
       throw erroDe(e);
     });
   }
+  /* quem mudou e quando: cada escrita leva _por (email da conta) e _em (hora) */
+  var quem = null;
+  acesso.then(function () {
+    sb.auth.getUser().then(function (r) { var u = r && r.data && r.data.user; quem = u ? u.email || u.id : null; }).catch(function () {});
+  });
+  function carimbo(d) {
+    if (quem && d && typeof d === "object" && !Array.isArray(d)) { d._por = quem; d._em = Date.now(); }
+    return d;
+  }
   function novoId() {
     var a = "abcdefghijklmnopqrstuvwxyz0123456789", b = new Uint8Array(20), s = "";
     crypto.getRandomValues(b);
@@ -366,11 +375,11 @@
       onSnapshot: function (cb, erro) { return ouvirDoc(n, id, cb, erro); },
       get: function () { return carregar(n).catch(function () {}).then(function () { return snapDoc(n, id); }); },
       set: function (dados) {
-        var d = clone(dados) || {};
+        var d = carimbo(clone(dados) || {});
         return escrever(n, id, function (c) { c.docs.set(id, clone(d)); }, { op: "set", d: d }).then(function () {});
       },
       update: function (campos) {
-        var p = clone(campos) || {};
+        var p = carimbo(clone(campos) || {});
         return escrever(n, id, function (c) { if (c.docs.has(id)) c.docs.set(id, Object.assign({}, c.docs.get(id), clone(p))); }, { op: "update", d: p }).then(function () {});
       },
       delete: function () {
@@ -411,6 +420,39 @@
       await sb.from(TAB).upsert({ col: "config", id: "_ecra", data: dados }, { onConflict: "col,id" });
     }).catch(function () {});
   };
+
+  /* registo de erros: o que falhar no iPhone fica em config/_erros (os últimos 40), fora do resto da app */
+  var errosNovos = [], tErros = 0, errosVistos = {};
+  function versao() { var s = document.querySelector('script[src*="ecra.js"]'); var m = s && /[?&]v=([a-z0-9]+)/.exec(s.getAttribute("src") || ""); return m ? m[1] : ""; }
+  function registarErro(msg, onde) {
+    var m = String(msg || "").slice(0, 300);
+    if (!m || /ResizeObserver loop|^Script error\.?$|AbortError|Load failed$|Failed to fetch$/i.test(m)) return;
+    var k = m + "|" + onde;
+    if (errosVistos[k]) return;
+    errosVistos[k] = true;
+    errosNovos.push({ m: m, o: String(onde || "").slice(0, 160), t: new Date().toISOString(), v: versao(), tab: (function () { try { return localStorage.getItem("compras.tab") || ""; } catch (e) { return ""; } })() });
+    clearTimeout(tErros);
+    tErros = setTimeout(enviarErros, 3000);
+  }
+  function enviarErros() {
+    if (!errosNovos.length) return;
+    var novos = errosNovos.splice(0);
+    acesso.then(async function () {
+      var r = await sb.from(TAB).select("id,data").eq("col", "config").eq("id", "_erros").limit(1);
+      var velho = !r.error && Array.isArray(r.data) ? r.data.filter(function (l) { return l.id === "_erros"; })[0] : null;
+      var antes = velho && velho.data && Array.isArray(velho.data.erros) ? velho.data.erros : [];
+      await sb.from(TAB).upsert({ col: "config", id: "_erros", data: { erros: antes.concat(novos).slice(-40), ua: navigator.userAgent.slice(0, 160), atualizado: new Date().toISOString() } }, { onConflict: "col,id" });
+    }).catch(function () {});
+  }
+  window.addEventListener("error", function (ev) {
+    if (!ev || ev.target && ev.target !== window && ev.target.tagName) return; // recursos que não carregaram (imagens, fontes)
+    registarErro(ev.message || (ev.error && ev.error.message), (ev.filename || "").split("/").pop() + ":" + (ev.lineno || 0) + ":" + (ev.colno || 0));
+  });
+  window.addEventListener("unhandledrejection", function (ev) {
+    var e = ev && ev.reason;
+    registarErro(e && (e.message || e.code) ? (e.code ? e.code + ": " : "") + (e.message || "") : String(e), "promessa");
+  });
+  window.__csErro = registarErro;
 
   /* ---------------- leitura de faturas e fotos ---------------- */
   function base64(blob) {
