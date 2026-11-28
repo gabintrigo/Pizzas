@@ -108,9 +108,18 @@ process.on("unhandledRejection", (e) => { console.log(log.join("\n")); console.l
   const vS = await page.evaluate((id) => window.__cs.get("itens/" + id).data.feito, idS);
   await sgd.locator(".nm").click();
   await page.waitForTimeout(900);
-  log.push("riscar sem rede: aviso=" + (await page.textContent("#toastTx")) + " | servidor=" + (await page.evaluate((id) => window.__cs.get("itens/" + id).data.feito, idS)) + " (era " + vS + ") | ecrã voltou=" + (await sgd.getAttribute("class")));
+  const linhaS = page.locator('#lista li[data-id="' + idS + '"]');
+  const servS = () => page.evaluate((id) => window.__cs.get("itens/" + id).data.feito, idS);
+  const filaS = () => page.evaluate(() => JSON.parse(localStorage.getItem("compras.fila") || "[]").length);
+  log.push("riscar sem rede: aviso=" + (await page.textContent("#toastTx")) + " | servidor=" + (await servS()) + " (era " + vS + ") | ecrã=" + (await linhaS.getAttribute("class")) + " | fila=" + (await filaS()));
   await page.screenshot({ path: path.join(OUT, "p3-sem-rede.png") });
-  await page.evaluate(() => { window.__offline = false; });
+  await page.reload();
+  await page.evaluate(() => { window.__offline = true; });
+  await page.waitForTimeout(1200);
+  log.push("reabrir sem rede: ecrã=" + (await linhaS.getAttribute("class")) + " | fila=" + (await filaS()) + " | servidor=" + (await servS()));
+  await page.evaluate(() => { window.__offline = false; window.dispatchEvent(new Event("online")); });
+  await page.waitForTimeout(1200);
+  log.push("rede de volta: servidor=" + (await servS()) + " | fila=" + (await filaS()) + " | aviso=" + (await page.textContent("#toastTx")));
   // sair
   await page.reload();
   await page.waitForTimeout(1200);

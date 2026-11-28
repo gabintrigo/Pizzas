@@ -1387,6 +1387,47 @@ li.srow > div:first-child:active{background:var(--chip)}
 .flpr[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
 .flny{margin:8px 0 0}
 .flcal{width:100%;margin-top:14px}
+
+/* ===== Lista: nome, carrinho recolhido, arquivo ===== */
+.lnome{all:unset;display:inline-flex;align-items:center;gap:.12em;max-width:100%;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#lsNomeTx{overflow-wrap:anywhere}
+.lnome svg{flex:none;width:.62em;height:.62em;margin-top:.08em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.35}
+.lnome:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:10px}
+#lista li.vai{overflow:hidden;animation:lsVai .72s ease forwards}
+@keyframes lsVai{0%,42%{max-height:180px;opacity:1}100%{max-height:0;opacity:0}}
+.paper details.lcart{padding:0 16px}
+.lcart > summary{display:flex;align-items:center;gap:8px;min-height:50px;list-style:none;cursor:pointer;font:500 13px/1.2 Geist,Inter,sans-serif;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.lcart > summary::-webkit-details-marker{display:none}
+.lcart > summary .h2t{flex:1;gap:8px}
+.lcart > summary small{font:500 10.5px var(--mono);color:var(--muted)}
+.lcart .lchev{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.lcart[open] .lchev{transform:rotate(180deg)}
+.lcart > summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:12px}
+.lcart > ul{border-top:1px dashed var(--line)}
+.larq{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 16px;border-radius:16px}
+.larq svg,.lant svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lant{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;margin:0 0 12px;padding:0 16px;border:0;border-radius:26px;background:var(--paper);box-shadow:var(--som);color:var(--muted);font:500 13px/1.2 Geist,Inter,sans-serif;text-align:left;cursor:pointer}
+.lant > span:nth-child(2){flex:1}
+.lant small{font:500 10.5px var(--mono)}
+.lant .ci{width:22px;height:22px;background:transparent}
+.lant .ci svg{width:17px;height:17px}
+.lant:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lsacs{display:grid;gap:8px;margin:16px 0 4px}
+.lsac{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px 10px 12px;border:0;border-radius:18px;background:var(--chip);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.lsac:disabled{opacity:.5;cursor:default}
+.lsac:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lsic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--paper);color:var(--acc)}
+.lsic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lstx{flex:1;min-width:0}
+.lstx b{display:block;font:600 15px/1.25 Geist,Inter,sans-serif}
+.lstx small{display:block;margin-top:3px;font:400 13px/1.35 Geist,Inter,sans-serif;color:var(--muted)}
+.lsch{flex:none;width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.aqit{margin:12px 0 0}
+.aqit li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-top:1px solid var(--line);font:500 15px/1.3 Geist,Inter,sans-serif}
+.aqit li:first-child{border-top:0}
+.aqit b{flex:none;font:500 13px var(--mono);color:var(--muted);white-space:nowrap}
+.flf .aqdel{flex:none;display:grid;place-items:center;width:52px;padding:0}
+.aqdel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 </style>
 
 <header class="band">
@@ -1406,8 +1447,8 @@ li.srow > div:first-child:active{background:var(--chip)}
     </div>
     <div class="head" id="headLista">
       <div>
-        <h1>Compras de hoje</h1>
-        <p class="sub" id="lsData">Teste das 3 massas</p>
+        <h1><button type="button" class="lnome" id="lsNome" aria-haspopup="dialog"><span id="lsNomeTx">Lista de compras</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button></h1>
+        <p class="sub" id="lsData"></p>
       </div>
       <div class="prog" aria-live="polite"><b id="cont">0 de 0</b><span id="contTx">no carrinho</span></div>
     </div>
@@ -1441,7 +1482,7 @@ li.srow > div:first-child:active{background:var(--chip)}
       <div class="chiprow" id="lojas"></div>
       <div class="tools">
         <button type="button" class="tool lojab" id="modoLoja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.2 11h10.4l2-7.5H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>Modo loja</button>
-        <button type="button" class="tool" id="esconder" aria-pressed="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></svg>Esconder feitos</button>
+        <button type="button" class="tool" id="partilhar"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12v7.5h14V12"/></svg>Partilhar</button>
         <button type="button" class="tool" id="editar" aria-pressed="false" title="Editar a lista"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span class="vh">Editar a lista</span></button>
       </div>
     </div>
@@ -1565,7 +1606,7 @@ li.srow > div:first-child:active{background:var(--chip)}
 
 <script>
 {
-const CATS = [["massa","Massas · teste das 3 farinhas"],["molho","Molho"],["queijo","Queijo"],["recheios","Recheios"],["material","Material"],["outros","Outros"]];
+const CATS = [["massa","Massas"],["molho","Molho"],["queijo","Queijo"],["recheios","Recheios"],["material","Material"],["outros","Outros"]];
 const SCAT = [["massa","Massas"],["molho","Molho"],["queijo","Queijo"],["recheios","Recheios"],["material","Material"],["outros","Outros"]];
 const CATKEYS = SCAT.map((c) => c[0]);
 const UNI = ["kg","L","un"];
@@ -1583,6 +1624,9 @@ const ICONE_CAT = {
 };
 const iconeCat = (c) => '<span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24">' + (ICONE_CAT[c] || ICONE_CAT.outros) + "</svg></span>";
 const ICON_FAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21V3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8h6M9 11.5h6M9 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const ICON_CARRO = '<svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.2 11h10.4l2-7.5H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>';
+const ICON_ARQ = '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2"/><path d="M5 9v9.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>';
+const ICON_PART = '<svg viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12v7.5h14V12"/></svg>';
 const ICON_CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.3" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 const PISTAS = [
   ["massa", /farinha|fermento|semola|\bsal\b|levedura/],
@@ -1592,7 +1636,7 @@ const PISTAS = [
   ["material", /batedeira|fatiadora|caixa|etiqueta|balanca|raspa|\baro\b|pelicula|marcador|fita|tabuleiro|termometro|luva|papel|recipiente/]
 ];
 
-let items = [], filtro = "Todas", esconder = false, editar = false, db = null, carregado = false, soLeitura = false, desfazer = null, toastT = 0;
+let items = [], filtro = "Todas", cartAberto = false, cfgLista, arquivo = [], segura = new Map(), seguraT = 0, editar = false, db = null, carregado = false, soLeitura = false, desfazer = null, toastT = 0;
 const loja = { aberta: false, t: 0, carrinho: false, foco: null, falta: -1 }, sw = { bloq: 0, dica: false };
 const bento = { entrou: true, entra: false, vals: {}, ate: 0, adiado: 0, agTudo: false, pilZ: {}, pilL: {}, pilJ: {}, pilS: {}, pilT: {}, pilV: {}, pv: null };
 let tab = "hoje", stock = [], sCarregado = false, sEditar = false, editandoId = null, sErro = "";
@@ -1600,7 +1644,7 @@ let sample = null, imgCaps = null, leitura = "aguardar", lendo = null, revisao =
 const otim = {}, fila = {};
 try {
   filtro = localStorage.getItem("compras.filtro") || "Todas";
-  esconder = localStorage.getItem("compras.esconder") === "1";
+  cartAberto = localStorage.getItem("compras.carrinho") === "1";
   const t = localStorage.getItem("compras.tab");
   tab = ["hoje", "lista", "stock", "pizzas"].includes(t) ? t : "hoje";
   if (!localStorage.getItem("compras.hoje1")) { tab = "hoje"; localStorage.setItem("compras.hoje1", "1"); }
@@ -1653,6 +1697,15 @@ function falhou(e) {
   else if (e && e.code === "quota_exceeded") aviso("Não há mais espaço para guardar. Apaga alguns produtos.", null);
   else aviso("Não guardou. Tenta outra vez.", null);
 }
+// sem rede: a ligação (ligacao.js) guarda as mudanças no telemóvel e envia-as quando a rede voltar
+let filaN = 0;
+window.addEventListener("cs-fila", (ev) => {
+  const d = ev.detail || {}, n = Number(d.n) || 0;
+  if (d.erro) aviso("Uma mudança feita sem rede não foi aceite. Confirma se está tudo certo.", null);
+  else if (!n && d.enviadas > 0) aviso(d.enviadas === 1 ? "Rede de volta: a mudança feita sem rede foi enviada." : "Rede de volta: " + d.enviadas + " mudanças feitas sem rede foram enviadas.", null);
+  else if (n && !filaN) aviso("Sem rede: fica guardado no telemóvel e segue quando a rede voltar.", null);
+  filaN = n;
+});
 
 /* ---------- Separadores ---------- */
 const TABS = ["hoje", "lista", "stock", "pizzas"];
@@ -1690,7 +1743,6 @@ function msg(t) { $("#lista").innerHTML = '<p class="msg">' + esc(t) + "</p>"; }
 function chips() {
   $("#lojas").innerHTML = LOJAS.map((l) => '<button type="button" class="chip" data-l="' + esc(l) + '" aria-pressed="' + (l === filtro) + '">' + esc(l) + "</button>").join("");
   pilulaChips($("#lojas"), bento.pilL);
-  $("#esconder").setAttribute("aria-pressed", esconder);
   $("#editar").setAttribute("aria-pressed", editar);
 }
 function contagem() {
@@ -1703,12 +1755,12 @@ function contagem() {
 }
 function visivel(i) {
   const lojas = Array.isArray(i.lojas) ? i.lojas : [];
-  if (esconder && i.feito) return false;
   return filtro === "Todas" || lojas.length === 0 || lojas.includes(filtro);
 }
 function linha(i) {
   const lojas = Array.isArray(i.lojas) && i.lojas.length ? i.lojas : ["Qualquer supermercado"];
-  return '<li class="' + (i.feito ? "done" : "") + '" data-id="' + esc(i.id) + '">' +
+  const t = segura.get(i.id), vai = i.feito && t !== undefined;
+  return '<li class="' + (i.feito ? "done" : "") + (vai ? " vai" : "") + '"' + (vai ? ' style="animation-delay:-' + Math.min(720, Date.now() - t) + 'ms"' : "") + ' data-id="' + esc(i.id) + '">' +
     '<label class="row"><input type="checkbox" ' + (i.feito ? "checked" : "") + (soLeitura ? " disabled" : "") + ' aria-label="' + esc(i.nome) + '"><span class="box">' + CHECK + "</span>" +
     '<span><p class="nm">' + esc(i.nome) + "</p>" + (i.nota ? '<p class="nt">' + esc(i.nota) + "</p>" : "") +
     '<p class="st">' + lojas.map((l) => "<span>" + esc(l) + "</span>").join("") + "</p></span>" +
@@ -1719,18 +1771,32 @@ function render() {
   chips();
   contagem();
   lojaAtualizar();
-  $("#lsData").textContent = dataHoje() + " · teste das 3 massas";
+  $("#lsNomeTx").textContent = nomeLista();
+  $("#lsNome").setAttribute("aria-label", nomeLista() + ": nome, partilhar e arquivar");
+  $("#lsData").textContent = dataHoje();
   if (!carregado && !items.length) return;
-  if (!items.length) { $("#lista").innerHTML = vazioHTML("saco", "A lista está vazia", "Junta o primeiro artigo no campo aqui em cima.", ["juntar", "Juntar artigo"]); return; }
   const ordem = (a, b) => (a.ordem ?? 9e15) - (b.ordem ?? 9e15) || String(a.nome).localeCompare(String(b.nome), "pt");
-  const html = CATS.map(([cat, titulo]) => {
-    const todos = items.filter((i) => (CATS.some((c) => c[0] === i.cat) ? i.cat : "outros") === cat);
-    const vis = todos.filter(visivel).sort(ordem);
-    if (!vis.length) return "";
-    const feitos = todos.filter((i) => i.feito).length;
-    return '<div class="sec"><h2><span class="h2t">' + iconeCat(cat) + esc(titulo) + "</span><small>" + feitos + "/" + todos.length + "</small></h2><ul>" + vis.map(linha).join("") + "</ul></div>";
-  }).join("");
-  $("#lista").innerHTML = html || (esconder ? vazioHTML("ok", "Tudo no carrinho", "Não falta nada aqui.", ["esconder", "Mostrar feitos"]) : vazioHTML("saco", "Nada para comprar", "Junta o que falta no campo aqui em cima.", ["juntar", "Juntar artigo"]));
+  const catDeI = (i) => (CATS.some((c) => c[0] === i.cat) ? i.cat : "outros");
+  const vis = items.filter(visivel), falta = vis.filter((i) => !i.feito || segura.has(i.id)), ja = vis.filter((i) => i.feito && !segura.has(i.id)).sort(ordem);
+  const nJa = items.filter((i) => i.feito).length;
+  let html = "";
+  if (!items.length) html = vazioHTML("saco", "A lista está vazia", "Junta o primeiro artigo no campo aqui em cima.", ["juntar", "Juntar artigo"]);
+  else {
+    html = CATS.map(([cat, titulo]) => {
+      const arr = falta.filter((i) => catDeI(i) === cat).sort(ordem);
+      if (!arr.length) return "";
+      return '<div class="sec"><h2><span class="h2t">' + iconeCat(cat) + esc(titulo) + "</span><small>" + arr.filter((i) => !i.feito).length + "</small></h2><ul>" + arr.map(linha).join("") + "</ul></div>";
+    }).join("");
+    if (!html) {
+      const tudo = !items.some((i) => !i.feito);
+      html = tudo ? vazioHTML("ok", "Está tudo no carrinho", soLeitura ? "" : "Quando acabares as compras, arquiva a lista e começa outra.", soLeitura ? null : ["arquivar", "Arquivar a lista"])
+        : vazioHTML(ja.length ? "ok" : "saco", ja.length ? "Já tens tudo desta loja" : "Nada para comprar nesta loja", "Ainda falta noutras lojas.", ["todas", "Ver todas as lojas"]);
+    }
+    if (ja.length) html += '<details class="sec lcart" id="lsCart"' + (cartAberto ? " open" : "") + '><summary><span class="h2t"><span class="ci" aria-hidden="true">' + ICON_CARRO + "</span>No carrinho</span><small>" + ja.length + '</small><svg class="lchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary><ul>' + ja.map(linha).join("") + "</ul>" +
+      (soLeitura ? "" : '<button type="button" class="btn alt larq"><span aria-hidden="true">' + ICON_ARQ + "</span>Arquivar " + (nJa === 1 ? "o artigo" : "os " + nJa + " artigos") + " do carrinho</button>") + "</details>";
+  }
+  if (arquivo.length) html += '<button type="button" class="lant"><span class="ci" aria-hidden="true">' + ICON_ARQ + "</span><span>Listas antigas</span><small>" + arquivo.length + '</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>';
+  $("#lista").innerHTML = html;
   $("#lista").classList.toggle("ed", editar);
   agendarDica();
 }
@@ -4558,10 +4624,12 @@ function abrirFolha(html, rodape, k, tit) {
 function fecharFolha() {
   if ($("#folha").hidden) return;
   if (folha.item === "ficha") { guardarFicha(); FICHA = null; }
+  if (folha.item === "lista") guardarNomeLista();
   $("#folha").hidden = true;
   folha.id = null;
   folha.novo = null;
   folha.item = null;
+  folha.arq = null;
   if (!wiz) document.body.style.overflow = "";
   pilulaTimer();
 }
@@ -4698,8 +4766,12 @@ document.addEventListener("click", (ev) => {
 $("#lista").addEventListener("change", (ev) => {
   const box = ev.target.closest('input[type="checkbox"]');
   if (!box || !db) return;
-  const id = box.closest("li").dataset.id;
-  db.doc("itens/" + id).update({ feito: box.checked }).catch((e) => { box.checked = !box.checked; falhou(e); });
+  marcarItem(box.closest("li").dataset.id, box.checked);
+});
+$("#lista").addEventListener("toggle", (ev) => { if (ev.target.id === "lsCart") { cartAberto = ev.target.open; guardar("compras.carrinho", cartAberto ? "1" : "0"); } }, true);
+$("#lista").addEventListener("click", (ev) => {
+  if (ev.target.closest(".larq")) arquivarCarrinho(false);
+  else if (ev.target.closest(".lant")) abrirArquivo(null);
 });
 $("#ler").addEventListener("input", atualizarRevisao);
 $("#ler").addEventListener("change", atualizarRevisao);
@@ -4821,7 +4893,8 @@ document.addEventListener("keydown", (ev) => {
     else if (!$("#wiz").contains(document.activeElement)) { ev.preventDefault(); a.focus(); }
   }
 });
-$("#esconder").addEventListener("click", () => { esconder = !esconder; guardar("compras.esconder", esconder ? "1" : "0"); render(); });
+$("#partilhar").addEventListener("click", () => partilharLista());
+$("#lsNome").addEventListener("click", () => abrirFolhaLista());
 $("#editar").addEventListener("click", () => { editar = !editar; render(); });
 $("#undo").addEventListener("click", () => { const f = desfazer; $("#toast").hidden = true; desfazer = null; if (f) f(); });
 $("#addForm").addEventListener("submit", (ev) => {
@@ -5265,8 +5338,16 @@ function marcarItem(id, v) {
   const it = items.find((i) => i.id === id);
   if (!it || !db || soLeitura) return;
   it.feito = v;
+  segurar(id, v);
   render();
-  db.doc("itens/" + id).update({ feito: v }).catch((e) => { it.feito = !v; render(); falhou(e); });
+  db.doc("itens/" + id).update({ feito: v }).catch((e) => { it.feito = !v; segura.delete(id); render(); falhou(e); });
+}
+// o artigo riscado fica um instante no sítio (riscado) e depois desce para «No carrinho»
+function segurar(id, v) {
+  if (!v || reduzido()) { segura.delete(id); return; }
+  segura.set(id, Date.now());
+  clearTimeout(seguraT);
+  seguraT = setTimeout(() => { segura.clear(); render(); }, 720);
 }
 function tirarItem(id) {
   const it = items.find((i) => i.id === id);
@@ -5282,6 +5363,175 @@ deslizar($("#lista"), {
     return { icone: feito ? SW_VOLTA : SW_OK, texto: feito ? "Tirar do carrinho" : "No carrinho", fazer: () => marcarItem(id, !feito) };
   },
   esquerda: (li) => { const id = li.dataset.id; return { icone: SW_LIXO, texto: "Tirar da lista", fazer: () => tirarItem(id) }; }
+});
+
+/* ---- Lista: nome, partilhar, arquivar o carrinho e listas antigas (config/lista e config/arquivo) ---- */
+function nomeLista() { return cfgLista && typeof cfgLista.nome === "string" ? cfgLista.nome.trim() || "Lista de compras" : "Teste das 3 massas"; }
+const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
+function dataTs(ts) {
+  const d = new Date(num(ts));
+  if (!(d.getTime() > 0)) return "";
+  return d.getDate() + " " + MESES[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : "");
+}
+function textoLista() {
+  const ord = (a, b) => (a.ordem ?? 9e15) - (b.ordem ?? 9e15) || String(a.nome).localeCompare(String(b.nome), "pt");
+  const falta = items.filter((i) => !i.feito && (filtro === "Todas" || !(Array.isArray(i.lojas) && i.lojas.length) || i.lojas.includes(filtro))).sort(ord);
+  if (!falta.length) return "";
+  let t = "🛒 *" + nomeLista() + "*" + (filtro !== "Todas" ? " · " + filtro : "");
+  for (const [cat, tit] of SCAT) {
+    const arr = falta.filter((i) => (CATKEYS.includes(i.cat) ? i.cat : "outros") === cat);
+    if (arr.length) t += "\n\n*" + tit + "*\n" + arr.map((i) => "• " + i.nome + (i.qtd ? " — " + i.qtd : "")).join("\n");
+  }
+  return t;
+}
+function partilharLista() {
+  const t = textoLista();
+  if (!t) { aviso(filtro === "Todas" ? "Não há nada por comprar para partilhar." : "Não há nada por comprar nesta loja.", null); return; }
+  if (navigator.share) { navigator.share({ text: t }).catch((e) => { if (!e || e.name !== "AbortError") copiarLista(t); }); return; }
+  copiarLista(t);
+}
+function copiarLista(t) {
+  if (!navigator.clipboard || !navigator.clipboard.writeText) { aviso("Este telemóvel não deixou partilhar.", null); return; }
+  navigator.clipboard.writeText(t).then(() => aviso("Lista copiada: cola-a no WhatsApp.", null), () => aviso("Este telemóvel não deixou partilhar.", null));
+}
+function arquivarCarrinho(nomeMudou) {
+  if (!db || soLeitura) return;
+  const ord = (a, b) => (a.ordem ?? 9e15) - (b.ordem ?? 9e15) || String(a.nome).localeCompare(String(b.nome), "pt");
+  const ja = items.filter((i) => i.feito).sort(ord);
+  if (!ja.length) { aviso("Ainda não há nada no carrinho para arquivar.", null); return; }
+  const nome = nomeLista(), restam = items.length - ja.length, nomeAntes = cfgLista ? { ...cfgLista } : null;
+  const entrada = { id: "l" + Date.now().toString(36), nome, em: Date.now(), itens: ja.map((i) => ({ nome: String(i.nome || ""), qtd: String(i.qtd || ""), nota: String(i.nota || ""), cat: CATKEYS.includes(i.cat) ? i.cat : "outros", lojas: Array.isArray(i.lojas) ? i.lojas : [] })) };
+  const copias = ja.map((i) => { const { id, ...corpo } = i; return [id, corpo]; });
+  arquivo = [entrada, ...arquivo].slice(0, 30);
+  const ops = [db.doc("config/arquivo").set({ listas: arquivo })].concat(copias.map(([id]) => db.doc("itens/" + id).delete()));
+  if (!restam) { cfgLista = { nome: "", desde: Date.now() }; ops.push(db.doc("config/lista").set(cfgLista)); }
+  else if (nomeMudou) ops.push(db.doc("config/lista").set(cfgLista));
+  segura.clear();
+  render();
+  Promise.all(ops).then(() => aviso("Arquivada: " + nome + " · " + plural(ja.length, "artigo", "artigos"), () => desarquivar(entrada.id, copias, restam ? false : { antes: nomeAntes }))).catch(falhou);
+}
+function desarquivar(lid, copias, nome) {
+  if (!db) return;
+  arquivo = arquivo.filter((l) => l.id !== lid);
+  const ops = [db.doc("config/arquivo").set({ listas: arquivo })].concat(copias.map(([id, corpo]) => db.doc("itens/" + id).set(corpo)));
+  if (nome) { cfgLista = nome.antes; ops.push(nome.antes ? db.doc("config/lista").set(nome.antes) : db.doc("config/lista").delete()); }
+  render();
+  Promise.all(ops).catch(falhou);
+}
+function repetirLista(lid) {
+  const l = arquivo.find((x) => x.id === lid);
+  if (!l || !db || soLeitura) return;
+  const novos = [], voltaram = [], base = Date.now();
+  let jaLa = 0;
+  l.itens.forEach((it, k) => {
+    const ex = items.find((i) => norm(i.nome) === norm(it.nome));
+    if (ex) { if (ex.feito) voltaram.push(ex.id); else jaLa++; return; }
+    novos.push([db.collection("itens").doc(), { nome: it.nome, qtd: it.qtd || "", nota: it.nota || "", cat: CATKEYS.includes(it.cat) ? it.cat : "outros", lojas: Array.isArray(it.lojas) ? it.lojas : [], feito: false, ordem: base + k }]);
+  });
+  fecharFolha();
+  mostrarTab("lista");
+  const n = novos.length + voltaram.length;
+  if (!n) { aviso("Já estava tudo na lista.", null); return; }
+  const ops = novos.map(([ref, d]) => ref.set(d)).concat(voltaram.map((id) => db.doc("itens/" + id).update({ feito: false })));
+  Promise.all(ops).then(() => aviso(plural(n, "artigo voltou", "artigos voltaram") + " para a lista" + (jaLa ? " · " + jaLa + " já lá " + (jaLa === 1 ? "estava" : "estavam") : "") + ".", () => {
+    Promise.all(novos.map(([ref]) => ref.delete()).concat(voltaram.map((id) => db.doc("itens/" + id).update({ feito: true })))).catch(falhou);
+  })).catch(falhou);
+}
+function apagarArquivada(lid) {
+  const l = arquivo.find((x) => x.id === lid);
+  if (!l || !db || soLeitura) return;
+  arquivo = arquivo.filter((x) => x.id !== lid);
+  folha.arq = null;
+  renderArquivo();
+  render();
+  db.doc("config/arquivo").set({ listas: arquivo }).then(() => aviso("Apagada das listas antigas: " + l.nome, () => {
+    arquivo = [l, ...arquivo.filter((x) => x.id !== l.id)].sort((a, b) => num(b.em) - num(a.em));
+    render();
+    db.doc("config/arquivo").set({ listas: arquivo }).catch(falhou);
+  })).catch(falhou);
+}
+const lsAc = (k, ic, t, s, off) => '<button type="button" class="lsac" data-ls="' + k + '"' + (off ? " disabled" : "") + ">" + (ic ? '<span class="lsic" aria-hidden="true">' + ic + "</span>" : "") + '<span class="lstx"><b>' + esc(t) + "</b><small>" + esc(s) + '</small></span><svg class="lsch" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>';
+function abrirFolhaLista() {
+  folha.id = null;
+  folha.novo = null;
+  folha.item = "lista";
+  const nJa = items.filter((i) => i.feito).length, nF = items.length - nJa, dis = soLeitura || !db;
+  let h = '<label class="flcampo"><span>Nome da lista</span><input class="fld lsin" maxlength="40" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" value="' + esc(nomeLista()) + '"' + (dis ? " disabled" : "") + "></label>";
+  h += '<div class="lsacs">' +
+    lsAc("partilhar", ICON_PART, "Partilhar a lista", nF ? plural(nF, "artigo", "artigos") + " por comprar, para o WhatsApp ou outra app" : "Não há nada por comprar", !nF) +
+    lsAc("arquivar", ICON_ARQ, "Arquivar o que está no carrinho", nJa ? plural(nJa, "artigo", "artigos") + (nF ? ". O que falta fica na lista." : ". A lista fica vazia para a próxima.") : "Ainda não há nada no carrinho", !nJa || dis) +
+    lsAc("antigas", ICON_HIST, "Listas antigas", arquivo.length ? plural(arquivo.length, "lista arquivada", "listas arquivadas") + ". Podes voltar a comprar uma." : "Ainda não arquivaste nenhuma", !arquivo.length) + "</div>";
+  abrirFolha(h, '<button type="button" class="btn prim" data-ls="ok">' + (dis ? "Fechar" : "Guardar") + "</button>", "Lista de compras", nomeLista());
+}
+function lerNomeLista() {
+  const inp = $("#folha .lsin");
+  if (!inp || soLeitura || !db) return null;
+  const v = inp.value.replace(/\s+/g, " ").trim().slice(0, 40);
+  return (v || "Lista de compras") === nomeLista() ? null : v;
+}
+function guardarNomeLista() {
+  const v = lerNomeLista();
+  if (v === null) return;
+  cfgLista = { ...(cfgLista || {}), nome: v };
+  render();
+  db.doc("config/lista").set(cfgLista).catch(falhou);
+}
+function abrirArquivo(lid) {
+  folha.id = null;
+  folha.novo = null;
+  folha.item = "arquivo";
+  folha.arq = lid || null;
+  renderArquivo();
+}
+function renderArquivo() {
+  if (folha.item !== "arquivo") return;
+  const l = folha.arq ? arquivo.find((x) => x.id === folha.arq) : null;
+  const sub = (x) => [dataTs(x.em), plural(x.itens.length, "artigo", "artigos")].filter(Boolean).join(" · ");
+  if (l) {
+    const dis = soLeitura || !db;
+    const h = '<p class="flsub">' + esc(sub(l)) + '</p><ul class="aqit">' + l.itens.map((i) => "<li><span>" + esc(i.nome) + "</span><b>" + esc(i.qtd || "") + "</b></li>").join("") + "</ul>";
+    abrirFolha(h, (dis ? "" : '<button type="button" class="btn prim" data-aq="repetir">Voltar a comprar</button>') + '<button type="button" class="btn alt" data-aq="voltar">Voltar</button>' +
+      (dis ? "" : '<button type="button" class="btn alt aqdel" data-aq="apagar" aria-label="Apagar esta lista">' + SW_LIXO + "</button>"), "Lista antiga", l.nome);
+    return;
+  }
+  folha.arq = null;
+  if (!arquivo.length) { fecharFolha(); return; }
+  const h = '<p class="flsub">Toca numa lista para ver o que tinha e voltar a comprar.</p><div class="lsacs">' + arquivo.map((x) => '<button type="button" class="lsac" data-aq-id="' + esc(x.id) + '"><span class="lstx"><b>' + esc(x.nome) + "</b><small>" + esc(sub(x)) + '</small></span><svg class="lsch" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>').join("") + "</div>";
+  abrirFolha(h, '<button type="button" class="btn prim" data-aq="fechar">Fechar</button>', "Arquivo", "Listas antigas");
+}
+const ICON_HIST = '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6M12 8v4.3l3 1.8"/></svg>';
+$("#folha").addEventListener("click", (ev) => {
+  const t = ev.target;
+  if (!t.closest) return;
+  if (folha.item === "lista") {
+    const b = t.closest("[data-ls]");
+    if (!b || b.disabled) return;
+    const k = b.dataset.ls;
+    if (k === "ok") { guardarNomeLista(); fecharFolha(); }
+    else if (k === "partilhar") { guardarNomeLista(); partilharLista(); }
+    else if (k === "antigas") { guardarNomeLista(); abrirArquivo(null); }
+    else if (k === "arquivar") {
+      const v = lerNomeLista();
+      if (v !== null) cfgLista = { ...(cfgLista || {}), nome: v };
+      folha.item = null;
+      fecharFolha();
+      arquivarCarrinho(v !== null);
+    }
+    return;
+  }
+  if (folha.item !== "arquivo") return;
+  const r = t.closest("[data-aq-id]");
+  if (r) { folha.arq = r.dataset.aqId; renderArquivo(); $("#flC").scrollTop = 0; return; }
+  const b = t.closest("[data-aq]");
+  if (!b) return;
+  const k = b.dataset.aq;
+  if (k === "voltar") { folha.arq = null; renderArquivo(); }
+  else if (k === "fechar") fecharFolha();
+  else if (k === "repetir") repetirLista(folha.arq);
+  else if (k === "apagar") apagarArquivada(folha.arq);
+});
+$("#folha").addEventListener("keydown", (ev) => {
+  if (folha.item === "lista" && ev.key === "Enter" && ev.target.classList.contains("lsin")) { ev.preventDefault(); guardarNomeLista(); fecharFolha(); }
 });
 function agendarDica() {
   if (sw.dica) return;
@@ -6229,7 +6479,8 @@ document.addEventListener("click", (ev) => {
   const b = ev.target.closest && ev.target.closest(".vzb");
   if (!b) return;
   const k = b.dataset.vz;
-  if (k === "esconder") $("#esconder").click();
+  if (k === "arquivar") arquivarCarrinho(false);
+  else if (k === "todas") { filtro = "Todas"; guardar("compras.filtro", filtro); render(); }
   else if (k === "juntar") { const i = $("#novo"); if (i) { i.scrollIntoView({ block: "center", behavior: cvReduz.matches ? "auto" : "smooth" }); i.focus({ preventScroll: true }); } }
   else if (k === "stock") mostrarTab("stock");
 });
@@ -6625,6 +6876,13 @@ renderGramas();
   db.collection("feitas").onSnapshot((snap) => { feitas = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderFeitas(); }, () => {});
   db.doc("config/gramas").onSnapshot((snap) => { gramasDb = snap.exists ? { ...snap.data() } : {}; renderGramas(); renderPizzas(); }, () => {});
   db.doc("config/pizzas").onSnapshot((snap) => { const d = snap.exists ? snap.data() : null; minhasPz = d && Array.isArray(d.lista) ? d.lista.filter((p) => p && p.id) : []; renderMinhas(); }, () => {});
+  db.doc("config/lista").onSnapshot((snap) => { cfgLista = snap.exists ? { ...snap.data() } : null; render(); }, () => {});
+  db.doc("config/arquivo").onSnapshot((snap) => {
+    const d = snap.exists ? snap.data() : null;
+    arquivo = d && Array.isArray(d.listas) ? d.listas.filter((l) => l && l.id && Array.isArray(l.itens)) : [];
+    render();
+    if (folha.item === "arquivo") renderArquivo();
+  }, () => {});
   db.collection("passos").onSnapshot((snap) => {
     const ids = new Set();
     for (const d of snap.docs) { ids.add(d.id); if (!passosPend[d.id]) passos[d.id] = { ...d.data() }; }
