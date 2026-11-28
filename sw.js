@@ -1,5 +1,5 @@
 /* Compras: guarda a app no telemóvel para abrir depressa e sem rede. Os dados vêm sempre do Supabase. */
-const VERSAO = "0674e996cf";
+const VERSAO = "c0a8e8ed70";
 const CACHE = "compras-" + VERSAO;
 const EXTERNOS = "compras-externos";
 const BASE = ["./", "index.html", "ligacao.js?v=" + VERSAO, "ecra.js?v=" + VERSAO, "supabase.js?v=" + VERSAO, "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png"];

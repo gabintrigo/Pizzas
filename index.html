@@ -14,8 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" href="icone-192.png">
-<script src="supabase.js?v=0674e996cf"></script>
-<script src="ligacao.js?v=0674e996cf"></script>
+<script src="supabase.js?v=c0a8e8ed70"></script>
+<script src="ligacao.js?v=c0a8e8ed70"></script>
 </head>
 <body>
 <title>Compras e Stock</title>
@@ -1401,6 +1401,11 @@ li.srow > div:first-child:active{background:var(--chip)}
 .fcres td button.vazio{background:transparent;box-shadow:none;border:1.5px dashed var(--line);color:var(--muted);font-size:20px}
 .fcres td button.melhor{background:var(--acc);color:#fff}
 .fcres td button.melhor small{color:rgba(255,255,255,.85)}
+.flpre{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--chip);margin:14px 0 2px}
+.flpr{flex:1;min-height:42px;border:0;border-radius:99px;background:transparent;color:var(--muted);font:600 15px Geist,Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.flpr[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.flny{margin:8px 0 0}
+.flcal{width:100%;margin-top:14px}
 </style>
 
 <header class="band">
@@ -4055,7 +4060,15 @@ function mudarHoraFrio(docId, v) {
   gravarPasso(docId, { ...p, frioTs: d.getTime() });
 }
 /* ---------- Lotes: várias massas e vários lotes da mesma massa ---------- */
-const RECEITA_BASE = { bolas: 4, peso: 160, h: 62, sal: 2.75, fer: 0.5 };
+const RECEITA_BASE = { bolas: 4, peso: 160, h: 62, sal: 2.75, fer: 0.5, azeite: 0, acucar: 0 };
+/* Receitas prontas para o «Novo lote». A de Nova Iorque é a do Sam Cagle (@itsdoughguy, «Dough Guy»):
+   62 % água, 0,4 % fermento seco ativo (= 1 % de fresco), 3,3 % azeite, 2,5 % sal, 2 % açúcar, farinha de força. */
+const RECEITAS_PRONTAS = {
+  base: { nome: "A tua base", r: { ...RECEITA_BASE }, nota: "" },
+  ny: { nome: "Nova Iorque", r: { bolas: 4, peso: 160, h: 62, sal: 2.5, fer: 1, azeite: 3.3, acucar: 2 }, nota: "Receita NY (Dough Guy)",
+    dica: "A receita do Dough Guy: água com gelo, azeite e açúcar, 1 a 2 horas antes das bolas e 1 a 3 dias no frio. Usa a farinha mais forte. Para pizzas de 40 cm como as dele, bolas de 480 g." }
+};
+const ehNY = (r) => !!r && (num(r.azeite) > 0 || num(r.acucar) > 0);
 const COR_MASSA = { A: CARTAS[0], B: CARTAS[2], C: CARTAS[4], D: CARTAS[3] };
 const COR_LINHA = { A: "#E0563B", B: "#6A9F55", C: "#3F86BD", D: "#C99A2E" };
 const loteId = (L, n) => "massa-" + L + (n > 1 ? "-" + n : "");
@@ -4067,10 +4080,13 @@ function receitaDe(p) {
   return r;
 }
 function gramasReceita(r) {
-  const far = Math.max(50, Math.round((((r.bolas * r.peso) / (1 + r.h / 100 + r.sal / 100 + r.fer / 100)) * 1.033) / 5) * 5);
+  const az = num(r.azeite) > 0 ? num(r.azeite) : 0, ac = num(r.acucar) > 0 ? num(r.acucar) : 0;
+  const far = Math.max(50, Math.round((((r.bolas * r.peso) / (1 + r.h / 100 + r.sal / 100 + r.fer / 100 + az / 100 + ac / 100)) * 1.033) / 5) * 5);
   const meio = (v) => Math.max(0.5, Math.round(v * 2) / 2);
-  return { far, agua: Math.round((far * r.h) / 100), sal: meio((far * r.sal) / 100), fer: meio((far * r.fer) / 100), peso: r.peso, bolas: r.bolas };
+  const agua = Math.round((far * r.h) / 100);
+  return { far, agua, sal: meio((far * r.sal) / 100), fer: meio((far * r.fer) / 100), azeite: az ? Math.round((far * az) / 10) / 10 : 0, acucar: ac ? meio((far * ac) / 100) : 0, gelo: az || ac ? Math.round((agua * 0.2) / 5) * 5 : 0, peso: r.peso, bolas: r.bolas };
 }
+const txtReceita = (g) => fmtG(g.far) + " de farinha · " + fmtG(g.agua) + " de água · " + fmtG(g.sal) + " de sal · " + fmtG(g.fer) + " de fermento" + (g.azeite ? " · " + fmtG(g.azeite) + " de azeite" : "") + (g.acucar ? " · " + fmtG(g.acucar) + " de açúcar" : "");
 const receitaIgual = (r) => Object.keys(RECEITA_BASE).every((k) => Math.abs(r[k] - RECEITA_BASE[k]) < 1e-9);
 function lotesTodos() {
   const out = [];
@@ -4093,13 +4109,18 @@ function lotesTodos() {
 }
 const loteDe = (id) => lotesTodos().find((x) => x.id === id) || null;
 const rotuloLote = (id) => { const lt = loteDe(id); return lt ? lt.rotulo : "Massa"; };
+function numNovoLote(L, r) {
+  const l1 = passos["massa-" + L], n = Math.max(1, ...lotesTodos().filter((x) => x.L === L).map((x) => x.n)) + 1;
+  if (feitosDe("massa-" + L).size || (l1 && num(l1.frioTs) > 0)) return n;
+  // a massa 1 desta farinha ainda não foi feita: uma receita de Nova Iorque fica num lote à parte, para não lhe ocupar o lugar
+  if (ehNY(r) && !ehNY(receitaDe(l1 || {}))) return Math.max(2, n);
+  return 1;
+}
 function criarLote(L, receita, nota) {
   if (!db || soLeitura) return null;
   const o = mapaFarinhas().find((x) => x.L === L);
   if (!o) return null;
-  const l1 = passos["massa-" + L];
-  let n = Math.max(1, ...lotesTodos().filter((x) => x.L === L).map((x) => x.n)) + 1;
-  if (!feitosDe("massa-" + L).size && !(l1 && num(l1.frioTs) > 0)) n = 1;
+  const n = numNovoLote(L, receita);
   const id = loteId(L, n), atual = passos[id] || {};
   gravarPasso(id, { ...atual, n, nota: nota || "", receita, criado: Date.now(), feitos: Array.isArray(atual.feitos) ? atual.feitos : [], farinhaId: atual.farinhaId || (o.item ? o.item.id : null), farinhaNome: atual.farinhaNome || o.nome });
   return id;
@@ -4227,9 +4248,33 @@ async function fazerProva(docId, k) {
 }
 
 /* ---- A massa de um lote, com a receita desse lote ---- */
-function passosMassa(L, F, g, bolas) {
+function ilDuasTacas(ta, la, tb, lb) {
+  let sal = "";
+  for (let i = 0; i < 9; i++) sal += ilR(92 + (i % 3) * 9 + (i > 5 ? 4 : 0), 104 - Math.floor(i / 3) * 6, 5, 5, 1, "f-sal");
+  return ilSvg(ilBalcao() + ilSombra(100, 46) + sal + ilTigela(100, 112, 92) + ilT(100, 192, ta + " " + la, "tx") +
+    ilSombra(220, 46) + ilR(206, 92, 28, 22, 5, "s f-fermento") + ilTigela(220, 112, 92) + ilT(220, 192, tb + " " + lb, "tx"));
+}
+/* Nova Iorque (Dough Guy): os mesmos 11 passos (o último põe no frio), com gelo, azeite, açúcar e 1 a 2 h antes das bolas */
+function passosNY(L, F, g, bolas) {
+  const nb = bolas.length, lista = juntarE(bolas), gelo = g.gelo || Math.round((g.agua * 0.2) / 5) * 5;
+  return [
+    { sec: "Pesar", g: fmtG(g.far), leg: "Farinha de força", il: () => ilPesarFarinha(L, fmtG(g.far)), t: "Pesa <b>" + fmtG(g.far) + "</b> de farinha " + esc(F) + ". A receita pede farinha de força." },
+    { sec: "Pesar", g: fmtG(g.agua), leg: "Água com gelo", il: () => ilAgua(fmtG(g.agua)), t: "Pesa <b>" + fmtG(g.agua) + "</b> de água ao todo: <b>" + fmtG(gelo) + "</b> de gelo e o resto de água do frigorífico. O gelo conta no peso. Assim a massa não passa dos 21 °C." },
+    { sec: "Pesar", g: fmtG(g.fer) + " + " + fmtG(g.azeite), leg: "Fermento fresco · azeite", il: () => ilDuasTacas(fmtG(g.fer), "fermento", fmtG(g.azeite), "azeite"), t: "Pesa <b>" + fmtG(g.fer) + "</b> de fermento fresco e <b>" + fmtG(g.azeite) + "</b> de azeite virgem extra. Ele usa fermento seco ativo; o fresco vai em dose 2,5 vezes maior." },
+    { sec: "Pesar", g: fmtG(g.sal) + " + " + fmtG(g.acucar), leg: "Sal · açúcar", il: () => ilDuasTacas(fmtG(g.sal), "sal", fmtG(g.acucar), "açúcar"), t: "Pesa <b>" + fmtG(g.sal) + "</b> de sal e <b>" + fmtG(g.acucar) + "</b> de açúcar, juntos numa taça. O açúcar é para a crosta dourar, não fica doce." },
+    { sec: "Amassar", g: "2 min", leg: "Velocidade mínima", timer: 120, il: () => ilBatedeira("mín · 2 min", false), t: "Na taça da batedeira: a água com o gelo, o fermento desfeito, a farinha e o azeite. Com o gancho na velocidade mínima, mistura <b>2 minutos</b>." },
+    { sec: "Amassar", g: "9 min", leg: "Com sal e açúcar", timer: 540, il: () => ilBatedeira("vel. 1 · 9 min", true), t: "Junta o sal e o açúcar. Amassa mais <b>9 minutos</b> na velocidade 1 (10 a 11 minutos ao todo), até ficar lisa. Se tiveres termómetro, a massa deve estar abaixo de 21 °C." },
+    { sec: "Descansar", g: "1 a 2 h", leg: "Bola na taça tapada", timer: 3600, il: ilDescansar, t: "Dá-lhe duas voltas na bancada até fazer uma bola, volta a pô-la na taça e tapa. Deixa <b>1 a 2 horas</b> à temperatura ambiente. O temporizador conta a primeira hora." },
+    { sec: "Dividir e bolear", g: nb + " × " + fmtG(g.peso), leg: "Pesados na balança", il: () => ilDividir(nb + " × " + fmtG(g.peso), fmtG(g.peso)), t: "Divide em <b>" + nb + " pedaços de " + fmtG(g.peso) + "</b>, pesados na balança. Ele faz bolas de 480 g para pizzas de 40 cm." },
+    { sec: "Dividir e bolear", tit: "Bolear", leg: "Juntas bem fechadas", il: ilBolear, t: "Estica a massa sobre si própria nas mãos, de um lado e do outro, pousa-a e puxa as pontas para cima, como um pastel. Aperta as juntas até não haver aberturas." },
+    { sec: "Guardar", g: nb > 4 ? bolas[0] + " a " + bolas[nb - 1] : bolas.join(" · "), leg: "Caixas untadas", il: () => ilCaixas(L, bolas), t: "Unta as caixas com azeite e põe uma bola em cada, com a junta para baixo. Etiqueta <b>" + lista + "</b>." },
+    { sec: "Guardar", g: "1 a 3 dias", leg: "Frigorífico · 4 °C", il: () => ilFrio(L, bolas), t: "Leva as " + nb + " caixas para o frigorífico. Ele recomenda 3 dias pelo sabor; as provas ficam às 24, 48 e 72 horas. No dia, tira as bolas 3 horas antes de cozer." }
+  ];
+}
+function passosMassa(L, F, g, bolas, r) {
   g = g || gramasReceita(RECEITA_BASE);
   bolas = bolas || [1, 2, 3, 4].map((k) => L + k);
+  if (ehNY(r)) return passosNY(L, F, g, bolas);
   const nb = bolas.length, lista = juntarE(bolas);
   return [
     { sec: "Pesar", g: fmtG(g.far), leg: "Farinha", il: () => ilPesarFarinha(L, fmtG(g.far)), t: "Pesa <b>" + fmtG(g.far) + "</b> de farinha " + esc(F) + "." },
@@ -4248,10 +4293,19 @@ function passosMassa(L, F, g, bolas) {
 function fluxoMassa(id) {
   const lt = loteDe(id);
   if (!lt) return null;
-  const g = lt.g, ps = passosMassa(lt.L, lt.nome, g, lt.bolas), fer = stock.find((s) => /fermento/.test(norm(s.nome)) && s.unidade === "kg");
+  const g = lt.g, ps = passosMassa(lt.L, lt.nome, g, lt.bolas, lt.r), fer = stock.find((s) => /fermento/.test(norm(s.nome)) && s.unidade === "kg");
   return {
     k: lt.rotulo, titulo: lt.nome + (lt.p.nota ? " · " + lt.p.nota : ""), docId: id, chaves: ps.map((_, i) => String(i)), passos: ps,
-    preparar: [
+    preparar: ehNY(lt.r) ? [
+      { t: "<b>" + fmtG(g.far) + "</b> de farinha " + esc(lt.nome), s: estadoStock(lt.item, g.far / 1000) },
+      { t: "<b>" + fmtG(g.agua) + "</b> de água: <b>" + fmtG(g.gelo) + "</b> em gelo e o resto do frigorífico" },
+      { t: "<b>" + fmtG(g.fer) + "</b> de fermento fresco", s: estadoStock(fer, g.fer / 1000) },
+      { t: "<b>" + fmtG(g.azeite) + "</b> de azeite virgem extra, e mais um pouco para as caixas" },
+      { t: "<b>" + fmtG(g.sal) + "</b> de sal fino e <b>" + fmtG(g.acucar) + "</b> de açúcar" },
+      { t: "Batedeira com gancho e, se houver, termómetro" },
+      { t: "Balança, de preferência de 0,1 g para o fermento" },
+      { t: lt.bolas.length + " caixas com tampa, etiquetas e marcador" }
+    ] : [
       { t: "<b>" + fmtG(g.far) + "</b> de farinha " + esc(lt.nome), s: estadoStock(lt.item, g.far / 1000) },
       { t: "<b>" + fmtG(g.agua) + "</b> de água fria, do frigorífico" },
       { t: "<b>" + fmtG(g.sal) + "</b> de sal fino" },
@@ -4278,7 +4332,7 @@ function resumoMassa(id) {
     '<label class="rhora">Foi para o frio às<input type="time" class="hfrio" data-doc="' + id + '" value="' + hora(ts) + '"' + (soLeitura ? " disabled" : "") + "></label>" +
     '<h4 class="rh">Provas</h4><ul class="rprov">' + provas + "</ul>" + (res.length ? '<p class="ptxt">' + (res.length > 1 ? "As bolas " + juntarE(res) + " ficam" : "A bola " + res[0] + " fica") + " de reserva.</p>" : "") +
     (usados.length ? '<h4 class="rh">Saiu do stock</h4><p class="ptxt">' + esc(juntarE(usados)) + ".</p>" : "") +
-    '<h4 class="rh">Receita usada</h4><p class="ptxt">' + fmtG(g.far) + " de farinha · " + fmtG(g.agua) + " de água · " + fmtG(g.sal) + " de sal · " + fmtG(g.fer) + " de fermento · 2 + 8 minutos a amassar · 20 minutos de descanso · " + g.bolas + " bolas de " + fmtG(g.peso) + ".</p>" +
+    '<h4 class="rh">Receita usada</h4><p class="ptxt">' + txtReceita(g) + (ehNY(lt.r) ? " · 2 + 9 minutos a amassar · 1 a 2 horas de descanso · " : " · 2 + 8 minutos a amassar · 20 minutos de descanso · ") + g.bolas + " bolas de " + fmtG(g.peso) + ".</p>" +
     btnRecomecar(id);
 }
 function meterNoFrio(id, corpo) {
@@ -4545,7 +4599,7 @@ function renderFolhaLote() {
   const g = lt.g, dis = soLeitura || !db ? " disabled" : "";
   let h = '<label class="flcampo"><span>O que muda neste lote</span><input class="fld flnota" maxlength="60" placeholder="Ex.: mais água, fermento de outra marca" value="' + esc(lt.p.nota || "") + '"' + dis + "></label>";
   if (lt.estado === "frio") h += '<label class="flcampo flhora"><span>Foi para o frio às</span><input type="time" class="hfrio" data-doc="' + lt.id + '" value="' + hora(lt.frioTs) + '"' + dis + "></label>";
-  h += '<h3 class="flh3">Receita</h3><p class="flrec">' + fmtG(g.far) + " de farinha · " + fmtG(g.agua) + " de água · " + fmtG(g.sal) + " de sal · " + fmtG(g.fer) + " de fermento</p><p class=\"flsub\">" + g.bolas + " bolas de " + fmtG(g.peso) + " · " + fmtN.format(lt.r.h) + " % de água · etiquetas " + esc(juntarE([lt.bolas[0], lt.bolas[lt.bolas.length - 1]]).replace(" e ", " a ")) + "</p>";
+  h += '<h3 class="flh3">Receita</h3><p class="flrec">' + txtReceita(g) + "</p><p class=\"flsub\">" + g.bolas + " bolas de " + fmtG(g.peso) + " · " + fmtN.format(lt.r.h) + " % de água · etiquetas " + esc(juntarE([lt.bolas[0], lt.bolas[lt.bolas.length - 1]]).replace(" e ", " a ")) + "</p>";
   if (lt.estado === "frio") {
     h += '<h3 class="flh3">Provas</h3><ul class="flprov">' + DIAS.map(([d, , rot], idx) => {
       const b = lt.bolas[idx];
@@ -4556,6 +4610,7 @@ function renderFolhaLote() {
     }).join("") + "</ul>";
     const res = lt.bolas.slice(DIAS.length);
     if (res.length) h += '<p class="flsub">' + (res.length > 1 ? "As bolas " + juntarE(res) + " ficam" : "A bola " + res[0] + " fica") + " de reserva.</p>";
+    if (eventosCalendario(lt.id).length) h += '<button type="button" class="btn alt flcal">Pôr as horas no calendário</button>';
   }
   const rod = '<button type="button" class="btn prim" ' + attrsW({ tipo: "massa", id: lt.id }) + ">" + (lt.estado === "frio" ? "Ver a receita" : lt.estado === "meio" ? "Continuar a receita" : "Começar a receita") + "</button>" +
     (soLeitura || !db ? "" : lt.estado === "frio" ? '<button type="button" class="btn alt" data-f="arquivar">Arquivar</button>' : lt.n > 1 && lt.estado === "fazer" ? '<button type="button" class="btn alt" data-f="apagar">Apagar lote</button>' : "");
@@ -4568,21 +4623,22 @@ function abrirNovoLote(L) {
   folha.novo = { L: mf.some((o) => o.L === L) ? L : mf[0].L, r: { ...RECEITA_BASE }, nota: "" };
   renderFolhaNovo();
 }
-const PASSOS_R = { bolas: [1, 1, 12, "", 0], peso: [10, 100, 300, " g", 0], h: [1, 55, 80, " %", 0], sal: [0.25, 1, 4, " %", 2], fer: [0.1, 0.1, 3, " %", 1] };
-const NOMES_R = { bolas: "Bolas", peso: "Peso de cada bola", h: "Água", sal: "Sal", fer: "Fermento" };
+const PASSOS_R = { bolas: [1, 1, 12, "", 0], peso: [10, 100, 520, " g", 0], h: [1, 55, 80, " %", 0], sal: [0.25, 1, 4, " %", 2], fer: [0.1, 0.1, 3, " %", 1], azeite: [0.1, 0, 6, " %", 1], acucar: [0.5, 0, 4, " %", 1] };
+const NOMES_R = { bolas: "Bolas", peso: "Peso de cada bola", h: "Água", sal: "Sal", fer: "Fermento fresco", azeite: "Azeite", acucar: "Açúcar" };
 function renderFolhaNovo() {
   const nv = folha.novo, mf = mapaFarinhas(), g = gramasReceita(nv.r), lts = lotesTodos();
-  const proxN = (L) => { const l1 = passos["massa-" + L]; return !feitosDe("massa-" + L).size && !(l1 && num(l1.frioTs) > 0) ? 1 : Math.max(1, ...lts.filter((x) => x.L === L).map((x) => x.n)) + 1; };
-  const n = proxN(nv.L), ja = n === 1 ? 0 : lts.filter((x) => x.L === nv.L).reduce((t, x) => t + x.r.bolas, 0);
+  const n = numNovoLote(nv.L, nv.r), ja = n === 1 ? 0 : lts.filter((x) => x.L === nv.L).reduce((t, x) => t + x.r.bolas, 0);
   const et = nv.L + (ja + 1) + " a " + nv.L + (ja + nv.r.bolas);
   let h = '<p class="flsub">Escolhe a massa e, se quiseres testar uma diferença, muda a receita. As etiquetas continuam a numeração: este lote fica com <b>' + et + "</b>.</p>";
   h += '<div class="flmassas" role="group" aria-label="Massa">' + mf.map((o) => '<button type="button" class="flm" data-l="' + o.L + '" aria-pressed="' + (o.L === nv.L) + '"><i style="background:' + (COR_LINHA[o.L] || "#999") + '"></i><b>Massa ' + o.L + "</b><small>" + esc(o.nome) + "</small></button>").join("") + "</div>";
+  h += '<div class="flpre" role="group" aria-label="Receita">' + Object.entries(RECEITAS_PRONTAS).map(([k, x]) => '<button type="button" class="flpr" data-pr="' + k + '" aria-pressed="' + (k === "ny" ? ehNY(nv.r) : !ehNY(nv.r)) + '">' + esc(x.nome) + "</button>").join("") + "</div>";
+  if (ehNY(nv.r)) h += '<p class="flsub flny">' + esc(RECEITAS_PRONTAS.ny.dica) + "</p>";
   h += htmlDial(nv.r.h);
   h += '<div class="flrs">' + Object.keys(PASSOS_R).filter((k) => k !== "h").map((k) => {
     const [, , , un, dec] = PASSOS_R[k], v = nv.r[k], igual = Math.abs(v - RECEITA_BASE[k]) < 1e-9;
     return '<div class="flr' + (igual ? "" : " mud") + '"><span>' + NOMES_R[k] + '</span><button type="button" class="flst" data-k="' + k + '" data-s="-1" aria-label="Menos ' + NOMES_R[k].toLowerCase() + '">−</button><b>' + fmtN.format(Number(v.toFixed(dec))) + un + '</b><button type="button" class="flst" data-k="' + k + '" data-s="1" aria-label="Mais ' + NOMES_R[k].toLowerCase() + '">+</button></div>';
   }).join("") + "</div>";
-  h += '<p class="flrec">' + fmtG(g.far) + " de farinha · " + fmtG(g.agua) + " de água · " + fmtG(g.sal) + " de sal · " + fmtG(g.fer) + " de fermento</p>";
+  h += '<p class="flrec">' + txtReceita(g) + "</p>";
   h += '<label class="flcampo"><span>O que muda neste lote</span><input class="fld flnovanota" maxlength="60" placeholder="Ex.: mais água, fermentação mais longa" value="' + esc(nv.nota) + '"></label>';
   const rod = '<button type="button" class="btn prim" data-f="criar"' + (soLeitura || !db ? " disabled" : "") + ">Criar " + (n === 1 ? "a massa " + nv.L : "o lote " + n + " da massa " + nv.L) + "</button>";
   const foco = document.activeElement && document.activeElement.classList.contains("flnovanota");
@@ -4858,6 +4914,16 @@ $("#folha").addEventListener("click", (ev) => {
   const nv = folha.novo;
   const m = t.closest(".flm");
   if (m && nv) { nv.L = m.dataset.l; renderFolhaNovo(); return; }
+  const pr = t.closest(".flpr");
+  if (pr && nv) {
+    const x = RECEITAS_PRONTAS[pr.dataset.pr];
+    if (!x) return;
+    nv.r = { ...RECEITA_BASE, ...x.r, bolas: nv.r.bolas };
+    if (!nv.nota || Object.values(RECEITAS_PRONTAS).some((y) => y.nota === nv.nota)) nv.nota = x.nota;
+    if (pr.dataset.pr === "ny") { const forte = mapaFarinhas().find((o) => /w ?3\d\d|forca|manitoba|bread/.test(norm(o.nome))); if (forte) nv.L = forte.L; }
+    renderFolhaNovo();
+    return;
+  }
   const st = t.closest(".flst");
   if (st && nv) {
     const k = st.dataset.k, [passo, min, max, , dec] = PASSOS_R[k];
@@ -5018,6 +5084,40 @@ $("#folha").addEventListener("change", async (ev) => {
 document.addEventListener("click", (ev) => {
   const b = ev.target.closest && ev.target.closest(".fcabrir");
   if (b) abrirFicha(b.dataset.fclote, b.dataset.d, null);
+});
+/* Avisos: as horas de tirar do frio e de provar no calendário do iPhone (ficheiro .ics com alarme à hora) */
+const icsEsc = (t) => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+const icsData = (ts) => new Date(ts).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+function eventosCalendario(ltId) {
+  const out = [];
+  for (const e of agendaLotes()) {
+    if (ltId && e.lt.id !== ltId) continue;
+    if (!e.tirada) out.push({ uid: e.lt.id + "-" + e.d + "-tirar", ts: e.tirar, tit: "Tirar " + e.bola + " do frio", desc: e.lt.rotulo + " · " + e.lt.nome + ". Prova de " + e.rot + " às " + hora(e.provar) + "." });
+    out.push({ uid: e.lt.id + "-" + e.d + "-provar", ts: e.provar, tit: "Provar " + e.bola + " · " + e.rot, desc: e.lt.rotulo + " · " + e.lt.nome + ". Regista as notas na ficha de prova." });
+  }
+  return out.filter((x) => x.ts > Date.now()).sort((a, b) => a.ts - b.ts);
+}
+function icsTexto(evs) {
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fogo e Sabor//Compras//PT", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  for (const e of evs) L.push("BEGIN:VEVENT", "UID:" + e.uid + "@compras-fogo-e-sabor", "DTSTAMP:" + icsData(Date.now()), "DTSTART:" + icsData(e.ts), "DTEND:" + icsData(e.ts + 15 * 60e3), "SUMMARY:" + icsEsc(e.tit), "DESCRIPTION:" + icsEsc(e.desc), "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(e.tit), "END:VALARM", "END:VEVENT");
+  L.push("END:VCALENDAR");
+  return L.join("\r\n");
+}
+function porNoCalendario(ltId) {
+  const evs = eventosCalendario(ltId);
+  if (!evs.length) { aviso("Não há provas por fazer para pôr no calendário.", null); return; }
+  const f = new Blob([icsTexto(evs)], { type: "text/calendar;charset=utf-8" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(f);
+  a.download = "provas-das-massas.ics";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+  aviso(evs.length + (evs.length === 1 ? " aviso" : " avisos") + " para o calendário: abre o ficheiro e escolhe Adicionar.", null);
+}
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest && ev.target.closest(".flcal, .bwcal");
+  if (!b) return;
+  porNoCalendario(b.classList.contains("flcal") ? folha.id : null);
 });
 /* Resultados: as notas de todas as provas lado a lado */
 function htmlResultados() {
@@ -5496,7 +5596,7 @@ function bwLote(lt, agora) {
   const rot = esc(lt.L + (lt.multi ? " · lote " + lt.n : "")), nota = lt.p.nota ? esc(lt.p.nota) : esc(lt.nome);
   if (lt.estado === "meio") {
     const fe = feitosDe(lt.id), total = ULTIMO + 1, px = [...Array(total).keys()].find((i) => !fe.has(String(i))), at = px === undefined ? ULTIMO : px;
-    const p = passosMassa(lt.L, lt.nome, lt.g, lt.bolas)[at] || {};
+    const p = passosMassa(lt.L, lt.nome, lt.g, lt.bolas, lt.r)[at] || {};
     let seg = "";
     for (let i = 0; i < total; i++) seg += '<i class="' + (fe.has(String(i)) ? "on" : i === at ? "px" : "") + '" style="--k:' + i + '"></i>';
     return '<article class="bw1 bwlote meio" data-lote="' + lt.id + '" tabindex="0" role="button" style="--lc:' + lt.linha + '" aria-label="' + esc(lt.rotulo + ", a meio, passo " + (at + 1) + " de " + total) + '">' + bwCab(rot, "A FAZER", lt.linha) +
@@ -5543,7 +5643,7 @@ function bwTocar(lts, agora) {
     const lt = meio || faz;
     if (!lt) return "";
     const fe = feitosDe(lt.id), total = ULTIMO + 1, px = [...Array(total).keys()].find((i) => !fe.has(String(i))), at = px === undefined ? ULTIMO : px;
-    const p = passosMassa(lt.L, lt.nome, lt.g, lt.bolas)[at] || {};
+    const p = passosMassa(lt.L, lt.nome, lt.g, lt.bolas, lt.r)[at] || {};
     cor = lt.linha;
     rot = meio ? "A meio" : "A seguir";
     tit = esc(lt.rotulo);
@@ -5575,7 +5675,7 @@ function bwAgenda(gs, agora) {
     return '<li style="--k:' + i + '"><time>' + (dia ? "" : "<small>" + cap(SEMANA[new Date(g.ts).getDay()]) + "</small>") + hora(g.ts) + '</time><i class="bwbar" style="background:' + barra + '"></i><span class="bwat"><b>' + esc(txt) + "</b><small>" + (difHoras(g) ? esc(horasSo(g)) + " · prova de " + esc(g.dias.join(" e ")) : "prova de " + esc(g.dias.join(" e ")) + (g.fase === "tirar" ? " às " + hora(g.provar) : "")) + '</small></span><span class="bwad"><span class="bwpill' + (i === 0 ? " um" : "") + (tarde ? " tarde" : "") + '" data-rel="' + g.ts + '" data-relc="1">' + bwRel(g.ts - agora) + "</span>" + btn + "</span></li>";
   }).join("");
   return '<section class="bw2 bwag"><div class="bwdia">' + bwCab(esc(cap(bwFmtD.format(d).replace("-feira", ""))), "", VERM) + '<div class="bwdn">' + rolar("dia", String(d.getDate())) + '</div><div class="bwdt"><p class="bwdm">' + esc(cap(bwFmtM.format(d))) + '</p><p class="bwds">' + (hojeN ? hojeN + (hojeN === 1 ? " ação hoje" : " ações hoje") : gs.length ? "nada para hoje" : "sem provas marcadas") + "</p></div></div>" +
-    '<div class="bwagl">' + (rows ? "<ul>" + rows + "</ul>" : '<p class="bwvazio">As horas aparecem quando um lote vai para o frio.</p>') + (gs.length > 4 ? '<button type="button" class="bwmais" data-bw="agenda">' + (bento.agTudo ? "Mostrar menos" : "Mais " + (gs.length - 4)) + "</button>" : "") + "</div></section>";
+    '<div class="bwagl">' + (rows ? "<ul>" + rows + "</ul>" : '<p class="bwvazio">As horas aparecem quando um lote vai para o frio.</p>') + (gs.length > 4 ? '<button type="button" class="bwmais" data-bw="agenda">' + (bento.agTudo ? "Mostrar menos" : "Mais " + (gs.length - 4)) + "</button>" : "") + (gs.length ? '<button type="button" class="bwmais bwcal">Pôr no calendário</button>' : "") + "</div></section>";
 }
 function bwProvas(frio, agora) {
   if (!frio.length) return "";
@@ -5792,7 +5892,7 @@ function hdMostrar(w, v, fim) {
   const dif = Math.round(v - RECEITA_BASE.h);
   w.querySelector(".hdd").textContent = dif ? (dif > 0 ? "+" : "−") + Math.abs(dif) + " % que a base" : "Igual à base";
   const g = gramasReceita({ ...nv.r, h: v }), rec = $("#folha .flrec");
-  if (rec) rec.textContent = fmtG(g.far) + " de farinha · " + fmtG(g.agua) + " de água · " + fmtG(g.sal) + " de sal · " + fmtG(g.fer) + " de fermento";
+  if (rec) rec.textContent = txtReceita(g);
   if (fim && nv.r.h !== v) { nv.r.h = v; renderFolhaNovo(); const nw = $("#folha .hdw"); if (nw && document.activeElement !== nw && fim === "tecla") nw.focus({ preventScroll: true }); }
 }
 function hdValor(w, ev) {
@@ -6576,6 +6676,6 @@ html.cs-vv .folha,html.cs-vv .wiz,html.cs-vv .loja,html.cs-vv #csEntrar{top:var(
 html.cs-vv .chips{top:calc(var(--cs-sb) + var(--vv-t,0px))}
 @media (max-width:760px){html.cs-vv .tabs{transform:translateY(var(--vv-b,0px))}}
 </style>
-<script src="ecra.js?v=0674e996cf"></script>
+<script src="ecra.js?v=c0a8e8ed70"></script>
 </body>
 </html>
