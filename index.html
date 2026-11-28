@@ -14,8 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" href="icone-192.png">
-<script src="supabase.js?v=ae5ab4e41c"></script>
-<script src="ligacao.js?v=ae5ab4e41c"></script>
+<script src="supabase.js?v=5dfa7bf4d7"></script>
+<script src="ligacao.js?v=5dfa7bf4d7"></script>
 </head>
 <body>
 <title>Compras e Stock</title>
@@ -1447,6 +1447,37 @@ li.srow > div:first-child:active{background:var(--chip)}
 .aqit b{flex:none;font:500 13px var(--mono);color:var(--muted);white-space:nowrap}
 .flf .aqdel{flex:none;display:grid;place-items:center;width:52px;padding:0}
 .aqdel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Stock: prazo, nomes curtos, mínimo; revisão com preço à vista ===== */
+.tagv{padding:2px 9px;border-radius:99px;background:var(--chip);color:var(--ink);font:600 11px Geist,Inter,sans-serif}
+.tagv.aviso{background:light-dark(#FFE7C2,#4A3410);color:light-dark(#8A5200,#FFC46B)}
+.tagv.mau{background:var(--acc);color:#FFF}
+.scurto{display:grid;gap:12px;margin:0 0 12px;padding:14px 16px;border-radius:22px;background:var(--paper);box-shadow:var(--som)}
+.scurto p{margin:0}
+.scurto b{display:block;font:600 15px/1.3 Geist,Inter,sans-serif}
+.scurto small{display:block;margin-top:3px;font:400 13px/1.4 Geist,Inter,sans-serif;color:var(--muted)}
+.scbts{display:flex;gap:8px}
+.scbts .btn{min-height:42px;border-radius:14px}
+.scbts .btn:first-child{flex:1}
+.pd2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pd2 .flcampo{min-width:0}
+.pdval{min-width:0;-webkit-appearance:none;appearance:none}
+.pdaj{margin:8px 0 0;font:400 12.5px/1.4 Geist,Inter,sans-serif;color:var(--muted)}
+.rv{grid-template-columns:30px minmax(0,1fr) 96px}
+.rv .campos{grid-column:2 / -1}
+.rvp input{min-height:42px;padding-left:10px;text-align:right}
+.rvp input:placeholder-shown{background:light-dark(#FFF4E2,#3A2A12)}
+.l2{grid-template-columns:minmax(0,1fr) 92px}
+.l2.l2v{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.vfl{position:relative;display:block;min-width:0}
+.vfl span{position:absolute;left:12px;top:5px;font:500 10px var(--mono);letter-spacing:.04em;color:var(--muted);pointer-events:none}
+.vfl input{width:100%;padding-top:14px;-webkit-appearance:none;appearance:none}
+
+/* ===== Etiquetas das lojas legíveis na cozinha ===== */
+.paper .st{gap:6px}
+.paper .st span{padding:3px 10px;font:500 12.5px/1.3 Geist,Inter,sans-serif;letter-spacing:0;color:var(--ink)}
+.ljtags span{padding:3px 10px;font:500 13px/1.3 Geist,Inter,sans-serif;color:var(--lm)}
+.bwrn b{color:var(--acc);font-weight:600}
 </style>
 
 <header class="band">
@@ -1455,7 +1486,7 @@ li.srow > div:first-child:active{background:var(--chip)}
       <button type="button" class="tab" role="tab" id="tabHoje" data-t="hoje" aria-controls="pHoje" aria-selected="false" tabindex="-1"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg><span class="tl">Hoje</span> <span class="n" id="nHoje"></span></button>
       <button type="button" class="tab" role="tab" id="tabLista" data-t="lista" aria-controls="pLista" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span class="tl">Lista</span> <span class="n" id="nLista"></span></button>
       <button type="button" class="tab" role="tab" id="tabStock" data-t="stock" aria-controls="pStock" aria-selected="false" tabindex="-1"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span class="tl">Stock</span> <span class="n" id="nStock"></span></button>
-      <button type="button" class="tab" role="tab" id="tabPizzas" data-t="pizzas" aria-controls="pPizzas" aria-selected="false" tabindex="-1"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.6 0 6.9 1.3 8.6 3.5L12 20.5 3.4 7c1.7-2.2 5-3.5 8.6-3.5z"/><circle cx="10" cy="9" r="1.1"/><circle cx="14.2" cy="10.6" r="1.1"/><circle cx="12" cy="14.2" r="1"/></svg><span class="tl">Receitas</span> <span class="n" id="nPizzas"></span></button>
+      <button type="button" class="tab" role="tab" id="tabPizzas" data-t="pizzas" aria-controls="pPizzas" aria-selected="false" tabindex="-1"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.6 0 6.9 1.3 8.6 3.5L12 20.5 3.4 7c1.7-2.2 5-3.5 8.6-3.5z"/><circle cx="10" cy="9" r="1.1"/><circle cx="14.2" cy="10.6" r="1.1"/><circle cx="12" cy="14.2" r="1"/></svg><span class="tl">Testes</span> <span class="n" id="nPizzas"></span></button>
     </div>
     <div class="head" id="headHoje" hidden>
       <div>
@@ -1481,8 +1512,8 @@ li.srow > div:first-child:active{background:var(--chip)}
     </div>
     <div class="head" id="headPizzas" hidden>
       <div>
-        <h1>Receitas</h1>
-        <p class="sub">Massas e pizzas dos testes</p>
+        <h1>Testes</h1>
+        <p class="sub">Lotes, provas e pizzas</p>
       </div>
       <div class="prog" aria-live="polite"><b id="pzCont">0</b><span>feitas hoje</span></div>
     </div>
@@ -1748,8 +1779,10 @@ function mostrarTab(t, foco) {
 }
 function contTabs() {
   const feitos = items.filter((i) => i.feito).length;
-  $("#nLista").textContent = items.length ? feitos + "/" + items.length : "";
-  $("#nStock").textContent = stock.length ? String(stock.filter((s) => qtdDe(s) > 0).length) : "";
+  const faltam = items.length - feitos; // o que falta comprar
+  $("#nLista").textContent = faltam ? String(faltam) : "";
+  const nAt = stock.filter((s) => atencaoDe(s)).length; // o que pede atenção: acabou, a acabar, prazo
+  $("#nStock").textContent = nAt ? String(nAt) : "";
   const fh = feitasHoje().reduce((t, f) => t + (num(f.vezes) > 0 ? num(f.vezes) : 1), 0);
   $("#nPizzas").textContent = fh ? String(fh) : "";
   const nf = lotesTodos().filter((x) => x.estado === "frio").length;
@@ -1828,10 +1861,30 @@ function bandStock() {
   $("#sContTx").textContent = (comQtd.length === 1 ? "produto" : "produtos") + (valor > 0 ? " · cerca de " + fmtE0.format(valor) : "");
   contTabs();
 }
+/* nome para a lista do stock (o nome do rótulo fica para as receitas e a pesquisa) */
+function nomeSt(s) { return String((s && (s.curto || s.nome)) || ""); }
+function diasAte(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!m) return null;
+  const h = new Date();
+  h.setHours(0, 0, 0, 0);
+  return Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - h) / 864e5);
+}
+function prazoDe(s) {
+  const d = diasAte(s.validade);
+  if (d === null || qtdDe(s) <= 0) return null;
+  if (d < 0) return { t: "Passou do prazo", k: "mau", d };
+  if (d === 0) return { t: "Usar hoje", k: "mau", d };
+  if (d === 1) return { t: "Usar até amanhã", k: "aviso", d };
+  if (d <= 3) return { t: "Usar em " + d + " dias", k: "aviso", d };
+  return { t: "até " + dataCurta(s.validade), k: "", d };
+}
+// o que pede atenção no stock: acabou, a acabar, ou prazo até amanhã
+function atencaoDe(s) { const p = prazoDe(s); return qtdDe(s) <= 0 ? "acabou" : aAcabar(s) ? "acabar" : p && p.d <= 1 ? "prazo" : ""; }
 function linhaStock(s) {
   const q = qtdDe(s), zero = q <= 0, u = UNI.includes(s.unidade) ? s.unidade : "un";
-  const custo = num(s.custo);
-  const meta = [s.loja, dataCurta(s.data), custo > 0 ? fmtE.format(custo) + "/" + (u === "un" ? "un." : u) + (s.semIva === true ? " s/IVA" : "") : ""].filter(Boolean).join(" · ");
+  const custo = num(s.custo), pz = prazoDe(s);
+  const meta = [s.curto ? s.marca : "", s.loja, custo > 0 ? fmtE.format(custo) + "/" + (u === "un" ? "un." : u) + (s.semIva === true ? " s/IVA" : "") : "sem preço", pz && !pz.k ? pz.t : ""].filter(Boolean).join(" · ");
   let direita;
   if (sEditar && !soLeitura) direita = '<button type="button" class="del sdel" aria-label="Apagar ' + esc(s.nome) + ' do stock">×</button>';
   else {
@@ -1842,10 +1895,10 @@ function linhaStock(s) {
       (soLeitura ? "" : '<button type="button" class="stp menos" aria-label="Menos ' + esc(s.nome) + '"' + (zero ? " disabled" : "") + ">−</button>") + qv +
       (soLeitura ? "" : '<button type="button" class="stp mais" aria-label="Mais ' + esc(s.nome) + '">+</button>') + "</div>";
   }
-  return '<li class="srow' + (zero ? " zero" : "") + '" data-id="' + esc(s.id) + '"><div><p class="nm">' + esc(s.nome) + "</p>" +
+  const acaba = !zero && aAcabar(s), tags = (zero ? '<span class="tag0">Acabou</span>' : acaba ? '<span class="tagb">A acabar</span>' : "") + (pz && pz.k ? '<span class="tagv ' + pz.k + '">' + esc(pz.t) + "</span>" : "");
+  return '<li class="srow' + (zero ? " zero" : "") + '" data-id="' + esc(s.id) + '"><div><p class="nm"' + (s.curto ? ' title="' + esc(s.nome) + '"' : "") + ">" + esc(nomeSt(s)) + "</p>" +
     (meta ? '<p class="meta">' + esc(meta) + "</p>" : "") +
-    (zero ? '<p class="acabou"><span class="tag0">Acabou</span>' + (soLeitura ? "" : '<button type="button" class="mini plista">Pôr na lista</button>') + "</p>"
-      : aAcabar(s) ? '<p class="acabou"><span class="tagb">A acabar</span>' + (soLeitura ? "" : '<button type="button" class="mini plista">Pôr na lista</button>') + "</p>" : "") +
+    (tags ? '<p class="acabou">' + tags + ((zero || acaba) && !soLeitura ? '<button type="button" class="mini plista">Pôr na lista</button>' : "") + "</p>" : "") +
     "</div>" + direita + "</li>";
 }
 function renderStock() { renderStockLista(); renderPizzas(); dicaStock(); }
@@ -1862,18 +1915,69 @@ function renderStockLista() {
     if (!its.length) return "";
     return '<div class="sec"><h2><span class="h2t">' + iconeCat(cat) + esc(titulo) + "</span><small>" + its.length + "</small></h2><ul>" + its.map(linhaStock).join("") + "</ul></div>";
   }).join("");
-  el.innerHTML = '<div class="shead"><h2 class="h2">No stock</h2>' + (soLeitura ? "" : '<button type="button" class="tool" id="sEditar" aria-pressed="' + sEditar + '">' + (sEditar ? "Feito" : "Editar stock") + "</button>") + "</div>" + html;
+  el.innerHTML = '<div class="shead"><h2 class="h2">No stock</h2>' + (soLeitura ? "" : '<button type="button" class="tool" id="sEditar" aria-pressed="' + sEditar + '">' + (sEditar ? "Feito" : "Editar stock") + "</button>") + "</div>" + htmlCurtos() + html;
   if (editandoId) { const inp = el.querySelector(".qin"); if (inp && document.activeElement !== inp) { inp.focus(); inp.select(); } }
 }
 
+/* Nomes curtos para o stock: o modelo encurta os nomes compridos do rótulo (uma vez, a pedido). */
+let curtosA = false;
+function semCurto() { return stock.filter((s) => !s.curto && String(s.nome || "").split(/\s+/).length > 3); }
+function htmlCurtos() {
+  let nao = false;
+  try { nao = localStorage.getItem("compras.curtosNao") === "1"; } catch (e) {}
+  const sc = semCurto();
+  if (nao || soLeitura || !db || leitura !== "pronta" || sc.length < 3) return "";
+  const ex = sc.slice().sort((a, b) => String(b.nome).length - String(a.nome).length)[0];
+  return '<div class="scurto" role="region" aria-label="Nomes mais curtos"><p><b>Nomes mais curtos</b><small>' + sc.length + " nomes vêm inteiros do rótulo, como «" + esc(ex.nome) + "». A app encurta-os e a marca fica por baixo.</small></p>" +
+    '<div class="scbts"><button type="button" class="btn" id="sCurtos"' + (curtosA ? " disabled" : "") + ">" + (curtosA ? "A encurtar…" : "Encurtar") + '</button><button type="button" class="btn alt" id="sCurtosNao">Agora não</button></div></div>';
+}
+async function encurtarNomes() {
+  const sc = semCurto();
+  if (!sc.length || curtosA || !sample || !db) return;
+  curtosA = true;
+  renderStockLista();
+  const pedido = `Estes são produtos do stock da cozinha de uma pizzaria em Portugal, com o nome como vem no rótulo.
+Para cada um, dá um nome curto para a lista do stock (2 a 4 palavras, em português, sem a marca, com o que distingue o produto: tipo, força da farinha, corte) e a marca, se houver.
+Dois produtos diferentes não podem ficar com o mesmo nome curto.
+Exemplos: "Farinha Napolitana T00 W300 para Pizza Profissional" → {"curto":"Farinha T00 W300","marca":null}; "Queijo Mozzarella Barra Manuel Amaro Caetano" → {"curto":"Mozzarella em barra","marca":"Manuel Amaro Caetano"}; "Rúcula Selvagem Auchan folhas baby lavada" → {"curto":"Rúcula selvagem","marca":"Auchan"}.
+Devolve {"nomes":[{"id":"…","curto":"…","marca":"…"}]}, com um elemento por produto (marca null se não houver).
+Produtos:
+${JSON.stringify(sc.map((s) => ({ id: s.id, nome: s.nome })))}`;
+  try {
+    const r = await sample.json(pedido, { cache: false });
+    const lista = r && Array.isArray(r.nomes) ? r.nomes : [];
+    const antes = [], ops = [];
+    for (const x of lista) {
+      const s = sc.find((y) => y.id === String(x && x.id)), curto = String((x && x.curto) || "").replace(/\s+/g, " ").trim().slice(0, 40), marca = String((x && x.marca) || "").trim().slice(0, 40);
+      if (!s || !curto || curto === s.nome) continue;
+      antes.push([s.id, { curto: s.curto ?? null, marca: s.marca ?? null }]);
+      ops.push(db.doc("stock/" + s.id).update({ curto, marca: marca && marca !== "null" ? marca : s.marca || null }));
+    }
+    curtosA = false;
+    if (!ops.length) { renderStockLista(); aviso("Não consegui encurtar os nomes. Podes mudá-los na folha de cada produto.", null); return; }
+    await Promise.all(ops);
+    aviso(plural(ops.length, "nome encurtado", "nomes encurtados") + ". Toca num produto para mudar.", () => Promise.all(antes.map(([id, v]) => db.doc("stock/" + id).update(v))).catch(falhou));
+  } catch (e) {
+    curtosA = false;
+    renderStockLista();
+    aviso(e && e.code === "rate_limited" ? textoErro(e) : "Não consegui encurtar os nomes agora. Tenta outra vez daqui a pouco.", null);
+  }
+}
+$("#stockLista").addEventListener("click", (ev) => {
+  if (ev.target.closest("#sCurtos")) encurtarNomes();
+  else if (ev.target.closest("#sCurtosNao")) { try { localStorage.setItem("compras.curtosNao", "1"); } catch (e) {} renderStockLista(); }
+});
+
 /* Uma escrita de cada vez por produto; a última quantidade pedida ganha. */
-function definirQtd(id, alvo) {
+function definirQtd(id, alvo, silencioso) {
   alvo = Math.max(0, arred(alvo));
+  const s = stock.find((x) => x.id === id), antes = s ? qtdDe(s) : null;
   otim[id] = alvo;
   renderStock();
   const f = fila[id] || (fila[id] = { alvo: null, ocupado: false });
   f.alvo = alvo;
   if (!f.ocupado) escreverQtd(id);
+  return s ? autoLista(s, antes, alvo, !silencioso) : null;
 }
 async function escreverQtd(id) {
   const f = fila[id];
@@ -1924,30 +2028,37 @@ function htmlRevisao() {
   const r = revisao;
   const meta = [r.loja, dataCurta(r.data), r.iva === "sem" ? "preços sem IVA" : r.iva === "com" ? "preços com IVA" : ""].filter(Boolean).join(" · ");
   const linhas = r.itens.map((x, i) =>
-    '<div class="rv' + (x.nome && x.qtd > 0 && !x.semQtd ? "" : " aberta") + '"' + (x.semQtd ? ' data-sq="1"' : "") + ' data-i="' + i + '"><label class="ck"><input type="checkbox" class="incf" checked aria-label="Juntar ' + esc(x.nome) + '"><span class="box">' + CHECK + "</span></label>" +
+    '<div class="rv' + (x.nome && x.qtd > 0 && !x.semQtd ? "" : " aberta") + '"' + (x.semQtd ? ' data-sq="1"' : "") + ' data-i="' + i + '" data-nome0="' + esc(x.nome) + '" data-curto="' + esc(x.curto || "") + '" data-marca="' + esc(x.marca || "") + '"><label class="ck"><input type="checkbox" class="incf" checked aria-label="Juntar ' + esc(x.nome) + '"><span class="box">' + CHECK + "</span></label>" +
     '<button type="button" class="rvsum" aria-expanded="' + !(x.nome && x.qtd > 0 && !x.semQtd) + '"><span class="rvt"><b class="rvn"></b><small class="rvm"></small></span><svg class="rvch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+    '<span class="eur rvp"><input class="fld num tf" inputmode="decimal" value="' + esc(x.total != null ? x.total.toFixed(2).replace(".", ",") : "") + '" placeholder="Preço" aria-label="Preço pago por ' + esc(x.nome) + ', em euros"><i>€</i></span>' +
     '<div class="campos"><input class="fld nmf" value="' + esc(x.nome) + '" aria-label="Nome" maxlength="80">' +
     '<div class="l2"><input class="fld num qf" inputmode="decimal" value="' + esc(paraInput(x.qtd)) + '" aria-label="Quantidade">' +
-    '<select class="fld uf" aria-label="Unidade">' + opcoes([["kg", "kg"], ["L", "L"], ["un", "un."]], x.unidade) + "</select>" +
-    '<span class="eur"><input class="fld num tf" inputmode="decimal" value="' + esc(x.total != null ? x.total.toFixed(2).replace(".", ",") : "") + '" placeholder="Preço" aria-label="Preço total em euros"><i>€</i></span></div>' +
-    '<select class="fld cf" aria-label="Categoria">' + opcoes(SCAT, x.cat) + "</select></div></div>"
+    '<select class="fld uf" aria-label="Unidade">' + opcoes([["kg", "kg"], ["L", "L"], ["un", "un."]], x.unidade) + "</select></div>" +
+    '<div class="l2 l2v"><select class="fld cf" aria-label="Categoria">' + opcoes(SCAT, x.cat) + '</select><label class="vfl"><span>Usar até</span><input class="fld vf" type="date" value="' + esc(x.validade || "") + '" aria-label="Usar até"></label></div></div></div>'
   ).join("");
+  const semPreco = r.itens.filter((x) => !(x.total > 0)).length;
   return '<h2 class="h2">Confirma o que entra</h2>' + (meta ? '<p class="revmeta">' + esc(meta) + "</p>" : "") +
-    '<p class="dica">Toca numa linha para a corrigir. Sem visto, não entra.</p>' +
+    '<p class="dica">' + (semPreco ? (semPreco === r.itens.length ? "Escreve à direita o que pagaste por cada um (o total): fica o custo por kg e por pizza. " : "Faltam preços em " + semPreco + ": escreve à direita o que pagaste. ") : "") + "Toca numa linha para a corrigir. Sem visto, não entra.</p>" +
     '<div class="rvs">' + linhas + "</div>" +
     '<div class="revt"><span id="revN"></span><b id="revTot"></b></div>' +
     '<div class="revf"><button type="button" class="btn" id="revOk">Juntar ao stock</button><button type="button" class="btn alt" id="revNao">Cancelar</button></div>';
 }
 function lerLinhas() {
-  return [...document.querySelectorAll("#ler .rv")].map((row) => ({
-    inc: row.querySelector(".incf").checked,
-    nome: row.querySelector(".nmf").value.trim(),
-    qtd: num(row.querySelector(".qf").value),
-    unidade: row.querySelector(".uf").value,
-    total: num(row.querySelector(".tf").value),
-    cat: row.querySelector(".cf").value,
-    row
-  }));
+  return [...document.querySelectorAll("#ler .rv")].map((row) => {
+    const nome = row.querySelector(".nmf").value.trim(), mudou = nome !== (row.dataset.nome0 || "").trim(), vf = row.querySelector(".vf");
+    return {
+      inc: row.querySelector(".incf").checked,
+      nome,
+      qtd: num(row.querySelector(".qf").value),
+      unidade: row.querySelector(".uf").value,
+      total: num(row.querySelector(".tf").value),
+      cat: row.querySelector(".cf").value,
+      curto: mudou ? "" : row.dataset.curto || "",
+      marca: row.dataset.marca || "",
+      validade: vf && /^\d{4}-\d{2}-\d{2}$/.test(vf.value) ? vf.value : null,
+      row
+    };
+  });
 }
 function atualizarRevisao() {
   const ls = lerLinhas();
@@ -1974,8 +2085,8 @@ function normalizar(r, modo) {
     else u = "un";
     const semQtd = !(qtd > 0);
     if (semQtd) qtd = 1;
-    const total = num(x?.total);
-    return { nome, qtd: arred(qtd), unidade: u, total: total > 0 ? Math.round(total * 100) / 100 : null, cat: CATKEYS.includes(x?.cat) ? x.cat : adivinhar(nome), semQtd };
+    const total = num(x?.total), curto = String(x?.curto ?? "").trim().slice(0, 40), marca = String(x?.marca ?? "").trim().slice(0, 40), validade = /^\d{4}-\d{2}-\d{2}$/.test(String(x?.validade || "")) ? x.validade : null;
+    return { nome, qtd: arred(qtd), unidade: u, total: total > 0 ? Math.round(total * 100) / 100 : null, cat: CATKEYS.includes(x?.cat) ? x.cat : adivinhar(nome), semQtd, curto: curto && curto !== nome ? curto : "", marca: marca && marca !== "null" ? marca : "", validade };
   }).filter((x) => x.nome);
   const data = /^\d{4}-\d{2}-\d{2}$/.test(String(o.data || "")) ? o.data : null;
   return { modo, loja: o.loja ? String(o.loja).slice(0, 40) : null, data, iva: o.iva === "sem" || o.iva === "com" ? o.iva : null, itens };
@@ -1985,6 +2096,9 @@ const REGRAS = `Campos de cada item:
 - "qtd" (número) e "unidade" ("kg", "L" ou "un"): a quantidade TOTAL comprada. Nos ingredientes, converte para kg ou L sempre que o peso ou volume estiver indicado (2 sacos de 10 kg → 20 kg; 4 latas de 400 g → 1.6 kg; 1 cubo de fermento de 42 g → 0.042 kg). Se não der para saber o peso, conta unidades com "un". Equipamento e material: "un".
 - "total": euros pagos por esse item, como número (ex.: 10.49), ou null.
 - "cat": "massa" (farinhas, sêmola, fermento, sal), "molho" (tomate, azeite, ervas, especiarias), "queijo", "recheios" (enchidos, carnes, legumes e outros ingredientes para cobrir), "material" (equipamento, utensílios, caixas, etiquetas, película, limpeza) ou "outros".
+- "curto": nome curto para a lista do stock, de 2 a 4 palavras, sem a marca, com o que distingue o produto (ex.: "Farinha T00 W300", "Mozzarella em barra", "Rúcula selvagem").
+- "marca": a marca, ou null.
+- "validade": a data «consumir até» ou «validade» do rótulo, se se ler (AAAA-MM-DD); senão null.
 Responde só com o JSON, sem mais texto.`;
 function prompt(modo, n) {
   if (modo === "fatura") return `Estás a ler ${n > 1 ? n + " imagens de uma fatura ou talão" : "uma imagem de uma fatura ou talão"} de compras para a cozinha de um restaurante em Portugal.${n > 1 ? " As imagens podem ser páginas seguidas ou partes sobrepostas do mesmo documento: não repitas linhas que aparecem em duas imagens." : ""}
@@ -2116,7 +2230,7 @@ async function confirmar() {
   const juntos = new Map();
   for (const n of novos) {
     const k = chave(n.nome, n.unidade), t = n.total > 0 ? n.total : 0, a = juntos.get(k);
-    if (a) { a.qtd += n.qtd; a.total += t; } else juntos.set(k, { nome: n.nome, unidade: n.unidade, cat: n.cat, qtd: n.qtd, total: t });
+    if (a) { a.qtd += n.qtd; a.total += t; a.validade = a.validade || n.validade; } else juntos.set(k, { nome: n.nome, unidade: n.unidade, cat: n.cat, qtd: n.qtd, total: t, curto: n.curto, marca: n.marca, validade: n.validade });
   }
   const ops = [];
   for (const [k, n] of juntos) {
@@ -2127,9 +2241,13 @@ async function confirmar() {
       const q0 = Math.max(0, qtdDe(ex)), c0 = num(ex.custo) > 0 ? num(ex.custo) : null;
       const custo = cNovo && c0 && q0 > 0 ? (q0 * c0 + n.total) / (q0 + n.qtd) : (cNovo ?? c0);
       delete otim[ex.id];
-      ops.push(db.doc("stock/" + ex.id).update({ qtd: arred(q0 + n.qtd), custo: custo ? Math.round(custo * 10000) / 10000 : null, loja: r.loja || ex.loja || null, data, semIva: semIva ?? (ex.semIva ?? null), atualizado: agora, hist: histMais(ex.hist, compra) }));
+      const upd = { qtd: arred(q0 + n.qtd), custo: custo ? Math.round(custo * 10000) / 10000 : null, loja: r.loja || ex.loja || null, data, semIva: semIva ?? (ex.semIva ?? null), atualizado: agora, hist: histMais(ex.hist, compra) };
+      if (n.validade) upd.validade = n.validade;
+      if (n.curto && !ex.curto) upd.curto = n.curto;
+      if (n.marca && !ex.marca) upd.marca = n.marca;
+      ops.push(db.doc("stock/" + ex.id).update(upd));
     } else {
-      ops.push(db.collection("stock").add({ nome: n.nome, qtd: arred(n.qtd), unidade: n.unidade, cat: n.cat, custo: cNovo ? Math.round(cNovo * 10000) / 10000 : null, loja: r.loja || null, data, semIva, origem: r.modo, criado: agora, atualizado: agora, hist: [compra] }));
+      ops.push(db.collection("stock").add({ nome: n.nome, curto: n.curto || null, marca: n.marca || null, qtd: arred(n.qtd), unidade: n.unidade, cat: n.cat, custo: cNovo ? Math.round(cNovo * 10000) / 10000 : null, loja: r.loja || null, data, validade: n.validade || null, semIva, origem: r.modo, criado: agora, atualizado: agora, hist: [compra] }));
     }
   }
   try {
@@ -2321,10 +2439,11 @@ function fazer(id, vezes) {
     return Promise.resolve(null);
   }
   const usados = [...r.precisa].map(([sid, g]) => ({ id: sid, nome: (stock.find((s) => s.id === sid) || {}).nome || "", kg: arred((g * vezes) / 1000) }));
-  for (const u of usados) { const s = stock.find((x) => x.id === u.id); if (s) definirQtd(u.id, qtdDe(s) - u.kg); }
+  const pl = [];
+  for (const u of usados) { const s = stock.find((x) => x.id === u.id); if (s && definirQtd(u.id, qtdDe(s) - u.kg, true)) pl.push(nomeSt(s)); }
   const doc = { card: c.id, nome: c.nome, vezes, usados, data: hojeISO(), ts: Date.now() };
   return db.collection("feitas").add(doc)
-    .then((ref) => { aviso((vezes > 1 ? vezes + " × " : "") + c.nome + ": descontado do stock.", () => desfazerFeita(ref.id, doc)); return ref.id; })
+    .then((ref) => { aviso((vezes > 1 ? vezes + " × " : "") + c.nome + ": descontado do stock." + (pl.length ? " Foi para a lista: " + juntarE(pl) + "." : ""), () => desfazerFeita(ref.id, doc)); return ref.id; })
     .catch((e) => { falhou(e); return null; });
 }
 function desfazerFeita(id, f) {
@@ -4411,10 +4530,11 @@ function meterNoFrio(id, corpo) {
   if (fer) { usados.push({ id: fer.id, kg: g.fer / 1000 }); partes.push(fmtG(g.fer) + " de fermento"); }
   const sal = stock.find((s) => /^sal\b/.test(norm(s.nome)) && s.unidade === "kg" && qtdDe(s) > 0);
   if (sal) { usados.push({ id: sal.id, kg: g.sal / 1000 }); partes.push(fmtG(g.sal) + " de sal"); }
-  for (const u of usados) { const s = stock.find((x) => x.id === u.id); if (s) definirQtd(u.id, qtdDe(s) - u.kg); }
+  const pl = [];
+  for (const u of usados) { const s = stock.find((x) => x.id === u.id); if (s && definirQtd(u.id, qtdDe(s) - u.kg, true)) pl.push(nomeSt(s)); }
   corpo.descontado = true;
   corpo.usados = usados;
-  aviso(rotuloLote(id) + " no frio." + (partes.length ? " Saíram do stock " + juntarE(partes) + "." : ""), null);
+  aviso(rotuloLote(id) + " no frio." + (partes.length ? " Saíram do stock " + juntarE(partes) + "." : "") + (pl.length ? " Foi para a lista: " + juntarE(pl) + "." : ""), null);
   return corpo;
 }
 
@@ -5868,7 +5988,7 @@ function bwLote(lt, agora) {
   return '<article class="bw1 bwlote" data-lote="' + lt.id + '" tabindex="0" role="button" style="--lc:' + lt.linha + '" aria-label="' + esc(lt.rotulo + ", " + Math.floor(ih) + " horas no frio") + '">' + bwCab(rot, prox ? prox.d + " H" : "✓", lt.linha) +
     '<div class="bwbig"><span data-dh="' + lt.frioTs + '">' + rolar("lh:" + lt.id, String(Math.floor(ih))) + "</span><small>h</small></div>" +
     '<p class="bwsub">' + (fora ? "Fora do frio" : prox ? "No frio" : "Feitas") + ' · <span class="bwms" data-dms="' + lt.frioTs + '">' + odoHTML(hms(idade).split(":").slice(1).join(":")) + "</span></p>" + arco +
-    '<div class="bwarcl"><span>' + esc(diaHora(lt.frioTs).replace(",", "")) + "</span><span>" + H + ' h</span></div><p class="bwnx">' + nx + "</p></article>";
+    '<div class="bwarcl"><span>' + esc(diaHora(lt.frioTs).replace(",", "")) + "</span><span>" + H + " h</span></div>" + (prox ? "" : '<p class="bwnx">' + nx + "</p>") + "</article>";
 }
 function bwTocar(lts, agora) {
   let rot = "", tit = "", sub = "", cor = VERM, vivo = false, pct = 0, ta = "", tb = "", play = "", prev = "", next = "", k = "";
@@ -5939,8 +6059,8 @@ function bwProvas(frio, agora) {
       if (e) { tot++; if (e.st.provada) ok++; }
       dots += '<i class="pd' + (!e ? " res" : e.st.provada ? " ok" : e.st.tirada ? " fora" : e === prox ? " px" : "") + '" style="--k:' + n++ + '" title="' + esc(b + (e ? " · " + e.r + (e.st.provada ? " · provada" : e.st.tirada ? " · fora do frio" : "") : " · reserva")) + '"></i>';
     });
-    let nx = "feitas";
-    if (prox) { const q = prox.st.tirada ? prox.t : prox.t - 2 * 3600e3; nx = (prox.st.tirada ? "provar " : "tirar ") + prox.bola + ' · <span data-rel="' + q + '" data-relc="1">' + bwRel(q - agora) + "</span>"; }
+    const notas = DIAS.map(([d]) => notaFicha(fichaDe(lt.p, d) || {})).filter((x) => x > 0), feitasN = ev.filter((e) => e.bola && e.st.provada).length, deN = ev.filter((e) => e.bola).length;
+    const nx = notas.length ? "nota <b>" + fmtNota(notas.reduce((a, b) => a + b, 0) / notas.length) + "</b>" : feitasN + "/" + deN + " provadas";
     rows += '<div class="bwrow" data-lote="' + lt.id + '" role="button" tabindex="0" style="--lc:' + lt.linha + '" aria-label="' + esc(lt.rotulo + ": " + ev.filter((e) => e.bola && e.st.provada).length + " de " + ev.filter((e) => e.bola).length + " provas feitas") + '"><span class="bwrl"><i></i>' + esc(lt.L + (lt.multi ? "·" + lt.n : "")) + '</span><span class="bwdots">' + dots + '</span><span class="bwrn">' + nx + "</span></div>";
   }
   if (!bento.pv) { try { bento.pv = localStorage.getItem("compras.pv") || "pontos"; } catch (e) { bento.pv = "pontos"; } }
@@ -5968,7 +6088,9 @@ function bwStock() {
   const comS = stock.filter((s) => qtdDe(s) > 0).length, esg = stock.filter((s) => s.unidade !== "un" && qtdDe(s) <= 0).length;
   const fs = mapaFarinhas().map((o) => ({ o, q: o.item ? qtdDe(o.item) : 0 })), topo = Math.max(10, ...fs.map((x) => x.q));
   const rows = fs.map(({ o, q }, i) => '<div class="bwbat' + (q * 1000 < 800 ? " baixo" : "") + '" style="--k:' + i + '"><span>' + esc(o.L + " · " + o.nome) + "</span><b>" + bwKg(q) + '</b><i><em style="--p:' + Math.round((q / topo) * 100) + '%"></em></i></div>').join("");
-  return '<section class="bw1 bwstock" data-ir="stock" role="button" tabindex="0" aria-label="Stock: ' + comS + ' produtos">' + bwCab("Stock", esg ? '<span class="bwal">' + esg + (esg === 1 ? " esgotado" : " esgotados") + "</span>" : BW_SETA, "#6A9F55") +
+  const pzs = stock.map((s) => prazoDe(s)).filter((p) => p && p.k), fora = pzs.filter((p) => p.d < 0).length, ja = pzs.filter((p) => p.d >= 0 && p.d <= 1).length, nAc = stock.filter((s) => atencaoDe(s) === "acabar").length;
+  const alerta = fora ? fora + " fora do prazo" : ja ? ja + " a usar já" : nAc ? nAc + " a acabar" : esg ? esg + (esg === 1 ? " esgotado" : " esgotados") : "";
+  return '<section class="bw1 bwstock" data-ir="stock" role="button" tabindex="0" aria-label="Stock: ' + comS + " produtos" + (alerta ? ", " + alerta : "") + '">' + bwCab("Stock", alerta ? '<span class="bwal">' + alerta + "</span>" : BW_SETA, "#6A9F55") +
     '<div class="bwbig md">' + rolar("stock", String(comS)) + '<small>produtos</small></div><p class="bwsub">farinhas dos testes</p>' + rows + "</section>";
 }
 function bwFeitas(agora) {
@@ -6417,17 +6539,17 @@ function guardarContar() {
   if (!s || soLeitura || !db) return;
   const antes = qtdDe(s), v = arred(RG.v);
   if (v === arred(antes)) return;
-  definirQtd(id, v);
-  aviso(s.nome + " · " + fmtQ(v, u), () => definirQtd(id, antes));
+  const desf = definirQtd(id, v, true);
+  aviso(nomeSt(s) + " · " + fmtQ(v, u) + (desf ? " · foi para a lista" : ""), () => { definirQtd(id, antes, true); if (desf) desf(); });
 }
 
 /* ---------- Stock: revisão da fatura em linhas compactas ---------- */
 function rvResumo(row) {
   const nome = row.querySelector(".nmf").value.trim(), q = num(row.querySelector(".qf").value), u = row.querySelector(".uf").value;
-  const t = num(row.querySelector(".tf").value), c = row.querySelector(".cf");
+  const c = row.querySelector(".cf"), vf = row.querySelector(".vf"), val = vf && vf.value ? dataCurta(vf.value) : "";
   const falta = !nome ? "falta o nome" : !(q > 0) ? "falta a quantidade" : row.dataset.sq ? "confirma a quantidade" : "";
-  const resto = esc([q > 0 ? fmtQ(q, u) : "", t > 0 ? fmtE.format(t) : "", c.options[c.selectedIndex] ? c.options[c.selectedIndex].text : ""].filter(Boolean).join(" · "));
-  row.querySelector(".rvn").textContent = nome || "Sem nome";
+  const resto = esc([q > 0 ? fmtQ(q, u) : "", c.options[c.selectedIndex] ? c.options[c.selectedIndex].text : "", val ? "até " + val : ""].filter(Boolean).join(" · "));
+  row.querySelector(".rvn").textContent = (nome && nome === (row.dataset.nome0 || "").trim() && row.dataset.curto) || nome || "Sem nome";
   row.querySelector(".rvm").innerHTML = falta ? "<em>" + falta + "</em>" + (row.dataset.sq && q > 0 ? " · " + resto : "") : resto;
   row.classList.toggle("falta", !!falta);
 }
@@ -6576,12 +6698,18 @@ function renderProduto() {
   if (h.length) x += '<p class="iflab">Compras</p><ul class="pdh">' + h.slice(-6).reverse().map((c) => "<li><span>" + esc([dataCurta(c.d), c.l].filter(Boolean).join(" · ") || "Sem data") + "</span><span>" +
     esc([c.q > 0 ? fmtQ(c.q, u) : "", c.c > 0 ? fmtE.format(c.c) + "/" + uu : ""].filter(Boolean).join(" · ")) + "</span></li>").join("") + "</ul>";
   const c0 = num(s.custo) > 0 ? String(Math.round(num(s.custo) * 100) / 100).replace(".", ",") : "";
-  x += '<label class="flcampo"><span>Nome</span><input class="fld pdnome" maxlength="80" value="' + esc(s.nome) + '"' + dis + "></label>" +
+  const m0 = num(s.min) > 0 ? paraInput(num(s.min)) : "", pz = prazoDe(s);
+  x += '<div class="pd2"><label class="flcampo"><span>Nome curto</span><input class="fld pdcurto" maxlength="40" placeholder="ex.: Farinha T00 W300" value="' + esc(s.curto || "") + '"' + dis + "></label>" +
+    '<label class="flcampo"><span>Marca</span><input class="fld pdmarca" maxlength="40" value="' + esc(s.marca || "") + '"' + dis + "></label></div>" +
+    '<label class="flcampo"><span>Nome do rótulo</span><input class="fld pdnome" maxlength="80" value="' + esc(s.nome) + '"' + dis + "></label>" +
     '<label class="flcampo"><span>Preço por ' + uu + "</span><span class=\"eur\"><input class=\"fld num pdpreco\" inputmode=\"decimal\" maxlength=\"9\" placeholder=\"ex.: 7,49\" value=\"" + c0 + '"' + dis + "><i>€</i></span></label>" +
+    '<div class="pd2"><label class="flcampo"><span>Avisar abaixo de</span><span class="eur"><input class="fld num pdmin" inputmode="decimal" maxlength="8" placeholder="—" value="' + esc(m0) + '"' + dis + "><i>" + uu + "</i></span></label>" +
+    '<label class="flcampo"><span>Usar até' + (pz && pz.k ? " · " + esc(pz.t.toLowerCase()) : "") + '</span><input class="fld pdval" type="date" value="' + esc(/^\d{4}-\d{2}-\d{2}$/.test(String(s.validade || "")) ? s.validade : "") + '"' + dis + "></label></div>" +
+    '<p class="pdaj">Abaixo do mínimo, aparece «A acabar» e vai sozinho para a lista. A data é para os frescos: na véspera aparece o aviso.</p>' +
     '<p class="iflab">Categoria</p><div class="ifchips" role="radiogroup" aria-label="Categoria">' + SCAT.map(([k, t]) => '<button type="button" class="ifc" role="radio" data-cat="' + k + '" aria-checked="' + (k === cat) + '"' + dis + ">" + esc(t) + "</button>").join("") + "</div>" +
     (dis ? "" : '<button type="button" class="pdapagar" data-if="papagar">Apagar do stock</button>') + "</div>";
   const rod = '<button type="button" class="btn prim" data-if="pguardar"' + dis + '>Guardar</button><button type="button" class="btn alt" data-if="plista"' + dis + ">Pôr na lista</button>";
-  abrirFolha(x, rod, (SCAT.find((c) => c[0] === cat) || ["", "Stock"])[1], s.nome);
+  abrirFolha(x, rod, (SCAT.find((c) => c[0] === cat) || ["", "Stock"])[1], nomeSt(s));
 }
 function guardarProduto() {
   const id = String(folha.item).slice(8), s = stock.find((x) => x.id === id), f = $("#folha");
@@ -6590,15 +6718,24 @@ function guardarProduto() {
   if (!nome) { f.querySelector(".pdnome").focus(); return; }
   const pt = f.querySelector(".pdpreco").value.trim(), pv = num(pt), c0 = num(s.custo) > 0 ? Math.round(num(s.custo) * 10000) / 10000 : null;
   if (pt && !(pv > 0)) { f.querySelector(".pdpreco").focus(); return; }
-  const upd = {};
+  const mt = f.querySelector(".pdmin").value.trim(), mv = num(mt);
+  if (mt && !(mv >= 0)) { f.querySelector(".pdmin").focus(); return; }
+  const upd = {}, curtoN = f.querySelector(".pdcurto").value.replace(/\s+/g, " ").trim(), marcaN = f.querySelector(".pdmarca").value.replace(/\s+/g, " ").trim(), valN = f.querySelector(".pdval").value;
   if (nome !== s.nome) upd.nome = nome;
   if (cat !== catDe(s)) upd.cat = cat;
+  if (curtoN !== String(s.curto || "")) upd.curto = curtoN || null;
+  if (marcaN !== String(s.marca || "")) upd.marca = marcaN || null;
+  const minN = mt && mv > 0 ? arred(mv) : null;
+  if (minN !== (num(s.min) > 0 ? arred(num(s.min)) : null)) upd.min = minN;
+  const valOk = /^\d{4}-\d{2}-\d{2}$/.test(valN) ? valN : null;
+  if (valOk !== (/^\d{4}-\d{2}-\d{2}$/.test(String(s.validade || "")) ? s.validade : null)) upd.validade = valOk;
   if (pt && Math.abs(pv - (c0 || 0)) >= 0.005) { upd.custo = Math.round(pv * 10000) / 10000; upd.hist = histMais(s.hist, { d: hojeISO(), l: s.loja || null, c: upd.custo, q: null, s: s.semIva ?? null }); }
   else if (!pt && c0) upd.custo = null;
   fecharFolha();
   if (!Object.keys(upd).length) return;
   upd.atualizado = Date.now();
-  db.doc("stock/" + id).update(upd).then(() => aviso("Guardado.", null)).catch(falhou);
+  const q = qtdDe(s), desf = upd.min && q <= upd.min ? autoLista({ ...s, min: upd.min }, upd.min + 1, q, false) : null;
+  db.doc("stock/" + id).update(upd).then(() => aviso(desf ? "Guardado. Está abaixo do mínimo: foi para a lista." : "Guardado.", desf)).catch(falhou);
 }
 function porNaLista(s) {
   if (!db || soLeitura) return;
@@ -6831,8 +6968,26 @@ $("#sDica").addEventListener("click", (ev) => {
 
 /* ---------- Stock: «A acabar» quando resta ¼ ou menos da última compra ---------- */
 function aAcabar(s) {
-  const h = histDe(s), u = h[h.length - 1], q = qtdDe(s);
+  const q = qtdDe(s), mn = num(s.min);
+  if (mn > 0) return q > 0 && q <= mn + 1e-9; // mínimo escolhido na folha do produto
+  const h = histDe(s), u = h[h.length - 1];
   return !!(u && u.q > 0 && q > 0 && q / u.q <= 0.25);
+}
+/* Ao descer abaixo do mínimo, o produto vai sozinho para a lista. Devolve como desfazer, ou null. */
+function autoLista(s, antes, depois, comAviso) {
+  const mn = num(s && s.min);
+  if (!s || !db || soLeitura || !(mn > 0) || !(antes > mn) || depois > mn) return null;
+  const k = norm(s.nome), ja = items.find((i) => norm(i.nome) === k);
+  if (ja && !ja.feito) return null;
+  let desf;
+  if (ja) { db.doc("itens/" + ja.id).update({ feito: false }).catch(falhou); desf = () => db.doc("itens/" + ja.id).update({ feito: true }).catch(falhou); }
+  else {
+    const ref = db.collection("itens").doc();
+    ref.set({ nome: s.nome, qtd: "", nota: depois > 0 ? "A acabar no stock." : "Acabou no stock.", cat: catDe(s), lojas: lojaSugerida(s), feito: false, ordem: Date.now(), extra: true }).catch(falhou);
+    desf = () => ref.delete().catch(falhou);
+  }
+  if (comAviso) aviso(nomeSt(s) + (depois > 0 ? " está a acabar" : " acabou") + ": foi para a lista.", desf);
+  return desf;
 }
 
 /* ---------- Lista: na folha do artigo, o que há no stock e os preços (se o nome for o mesmo) ---------- */
@@ -6934,6 +7089,6 @@ html.cs-vv .folha,html.cs-vv .wiz,html.cs-vv .loja,html.cs-vv #csEntrar{top:var(
 html.cs-vv .chips{top:calc(var(--cs-sb) + var(--vv-t,0px))}
 @media (max-width:760px){html.cs-vv .tabs{transform:translateY(var(--vv-b,0px))}}
 </style>
-<script src="ecra.js?v=ae5ab4e41c"></script>
+<script src="ecra.js?v=5dfa7bf4d7"></script>
 </body>
 </html>
