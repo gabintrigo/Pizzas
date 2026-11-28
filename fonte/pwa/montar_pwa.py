@@ -21,15 +21,15 @@ def rep(velho, novo, n=1):
 rep('<meta name="claude:viewport-fit-sides" content="cover">\n', "")
 # textos que falavam do Claude
 rep("O Claude lê a foto ou a fatura e tu confirmas tudo antes de entrar no stock.", "A app lê a foto ou a fatura e tu confirmas tudo antes de entrar no stock.")
-rep("O stock guarda-se no Claude. Abre esta página na app do Claude para o ver.", "Sem ligação ao stock. Verifica a internet e abre outra vez.")
+rep("O stock guarda-se no Claude. Abre esta página na app do Claude para o ver.", "A abrir o stock…")
 rep("Ler fotos e faturas só funciona com esta página aberta no Claude. Também podes mandar a fatura ao Claude no chat.", "A leitura de fotos e faturas não está disponível agora.")
 rep("A sessão do Claude terminou. Entra outra vez e repete.", "A sessão terminou. Abre a app outra vez, entra e repete.")
 rep("A leitura de fotos não está disponível aqui. Podes mandar a fatura ao Claude no chat.", "A leitura de fotos não está disponível agora.")
 rep("Não consegui abrir o PDF. Tira uma foto à fatura ou manda-a ao Claude no chat.", "Não consegui abrir o PDF. Tira uma foto à fatura.")
-rep("As sugestões vêm do stock, que se guarda no Claude. Abre esta página na app do Claude.", "Sem ligação ao stock. Verifica a internet.")
-rep("As receitas guardam o progresso no Claude. Abre esta página na app do Claude.", "Sem ligação. Verifica a internet.")
-rep("A fermentação guarda-se no Claude. Abre esta página na app do Claude.", "Sem ligação. Verifica a internet.")
-rep("Esta lista guarda-se no Claude. Abre-a na app do Claude para a ver e riscar.", "Sem ligação à lista. Verifica a internet.")
+rep("As sugestões vêm do stock, que se guarda no Claude. Abre esta página na app do Claude.", "A abrir…")
+rep("As receitas guardam o progresso no Claude. Abre esta página na app do Claude.", "A abrir…")
+rep("A fermentação guarda-se no Claude. Abre esta página na app do Claude.", "A abrir…")
+rep("Esta lista guarda-se no Claude. Abre-a na app do Claude para a ver e riscar.", "A abrir a lista…")
 if "Claude" in h:
     sys.exit("ainda há «Claude» na página: " + re.search(r".{40}Claude.{40}", h).group(0))
 
