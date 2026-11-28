@@ -14,8 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" href="icone-192.png">
-<script src="supabase.js?v=ed4cf6c7f2"></script>
-<script src="ligacao.js?v=ed4cf6c7f2"></script>
+<script src="supabase.js?v=5cd71fbe01"></script>
+<script src="ligacao.js?v=5cd71fbe01"></script>
 </head>
 <body>
 <title>Compras e Stock</title>
@@ -1744,7 +1744,7 @@ function renderStock() { renderStockLista(); renderPizzas(); dicaStock(); }
 function renderStockLista() {
   bandStock();
   const el = $("#stockLista");
-  if (!db) { el.innerHTML = '<p class="msg">Sem ligação ao stock. Verifica a internet e abre outra vez.</p>'; return; }
+  if (!db) { el.innerHTML = '<p class="msg">A abrir o stock…</p>'; return; }
   if (sErro) { el.innerHTML = '<p class="msg">' + esc(sErro) + "</p>"; return; }
   if (!sCarregado && !stock.length) { el.innerHTML = '<p class="msg">A abrir o stock…</p>'; return; }
   if (!stock.length) { el.innerHTML = vazioHTML("caixa", "Stock vazio", "Lê uma fatura ou umas fotos, ou junta à mão, aqui em cima."); return; }
@@ -2153,7 +2153,7 @@ function renderPizzas() {
   pilulaChips($(".seg"), bento.pilS);
   const el = $("#pzTestes"), refSec = $("#pzRefSec"), dOut = $("#dOutras");
   const vazio = (t, html) => { el.innerHTML = html || '<p class="msg">' + esc(t) + "</p>"; refSec.hidden = true; dOut.hidden = true; cartoesAtuais = []; renderPassos(); };
-  if (!db) return vazio("Sem ligação ao stock. Verifica a internet.");
+  if (!db) return vazio("A abrir…");
   if (!sCarregado && !stock.length) return vazio("A abrir o stock…");
   if (!stock.some((s) => qtdDe(s) > 0)) return vazio("", vazioHTML("caixa", "Nada no stock", "As pizzas aparecem com o que houver no stock.", ["stock", "Ir ao stock"]));
   const { testes, refs, outras } = montarCartoes();
@@ -2676,7 +2676,7 @@ function renderPassos() {
   if (wiz) renderWiz();
   renderHoje();
   const el = $("#pzPassos");
-  if (!db) { el.innerHTML = '<p class="msg">Sem ligação. Verifica a internet.</p>'; return; }
+  if (!db) { el.innerHTML = '<p class="msg">A abrir…</p>'; return; }
   if (!sCarregado && !stock.length) { el.innerHTML = '<p class="msg">A abrir…</p>'; return; }
   const mf = mapaFarinhas();
   let h = htmlProxima();
@@ -4352,7 +4352,7 @@ function renderHojeJa() {
   $("#hjContTx").textContent = frio.length === 1 ? "lote no frio" : "lotes no frio";
   $("#nHoje").textContent = frio.length ? String(frio.length) : "";
   if (tab !== "hoje") return;
-  if (!db) { el.innerHTML = '<p class="msg">Sem ligação. Verifica a internet.</p>'; return; }
+  if (!db) { el.innerHTML = '<p class="msg">A abrir…</p>'; return; }
   if (!sCarregado && !stock.length) { el.innerHTML = '<p class="msg">A abrir…</p>'; return; }
   renderBento(el, agora);
   if (folha.id && !$("#folha").hidden) renderFolhaLote();
@@ -6340,7 +6340,7 @@ renderGramas();
     if (!lendo && !revisao) renderLer();
   })();
   db = use ? await use("db") : null;
-  if (!db) { msg("Sem ligação à lista. Verifica a internet."); renderStock(); return; }
+  if (!db) { msg("A abrir a lista…"); renderStock(); return; }
   const t = setTimeout(() => { if (!carregado) msg(items.length ? "Pode não estar atualizada: sem ligação." : "Ainda não consegui abrir a lista. Verifica a ligação."); }, 10000);
   const t2 = setTimeout(() => { if (!sCarregado && !stock.length) { sErro = "Ainda não consegui abrir o stock. Verifica a ligação."; renderStock(); } }, 10000);
   db.collection("itens").onSnapshot((snap) => {
