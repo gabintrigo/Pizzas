@@ -1,0 +1,30 @@
+{
+  "name": "Compras · Fogo & Sabor",
+  "short_name": "Compras",
+  "description": "Lista de compras, stock e testes de massa do Fogo & Sabor.",
+  "lang": "pt-PT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EDEBE7",
+  "theme_color": "#EDEBE7",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icone-mascara-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
