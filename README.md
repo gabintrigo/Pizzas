@@ -20,10 +20,14 @@ App do iPhone para a lista de compras, o stock e os testes de massa do Fogo & Sa
 2. `fonte/pwa/montar_pwa.py` junta a página, `ligacao.js` (entrada, base de dados e leitura), `ecra.js` (ecrã do iPhone), `supabase.js`, `sw.js` e o manifesto numa pasta `site/`.
 3. Publicar o conteúdo de `site/` no ramo `gh-pages`.
 
-`ligacao.js` faz o papel do `window.claude` da versão que corria no Claude (`use("db")` e `use("sample")`), por isso o resto da app é igual nas duas.
+`ligacao.js` faz o papel do `window.claude` da versão que corria no Claude (`use("db")` e `use("sample")`), por isso o resto da app é igual nas duas. Também:
+
+- **Sem rede:** cada mudança aparece logo no ecrã; se a rede falhar, fica numa fila no telemóvel (`compras.fila`) e segue pela ordem quando a rede voltar. Se o Supabase a recusar, é largada e a app lê outra vez o que lá está. A app recebe o evento `cs-fila` e avisa.
+- **Quem mudou:** cada escrita leva `_por` (email da conta) e `_em` (hora); as folhas mostram «Mudado por … às …».
+- **Erros:** o que falhar no iPhone fica em `config/_erros` (os últimos 40), com a versão e o separador.
 
 `ecra.js` contorna um erro do iPhone (iOS 26 e 27): depois de o teclado fechar, o que está fixo no ecrã (a barra de baixo, a faixa de cima, as folhas) pode ficar desalinhado, com a barra a meio do ecrã. Esconde a barra enquanto o teclado está aberto, pede ao iPhone para medir o ecrã outra vez e, se não chegar, compensa com o `visualViewport`. Guarda um registo pequeno em `config/_ecra` (os documentos começados por `_` ficam fora da app). Teste: `fonte/teste/ecra-teste.js`.
 
 ## Testes
 
-Em `fonte/teste/` (Playwright, com `supabase-mock.js` no lugar do Supabase): `pwa-teste.js` (entrada, lista, stock, faturas, sem rede), `ecra-teste.js` e `topo-teste.js` (ecrã do iPhone), `ficha-teste.js` (ficha de prova e resultados), `ny-teste.js` (receita de Nova Iorque) e `cal-teste.js` (avisos no calendário). Os três últimos usam uma cópia dos dados reais, `dados-reais.json`, que fica fora do repositório (o repositório é público).
+Em `fonte/teste/` (Playwright, com `supabase-mock.js` no lugar do Supabase): `pwa-teste.js` (entrada, lista, stock, faturas, sem rede), `ecra-teste.js` e `topo-teste.js` (ecrã do iPhone), `ficha-teste.js` (ficha de prova e resultados), `ny-teste.js` (receita de Nova Iorque), `cal-teste.js` (avisos no calendário), `lista-teste.js` (carrinho recolhido, nome, partilhar, arquivo), `fila-teste.js` (gravar sem rede), `stock-teste.js` (nomes curtos, mínimo, prazo, preço nas fotos) e `extras-teste.js` (quem mudou, exportar, registo de erros). Todos menos `pwa-teste.js`, `ecra-teste.js` e `topo-teste.js` usam uma cópia dos dados reais, `dados-reais.json`, que fica fora do repositório (o repositório é público); `apoio.js` tem o arranque comum.

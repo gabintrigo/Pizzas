@@ -26,6 +26,7 @@ process.on("unhandledRejection", (e) => { console.log(log.join("\n")); console.l
   const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: "pt-PT", timezoneId: "Europe/Lisbon", serviceWorkers: "block" });
   await ctx.addInitScript((s) => { window.__semente = s; }, semente);
+  await ctx.addInitScript(() => { try { if (sessionStorage.getItem("__offline") === "1") window.__offline = true; } catch (e) {} });
   await ctx.route("**/supabase.js*", (r) => r.fulfill({ contentType: "application/javascript", body: MOCK }));
   await ctx.route("https://fonts.googleapis.com/**", (r) => r.fulfill({ contentType: "text/css", body: CSS }));
   await ctx.route("https://fonts.gstatic.com/local/**", (r) => { const k = r.request().url().split("/").pop().replace(".woff2", ""); r.fulfill({ contentType: "font/woff2", body: fs.readFileSync(path.join(FS, FONTES[k])) }); });
@@ -113,11 +114,11 @@ process.on("unhandledRejection", (e) => { console.log(log.join("\n")); console.l
   const filaS = () => page.evaluate(() => JSON.parse(localStorage.getItem("compras.fila") || "[]").length);
   log.push("riscar sem rede: aviso=" + (await page.textContent("#toastTx")) + " | servidor=" + (await servS()) + " (era " + vS + ") | ecrã=" + (await linhaS.getAttribute("class")) + " | fila=" + (await filaS()));
   await page.screenshot({ path: path.join(OUT, "p3-sem-rede.png") });
+  await page.evaluate(() => sessionStorage.setItem("__offline", "1"));
   await page.reload();
-  await page.evaluate(() => { window.__offline = true; });
   await page.waitForTimeout(1200);
   log.push("reabrir sem rede: ecrã=" + (await linhaS.getAttribute("class")) + " | fila=" + (await filaS()) + " | servidor=" + (await servS()));
-  await page.evaluate(() => { window.__offline = false; window.dispatchEvent(new Event("online")); });
+  await page.evaluate(() => { sessionStorage.removeItem("__offline"); window.__offline = false; window.dispatchEvent(new Event("online")); });
   await page.waitForTimeout(1200);
   log.push("rede de volta: servidor=" + (await servS()) + " | fila=" + (await filaS()) + " | aviso=" + (await page.textContent("#toastTx")));
   // sair

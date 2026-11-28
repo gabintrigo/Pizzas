@@ -1459,6 +1459,11 @@ li.srow > div:first-child:active{background:var(--chip)}
 .paper .st span{padding:3px 10px;font:500 12.5px/1.3 Geist,Inter,sans-serif;letter-spacing:0;color:var(--ink)}
 .ljtags span{padding:3px 10px;font:500 13px/1.3 Geist,Inter,sans-serif;color:var(--lm)}
 .bwrn b{color:var(--acc);font-weight:600}
+
+/* ===== Quem mudou, exportar ===== */
+.quem{margin:18px 0 0;font:400 12.5px/1.4 Geist,Inter,sans-serif;color:var(--muted)}
+#stockLista .shead > .h2{margin-right:auto}
+.fcexp{width:100%;margin:4px 0 6px}
 </style>
 
 <header class="band">
@@ -1844,6 +1849,14 @@ function bandStock() {
 }
 /* nome para a lista do stock (o nome do rótulo fica para as receitas e a pesquisa) */
 function nomeSt(s) { return String((s && (s.curto || s.nome)) || ""); }
+/* quem mudou por último (a ligação guarda _por e _em em cada escrita) */
+function quemMudou(d) {
+  if (!d || !d._por || !(num(d._em) > 0)) return "";
+  const n = String(d._por).split("@")[0].replace(/[._-]+/g, " ").trim(), quem = n ? n[0].toUpperCase() + n.slice(1) : "";
+  const t = new Date(num(d._em)), h = new Date(), ontem = new Date(h.getTime() - 864e5);
+  const dia = t.toDateString() === h.toDateString() ? "hoje" : t.toDateString() === ontem.toDateString() ? "ontem" : t.getDate() + " " + MESES[t.getMonth()];
+  return '<p class="quem">Mudado por ' + esc(quem) + " · " + dia + " às " + String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") + "</p>";
+}
 function diasAte(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
   if (!m) return null;
@@ -1896,7 +1909,7 @@ function renderStockLista() {
     if (!its.length) return "";
     return '<div class="sec"><h2><span class="h2t">' + iconeCat(cat) + esc(titulo) + "</span><small>" + its.length + "</small></h2><ul>" + its.map(linhaStock).join("") + "</ul></div>";
   }).join("");
-  el.innerHTML = '<div class="shead"><h2 class="h2">No stock</h2>' + (soLeitura ? "" : '<button type="button" class="tool" id="sEditar" aria-pressed="' + sEditar + '">' + (sEditar ? "Feito" : "Editar stock") + "</button>") + "</div>" + htmlCurtos() + html;
+  el.innerHTML = '<div class="shead"><h2 class="h2">No stock</h2>' + (soLeitura ? "" : '<button type="button" class="tool" id="sEditar" aria-pressed="' + sEditar + '">' + (sEditar ? "Feito" : "Editar stock") + "</button>") + '<button type="button" class="tool" id="sExportar">Exportar</button></div>' + htmlCurtos() + html;
   if (editandoId) { const inp = el.querySelector(".qin"); if (inp && document.activeElement !== inp) { inp.focus(); inp.select(); } }
 }
 
@@ -4783,7 +4796,7 @@ function renderFolhaLote() {
   }
   const rod = '<button type="button" class="btn prim" ' + attrsW({ tipo: "massa", id: lt.id }) + ">" + (lt.estado === "frio" ? "Ver a receita" : lt.estado === "meio" ? "Continuar a receita" : "Começar a receita") + "</button>" +
     (soLeitura || !db ? "" : lt.estado === "frio" ? '<button type="button" class="btn alt" data-f="arquivar">Arquivar</button>' : lt.n > 1 && lt.estado === "fazer" ? '<button type="button" class="btn alt" data-f="apagar">Apagar lote</button>' : "");
-  abrirFolha(h, rod, lt.estado === "frio" ? "No frio há " + Math.floor((Date.now() - lt.frioTs) / 3600e3) + " h" : lt.estado === "meio" ? "A meio" : "Por fazer", lt.rotulo + " · " + lt.nome);
+  abrirFolha(h + quemMudou(lt.p), rod, lt.estado === "frio" ? "No frio há " + Math.floor((Date.now() - lt.frioTs) / 3600e3) + " h" : lt.estado === "meio" ? "A meio" : "Por fazer", lt.rotulo + " · " + lt.nome);
 }
 function abrirNovoLote(L) {
   const mf = mapaFarinhas();
@@ -5313,9 +5326,62 @@ function htmlResultados() {
       return '<td><button type="button" class="fcabrir' + (nt > 0 && nt === melhor[d] && lts.length > 1 ? " melhor" : "") + (nt > 0 ? "" : " vazio") + '" data-fclote="' + lt.id + '" data-d="' + d + '" aria-label="' + bola + " · " + rot + (nt > 0 ? ": nota " + fmtNota(nt) : ": sem ficha") + '">' + (nt > 0 ? fmtNota(nt) : "＋") + "<small>" + bola + "</small></button></td>";
     }).join("") + "</tr>";
   }
-  h += "</tbody></table></div><p class=\"ptxt\">" + (top ? "A melhor até agora: <b>" + esc(top.lt.rotulo) + "</b> às " + top.rot + " (" + fmtNota(top.nt) + "). Média de crocância, sabor e aspeto à saída e aos 20 minutos." : "Toca numa bola para registar a prova. A nota é a média de crocância, sabor e aspeto, à saída e aos 20 minutos.") + "</p></section>";
+  h += "</tbody></table></div><p class=\"ptxt\">" + (top ? "A melhor até agora: <b>" + esc(top.lt.rotulo) + "</b> às " + top.rot + " (" + fmtNota(top.nt) + "). Média de crocância, sabor e aspeto à saída e aos 20 minutos." : "Toca numa bola para registar a prova. A nota é a média de crocância, sabor e aspeto, à saída e aos 20 minutos.") + "</p>" +
+    '<button type="button" class="btn alt fcexp">Exportar as provas para o Excel</button></section>';
   return h;
 }
+/* ---- Exportar para o Excel (CSV com ; e vírgula decimal, como o Excel em português abre) ---- */
+function csvCel(v) {
+  const t = v === null || v === undefined ? "" : typeof v === "number" ? (Number.isFinite(v) ? String(Math.round(v * 1000) / 1000).replace(".", ",") : "") : String(v);
+  return /[";\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+}
+const csvDe = (linhas) => "\ufeff" + linhas.map((l) => l.map(csvCel).join(";")).join("\r\n") + "\r\n";
+const dataHora = (ts) => { const d = new Date(num(ts)); return num(ts) > 0 && !isNaN(d) ? d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") : ""; };
+function partilharFicheiro(nome, texto) {
+  const f = new File([texto], nome, { type: "text/csv" });
+  if (navigator.canShare && navigator.share) {
+    let pode = false;
+    try { pode = navigator.canShare({ files: [f] }); } catch (e) {}
+    if (pode) { navigator.share({ files: [f] }).catch((e) => { if (!e || e.name !== "AbortError") descarregar(f); }); return; }
+  }
+  descarregar(f);
+}
+function descarregar(f) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(f);
+  a.download = f.name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+  aviso("Ficheiro pronto: " + f.name, null);
+}
+function exportarStock() {
+  if (!stock.length) { aviso("O stock está vazio.", null); return; }
+  const cat = (s) => (SCAT.find((c) => c[0] === catDe(s)) || ["", "Outros"])[1];
+  const ls = [["Nome", "Nome do rótulo", "Marca", "Categoria", "Quantidade", "Unidade", "Preço por unidade (€)", "IVA", "Loja", "Usar até", "Mínimo", "Atualizado"]];
+  for (const s of stock.slice().sort((a, b) => SCAT.findIndex((c) => c[0] === catDe(a)) - SCAT.findIndex((c) => c[0] === catDe(b)) || nomeSt(a).localeCompare(nomeSt(b), "pt"))) {
+    const u = UNI.includes(s.unidade) ? s.unidade : "un";
+    ls.push([nomeSt(s), s.nome, s.marca || "", cat(s), arred(Math.max(0, qtdDe(s))), u === "un" ? "un." : u, num(s.custo) > 0 ? num(s.custo) : "", s.semIva === true ? "sem IVA" : s.semIva === false ? "com IVA" : "", s.loja || "", s.validade || "", num(s.min) > 0 ? num(s.min) : "", dataHora(s._em || s.atualizado)]);
+  }
+  partilharFicheiro("stock-" + hojeISO() + ".csv", csvDe(ls));
+}
+function exportarProvas() {
+  const lts = lotesTodos().filter((x) => num(x.frioTs) > 0);
+  if (!lts.length) { aviso("Ainda não há lotes no frio para exportar.", null); return; }
+  const ls = [["Lote", "Farinha", "Receita", "No frio desde", "Prova", "Bola", "Tirada", "Provada", "Nota", "Crocância à saída", "Sabor à saída", "Aspeto à saída", "Crocância aos 20 min", "Sabor aos 20 min", "Elasticidade", "Tempo de forno", "O que notaste"]];
+  for (const lt of lts) DIAS.forEach(([d, , rot], idx) => {
+    const bola = lt.bolas[idx];
+    if (!bola) return;
+    const st = estadoProva(lt, d), f = fichaDe(lt.p, d) || {}, sai = f.sai || {}, v20 = f.v20 || {}, nt = notaFicha(f);
+    ls.push([lt.rotulo, lt.nome, (ehNY(lt.r) ? "Nova Iorque: " : "") + txtReceita(gramasReceita(lt.r)), dataHora(lt.frioTs), rot, bola, st.tirada > 1 ? dataHora(st.tirada) : st.tirada ? "sim" : "", st.provada > 1 ? dataHora(st.provada) : st.provada ? "sim" : "",
+      nt > 0 ? Math.round(nt * 10) / 10 : "", num(sai.croc) || "", num(sai.sabor) || "", num(sai.aspeto) || "", num(v20.croc) || "", num(v20.sabor) || "", num(f.elast) || "", f.forno || "", f.nota || ""]);
+  });
+  partilharFicheiro("provas-" + hojeISO() + ".csv", csvDe(ls));
+}
+document.addEventListener("click", (ev) => {
+  if (ev.target.closest && ev.target.closest(".fcexp")) exportarProvas();
+  else if (ev.target.closest && ev.target.closest("#sExportar")) exportarStock();
+});
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#folha").hidden && !wiz) { ev.preventDefault(); fecharFolha(); } });
 document.addEventListener("pointerdown", (ev) => {
   const cv = ev.target.closest && ev.target.closest("#hjCv");
@@ -6332,7 +6398,7 @@ function abrirArtigo(id, tentativa) {
     '<div class="ifl2"><label class="flcampo"><span>Quantidade</span><input class="fld ifq" maxlength="30" placeholder="ex.: 2 kg" value="' + esc(it.qtd || "") + '"' + dis + "></label>" +
     '<label class="flcampo"><span>Nota</span><input class="fld ift" maxlength="60" placeholder="ex.: em bloco" value="' + esc(it.nota || "") + '"' + dis + "></label></div>" +
     '<p class="iflab">Categoria</p><div class="ifchips" role="radiogroup" aria-label="Categoria">' + SCAT.map(([k, t]) => '<button type="button" class="ifc" role="radio" data-cat="' + k + '" aria-checked="' + (k === cat) + '"' + dis + ">" + esc(t) + "</button>").join("") + "</div>" +
-    '<p class="iflab">Lojas <small>sem nenhuma, serve qualquer uma</small></p><div class="ifchips" role="group" aria-label="Lojas">' + LOJAS.slice(1).map((l) => '<button type="button" class="ifl" data-l="' + esc(l) + '" aria-pressed="' + lj.includes(l) + '"' + dis + ">" + esc(l) + "</button>").join("") + "</div>" + htmlNoStock(it) + "</div>";
+    '<p class="iflab">Lojas <small>sem nenhuma, serve qualquer uma</small></p><div class="ifchips" role="group" aria-label="Lojas">' + LOJAS.slice(1).map((l) => '<button type="button" class="ifl" data-l="' + esc(l) + '" aria-pressed="' + lj.includes(l) + '"' + dis + ">" + esc(l) + "</button>").join("") + "</div>" + htmlNoStock(it) + quemMudou(it) + "</div>";
   const rod = '<button type="button" class="btn prim" data-if="guardar"' + dis + '>Guardar</button><button type="button" class="btn alt" data-if="tirar"' + dis + ">Tirar da lista</button>";
   abrirFolha(h, rod, it.feito ? "No carrinho" : "Por comprar", it.nome);
 }
@@ -6402,7 +6468,7 @@ function renderContar() {
     '<div class="rgb"><button type="button" class="stp rgm" aria-label="Menos ' + pt + '">−</button>' +
     '<button type="button" class="mini rg0">Acabou</button>' +
     '<button type="button" class="stp rgp" aria-label="Mais ' + pt + '">+</button></div></div>';
-  abrirFolha(h, '<button type="button" class="btn prim" data-if="contar">Guardar</button>', "Contar", s.nome);
+  abrirFolha(h, '<button type="button" class="btn prim" data-if="contar">Guardar</button>', "Contar", nomeSt(s));
   rgMostrar();
   const f = $("#folha .rgf");
   f.addEventListener("scroll", rgScroll, { passive: true });
@@ -6688,7 +6754,7 @@ function renderProduto() {
     '<label class="flcampo"><span>Usar até' + (pz && pz.k ? " · " + esc(pz.t.toLowerCase()) : "") + '</span><input class="fld pdval" type="date" value="' + esc(/^\d{4}-\d{2}-\d{2}$/.test(String(s.validade || "")) ? s.validade : "") + '"' + dis + "></label></div>" +
     '<p class="pdaj">Abaixo do mínimo, aparece «A acabar» e vai sozinho para a lista. A data é para os frescos: na véspera aparece o aviso.</p>' +
     '<p class="iflab">Categoria</p><div class="ifchips" role="radiogroup" aria-label="Categoria">' + SCAT.map(([k, t]) => '<button type="button" class="ifc" role="radio" data-cat="' + k + '" aria-checked="' + (k === cat) + '"' + dis + ">" + esc(t) + "</button>").join("") + "</div>" +
-    (dis ? "" : '<button type="button" class="pdapagar" data-if="papagar">Apagar do stock</button>') + "</div>";
+    quemMudou(s) + (dis ? "" : '<button type="button" class="pdapagar" data-if="papagar">Apagar do stock</button>') + "</div>";
   const rod = '<button type="button" class="btn prim" data-if="pguardar"' + dis + '>Guardar</button><button type="button" class="btn alt" data-if="plista"' + dis + ">Pôr na lista</button>";
   abrirFolha(x, rod, (SCAT.find((c) => c[0] === cat) || ["", "Stock"])[1], nomeSt(s));
 }
