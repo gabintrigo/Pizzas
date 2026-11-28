@@ -14,8 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" href="icone-192.png">
-<script src="supabase.js?v=b7451faa49"></script>
-<script src="ligacao.js?v=b7451faa49"></script>
+<script src="supabase.js?v=0674e996cf"></script>
+<script src="ligacao.js?v=0674e996cf"></script>
 </head>
 <body>
 <title>Compras e Stock</title>
@@ -1364,6 +1364,43 @@ li.srow > div:first-child:active{background:var(--chip)}
 .ifst p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:9px 0;border-top:1px solid var(--line);font:500 13.5px Geist,Inter,sans-serif;color:var(--muted)}
 .ifst p:first-child{border-top:0}
 .ifst b{font:600 12.5px var(--mono);color:var(--ink);text-align:right}
+
+/* ---------- ficha de prova ---------- */
+.flprov li .flfc{grid-column:1 / -1}
+.flfc{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1.5px dashed var(--line);border-radius:14px;background:transparent;color:var(--muted);font:500 13.5px Geist,Inter,sans-serif;text-align:left;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.flfc.tem{border:0;background:var(--chip);color:var(--ink)}
+.flfc b{font:600 15px Geist,Inter,sans-serif;color:var(--acc)}
+.fctop{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:2px 0 4px}
+.fck{margin:0;font:500 11px var(--mono,"JetBrains Mono",monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fcnota{margin:2px 0 0;font:300 54px/1 Geist,Inter,sans-serif;letter-spacing:-.045em;color:var(--ink)}
+.fcsub{margin:0;text-align:right;color:var(--muted);font-size:12.5px;line-height:1.45}
+.fcl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fcl > span{font:500 15px Geist,Inter,sans-serif;color:var(--ink)}
+.fcn{display:flex;gap:6px;flex:none}
+.fcn button{width:42px;height:42px;border-radius:13px;border:0;background:var(--chip);color:var(--ink);font:600 15px Geist,Inter,sans-serif;cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.fcn button:active{transform:scale(.92)}
+.fcn button[aria-pressed=true]{background:var(--acc);color:#fff}
+.fcaj{margin:6px 0 0;color:var(--muted);font-size:12.5px}
+.fcfotos{display:flex;gap:10px;flex-wrap:wrap}
+.fcfoto{position:relative;width:104px;height:104px;border-radius:16px;overflow:hidden;background:var(--chip)}
+.fcfoto img{display:block;width:100%;height:100%;object-fit:cover}
+.fcfx{position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:14px;border:0;background:rgba(0,0,0,.55);color:#fff;font:500 17px/28px Geist,Inter,sans-serif;cursor:pointer}
+.fcadd{position:relative;display:flex;align-items:center;justify-content:center;width:104px;height:104px;border-radius:16px;border:1.5px dashed var(--line);color:var(--muted);font:500 14px Geist,Inter,sans-serif;cursor:pointer;overflow:hidden}
+.fcadd input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.fctx{min-height:84px;padding:10px 12px;resize:vertical;line-height:1.45}
+.fcbts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.fcbts .btn{flex:1 1 30%;min-width:96px}
+.fcres{margin:4px -4px 0;overflow-x:auto}
+.fcres table{width:100%;border-collapse:separate;border-spacing:6px}
+.fcres th{font:500 11.5px var(--mono,"JetBrains Mono",monospace);letter-spacing:.04em;color:var(--muted);text-align:center;font-weight:500}
+.fcres tbody th{width:34px;text-align:left;font:600 15px Geist,Inter,sans-serif;color:var(--ink);white-space:nowrap}
+.fcres tbody th i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.fcres td{padding:0}
+.fcres td button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:60px;border-radius:16px;border:0;background:var(--paper);box-shadow:var(--som,0 1px 2px rgba(0,0,0,.06));color:var(--ink);font:300 24px/1 Geist,Inter,sans-serif;letter-spacing:-.03em;cursor:pointer}
+.fcres td button small{font:500 10.5px var(--mono,"JetBrains Mono",monospace);letter-spacing:.04em;color:var(--muted)}
+.fcres td button.vazio{background:transparent;box-shadow:none;border:1.5px dashed var(--line);color:var(--muted);font-size:20px}
+.fcres td button.melhor{background:var(--acc);color:#fff}
+.fcres td button.melhor small{color:rgba(255,255,255,.85)}
 </style>
 
 <header class="band">
@@ -2554,7 +2591,7 @@ function passosDia(bolas, i, tirar) {
       { tit: "Fotos", leg: "De cima e da borda", il: ilFoto, t: "Tira uma foto de cima e outra da borda cortada de cada pizza, com a etiqueta ao lado." },
       { g: "1 a 5", leg: "Crocância · sabor · aspeto", il: ilEstrelas, t: "Prova logo à saída e dá nota de 1 a 5 à crocância, ao sabor e ao aspeto." },
       { g: "20 min", leg: "Como numa entrega", timer: 1200, il: ilCaixa20, t: "Fecha uma fatia de cada numa caixa durante <b>20 minutos</b>, como numa entrega, e prova outra vez." },
-      { tit: "Notas", leg: "No Laboratório", il: ilNotas, t: "Regista as notas de <b>" + lista + "</b> no Laboratório." }
+      { tit: "Notas", leg: "Na ficha de prova", il: ilNotas, t: "Regista as notas de <b>" + lista + "</b> na ficha de prova: no fim tens um botão para cada bola." }
     ]
   };
 }
@@ -2689,6 +2726,7 @@ function renderPassos() {
       h += linhaSel('data-w="massa" data-id="' + lt.id + '"' + (lt.n === 1 ? ' data-l="' + lt.L + '"' : ""), noFrio ? "✓" : esc(lt.L) + (lt.multi ? "<sub>" + lt.n + "</sub>" : ""), noFrio ? "ok" : "", lt.rotulo + " · " + lt.nome, sub);
     }
     h += '</ul><button type="button" class="btn alt novolote" data-w="novolote">＋ Novo lote</button></section>';
+    h += htmlResultados();
     if (!pzDia || !DIAS.some((x) => x[0] === pzDia)) pzDia = (DIAS.find(([d]) => !diaCompleto(d)) || DIAS[0])[0];
     const frios = mf.map((o) => ({ L: o.L, ts: num((passos["massa-" + o.L] || {}).frioTs) })).filter((f) => f.ts > 0);
     const t0 = frios.length ? Math.min(...frios.map((f) => f.ts)) : 0;
@@ -2701,7 +2739,7 @@ function renderPassos() {
     h += '<ul class="sel">' + linhaSel('data-w="dia" data-d="' + pzDia + '"', pzDia + "h", diaCompleto(pzDia) ? "ok sm" : "sm", "Bolas " + juntarE(bolas), sub) + "</ul>";
     h += '<p class="ptxt">De reserva: ' + juntarE(mf.map((o) => o.L + "4")) + ".</p></section>";
     const outrasP = gruposAgenda(agendaLotes()).filter((g) => g.w.tipo === "sessao");
-    if (outrasP.length) h += '<section class="pzb"><h2 class="h2 pzh">Próximas provas</h2><ul class="sel">' + outrasP.map((g) => linhaSel(attrsW(g.w), g.dias[0].replace(" ", ""), "sm", (g.fase === "tirar" ? "Tirar " + juntarE(g.bolas) + " do frio" : "Provar " + juntarE(g.bolas)), (g.fase === "tirar" ? "Às " : "Prova às ") + hora(g.ts) + " · " + relTempo(g.ts - Date.now()))).join("") + "</ul></section>";
+    if (outrasP.length) h += '<section class="pzb"><h2 class="h2 pzh">Próximas provas</h2><ul class="sel">' + outrasP.map((g) => linhaSel(attrsW(g.w), g.dias[0].replace(" ", ""), "sm", (g.fase === "tirar" ? "Tirar " + juntarE(g.bolas) + " do frio" : "Provar " + juntarE(g.bolas)), (difHoras(g) ? cap(horasSo(g)) : (g.fase === "tirar" ? "Às " : "Prova às ") + hora(g.ts)) + " · " + relTempo(g.ts - Date.now()))).join("") + "</ul></section>";
   } else h += vazioHTML("trigo", "Sem farinhas no stock", "As receitas das massas aparecem quando houver farinha.", ["stock", "Ir ao stock"]);
   const outras = []; // as outras pizzas vivem no separador Pizzas (cartão com «Passo a passo»)
   if (outras.length) {
@@ -4127,6 +4165,10 @@ function gruposAgenda(ev) {
   }
   return gs.sort((a, b) => a.ts - b.ts);
 }
+// num grupo as bolas podem ter horas diferentes (A1 às 10:14, B1 às 11:32): mostrar cada uma
+const difHoras = (g) => { const ts = g.itens.map((e) => e.ts); return Math.max(...ts) - Math.min(...ts) > 10 * 60e3; };
+const horasSo = (g) => juntarE([...g.itens].sort((a, b) => a.ts - b.ts).map((e) => e.bola + " às " + hora(e.ts)));
+const bolasHoras = (g) => (difHoras(g) ? horasSo(g) : juntarE(g.bolas) + " às " + hora(g.ts));
 const attrsW = (w) => 'data-w="' + w.tipo + '"' + (w.tipo === "dia" ? ' data-d="' + w.d + '"' : w.tipo === "sessao" ? ' data-s="' + esc(w.s) + '"' : w.tipo === "massa" ? ' data-id="' + esc(w.id) + '"' : "");
 
 /* ---- Provas: as mesmas pizzas do teste, para qualquer conjunto de bolas ---- */
@@ -4170,11 +4212,13 @@ function resumoProva(pares, docId, n, k) {
   const ids = new Set(pares.map((x) => x.id));
   const prox = gruposAgenda(agendaLotes().filter((e) => ids.has(e.lt.id) && !pares.some((x) => x.id === e.lt.id && x.d === e.d)))[0];
   const proxTxt = prox ? '<h4 class="rh">Próxima prova · ' + prox.dias.join(" e ") + ", " + esc(SEMANA[new Date(prox.provar).getDay()]) + "</h4>" +
-    '<p class="ptxt">' + (prox.fase === "tirar" ? "Tira do frio " + esc(juntarE(prox.bolas)) + " às " + hora(prox.ts) : "Prova " + esc(juntarE(prox.bolas)) + " às " + hora(prox.ts)) + ".</p>" : "";
+    '<p class="ptxt">' + (prox.fase === "tirar" ? "Tira do frio " : "Prova ") + esc(bolasHoras(prox)) + ".</p>" : "";
+  const fichas = pares.map((pr) => { const lt = lts.find((x) => x.id === pr.id), idx = DIAS.findIndex((x) => x[0] === pr.d); return lt && lt.bolas[idx] ? { lt, d: pr.d, bola: lt.bolas[idx], nt: notaFicha(fichaDe(lt.p, pr.d)) } : null; }).filter(Boolean);
+  const btsFicha = '<div class="fcbts">' + fichas.map((x) => '<button type="button" class="btn alt fcabrir" data-fclote="' + x.lt.id + '" data-d="' + x.d + '">' + esc(x.bola) + (x.nt > 0 ? " · " + fmtNota(x.nt) : " · notas") + "</button>").join("") + "</div>";
   const podeDescontar = cartoesAtuais.some((x) => x.id === "massas") && !soLeitura && db;
   return '<div class="rok"><span class="rcheck">✓</span><h3>' + esc(k) + '</h3><p class="ptxt">' + esc(lista) + "</p></div>" +
     '<div class="rbloco">' + (feita ? '<p class="okmsg">✓ As ' + n + " pizzas já saíram do stock.</p>" : podeDescontar ? '<button type="button" class="btn fizdia" data-doc="' + esc(docId) + '" data-k="' + n + '">Descontar as ' + n + " pizzas do stock</button>" : "") + "</div>" +
-    '<h4 class="rh">Agora</h4><p class="ptxt">Regista as notas de ' + esc(lista) + " no Laboratório: à saída e aos 20 minutos.</p>" + proxTxt + btnRecomecar(docId);
+    '<h4 class="rh">Agora</h4><p class="ptxt">Regista as notas de ' + esc(lista) + ", à saída e aos 20 minutos, na ficha de prova de cada bola.</p>" + btsFicha + proxTxt + btnRecomecar(docId);
 }
 async function fazerProva(docId, k) {
   const id = await fazer("massas", k);
@@ -4267,9 +4311,10 @@ function proximaAcao() {
     const dia = new Date(g.ts).toDateString() === new Date(agora).toDateString(), tarde = g.ts <= agora;
     const tit = g.fase === "tirar" ? "Tirar " + juntarE(g.bolas) + " do frio" : "Provar " + juntarE(g.bolas);
     return { tipo: g.fase, g, k: (tarde ? (agora - g.ts > 30 * 60e3 ? "Em atraso" : "Agora") + " · prova de " + g.dias.join(" e ") : "A seguir · " + (dia ? "hoje" : cap(SEMANA[new Date(g.ts).getDay()]))), tit,
-      sub: (tarde ? "desde as " : "às ") + "<b>" + hora(g.ts) + "</b> · " + relTempo(g.ts - agora), btn: "Ver os passos", attrs: attrsW(g.w), ts: g.ts };
+      sub: (difHoras(g) ? esc(horasSo(g)) : (tarde ? "desde as " : "às ") + "<b>" + hora(g.ts) + "</b>") + " · " + relTempo(g.ts - agora), btn: "Ver os passos", attrs: attrsW(g.w), ts: g.ts };
   };
-  if (g && (g.ts - agora < 3 * 3600e3 || (!meio && !porFazer.length))) return deGrupo();
+  // o que tem hora marcada nas próximas 18 h vem antes das massas por fazer (essas podem esperar)
+  if (g && (g.ts - agora < 18 * 3600e3 || (!meio && !porFazer.length))) return deGrupo();
   if (meio) {
     const fe = feitosDe(meio.id), px = [...Array(ULTIMO + 1).keys()].find((i) => !fe.has(String(i)));
     return { tipo: "meio", lt: meio, k: "A meio", tit: meio.rotulo, sub: esc(meio.nome) + " · vais no passo " + ((px === undefined ? ULTIMO : px) + 1) + " de " + (ULTIMO + 1), btn: "Continuar", attrs: attrsW({ tipo: "massa", id: meio.id }) };
@@ -4279,7 +4324,7 @@ function proximaAcao() {
     return { tipo: "fazer", lt: o, k: "A seguir", tit: "Fazer a " + o.rotulo.replace("Massa", "massa"), sub: esc(o.nome) + (porFazer.length > 1 ? " · faltam " + porFazer.length + " massas" : " · é a última"), btn: "Começar", attrs: attrsW({ tipo: "massa", id: o.id }) };
   }
   if (g) return deGrupo();
-  if (lts.some((x) => x.estado === "frio")) return { tipo: "fim", k: "Teste concluído", tit: "As provas estão feitas", sub: "Compara as notas no Laboratório.", btn: "", attrs: "" };
+  if (lts.some((x) => x.estado === "frio")) return { tipo: "fim", k: "Teste concluído", tit: "As provas estão feitas", sub: "Compara as notas nos Resultados, no separador Testes.", btn: "Ver resultados", attrs: 'data-ir="pizzas"' };
   return null;
 }
 function relTempo(ms) {
@@ -4477,6 +4522,7 @@ function abrirFolha(html, rodape, k, tit) {
 }
 function fecharFolha() {
   if ($("#folha").hidden) return;
+  if (folha.item === "ficha") { guardarFicha(); FICHA = null; }
   $("#folha").hidden = true;
   folha.id = null;
   folha.novo = null;
@@ -4504,8 +4550,9 @@ function renderFolhaLote() {
     h += '<h3 class="flh3">Provas</h3><ul class="flprov">' + DIAS.map(([d, , rot], idx) => {
       const b = lt.bolas[idx];
       if (!b) return "";
-      const st = estadoProva(lt, d), t = lt.frioTs + Number(d) * 3600e3;
-      return '<li><span class="flb"><b>' + b + " · " + rot + "</b><small>" + esc(diaHora(t)) + "<br>tira às " + hora(t - 2 * 3600e3) + '</small></span><label class="flt"><input type="checkbox" class="flpv" data-d="' + d + '" data-c="tirada"' + (st.tirada ? " checked" : "") + dis + '>Fora do frio</label><label class="flt"><input type="checkbox" class="flpv" data-d="' + d + '" data-c="provada"' + (st.provada ? " checked" : "") + dis + ">Provada</label></li>";
+      const st = estadoProva(lt, d), t = lt.frioTs + Number(d) * 3600e3, fc = fichaDe(lt.p, d), nt = notaFicha(fc);
+      const bfc = '<button type="button" class="flfc' + (fc ? " tem" : "") + '" data-d="' + d + '"' + dis + ">" + (fc ? '<b>' + fmtNota(nt) + "</b> Ficha de prova" + (fc.nota ? " · " + esc(fc.nota.slice(0, 40)) + (fc.nota.length > 40 ? "…" : "") : "") : "＋ Ficha de prova") + "</button>";
+      return '<li><span class="flb"><b>' + b + " · " + rot + "</b><small>" + esc(diaHora(t)) + "<br>tira às " + hora(t - 2 * 3600e3) + '</small></span><label class="flt"><input type="checkbox" class="flpv" data-d="' + d + '" data-c="tirada"' + (st.tirada ? " checked" : "") + dis + '>Fora do frio</label><label class="flt"><input type="checkbox" class="flpv" data-d="' + d + '" data-c="provada"' + (st.provada ? " checked" : "") + dis + ">Provada</label>" + bfc + "</li>";
     }).join("") + "</ul>";
     const res = lt.bolas.slice(DIAS.length);
     if (res.length) h += '<p class="flsub">' + (res.length > 1 ? "As bolas " + juntarE(res) + " ficam" : "A bola " + res[0] + " fica") + " de reserva.</p>";
@@ -4855,6 +4902,146 @@ $("#folha").addEventListener("change", (ev) => {
 });
 $("#folha").addEventListener("input", (ev) => { if (ev.target.classList.contains("flnovanota") && folha.novo) folha.novo.nota = ev.target.value; });
 $("#folha").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.classList.contains("flnota")) { ev.preventDefault(); ev.target.blur(); } });
+
+/* ---------- Ficha de prova: notas de cada bola, à saída do forno e aos 20 minutos ---------- */
+const FICHA_SAI = [["croc", "Crocância"], ["sabor", "Sabor"], ["aspeto", "Aspeto"]];
+const FICHA_V20 = [["croc", "Crocância"], ["sabor", "Sabor"]];
+let FICHA = null; // { id, d, f, voltar, sujo }
+function fichaDe(p, d) { const f = ((p && p.provas) || {})[d]; return f && f.ficha && typeof f.ficha === "object" ? f.ficha : null; }
+function notaFicha(f) {
+  if (!f) return 0;
+  const v = [];
+  for (const [k] of FICHA_SAI) if (num((f.sai || {})[k]) > 0) v.push(num(f.sai[k]));
+  for (const [k] of FICHA_V20) if (num((f.v20 || {})[k]) > 0) v.push(num(f.v20[k]));
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+}
+const fmtNota = (n) => (n > 0 ? fmtN.format(Math.round(n * 10) / 10) : "—");
+function abrirFicha(id, d, voltar) {
+  const lt = loteDe(id);
+  if (!lt) return;
+  const f0 = fichaDe(lt.p, d) || {};
+  FICHA = { id, d, voltar: voltar || null, sujo: false, f: JSON.parse(JSON.stringify({ sai: {}, v20: {}, elast: 0, forno: "", nota: "", fotos: [], ...f0 })) };
+  if (!Array.isArray(FICHA.f.fotos)) FICHA.f.fotos = [];
+  folha.id = null;
+  folha.novo = null;
+  folha.item = "ficha";
+  renderFicha();
+}
+function linhaNotas(g, k, rot, v) {
+  return '<div class="fcl"><span>' + rot + '</span><div class="fcn" role="group" aria-label="' + rot + '">' + [1, 2, 3, 4, 5].map((n) => '<button type="button" data-fg="' + g + '" data-fk="' + k + '" data-fv="' + n + '" aria-pressed="' + (num(v) === n) + '">' + n + "</button>").join("") + "</div></div>";
+}
+function captarFicha() {
+  if (!FICHA) return;
+  const tx = $("#folha .fctx"), fo = $("#folha .fcforno");
+  if (tx) FICHA.f.nota = tx.value.trim();
+  if (fo) FICHA.f.forno = fo.value.trim();
+}
+function renderFicha() {
+  const F = FICHA, lt = F && loteDe(F.id);
+  if (!lt) { fecharFolha(); return; }
+  captarFicha();
+  const idx = DIAS.findIndex((x) => x[0] === F.d), bola = lt.bolas[idx] || lt.L + "?", rot = (DIAS[idx] || [])[2] || F.d + " h", f = F.f, dis = soLeitura || !db ? " disabled" : "";
+  let h = '<div class="fctop"><div><p class="fck">Nota</p><p class="fcnota">' + fmtNota(notaFicha(f)) + '</p></div><p class="fcsub">' + esc(lt.rotulo + " · " + lt.nome) + "<br>" + esc(rot) + " no frio · média das notas</p></div>";
+  h += '<h3 class="flh3">À saída do forno</h3>' + FICHA_SAI.map(([k, r]) => linhaNotas("sai", k, r, (f.sai || {})[k])).join("");
+  h += '<h3 class="flh3">Aos 20 minutos, na caixa</h3>' + FICHA_V20.map(([k, r]) => linhaNotas("v20", k, r, (f.v20 || {})[k])).join("");
+  h += '<h3 class="flh3">Ao abrir a massa</h3>' + linhaNotas("", "elast", "Elasticidade", f.elast) + '<p class="fcaj">1 = rasga ou encolhe · 5 = estica sem esforço. Não entra na nota.</p>';
+  h += '<label class="flcampo"><span>Tempo de forno</span><input class="fld fcforno" inputmode="numeric" maxlength="6" placeholder="Ex.: 3:30" value="' + esc(f.forno || "") + '"' + dis + "></label>";
+  h += '<h3 class="flh3">Fotos</h3><div class="fcfotos">' + f.fotos.map((src, i) => '<span class="fcfoto"><img src="' + esc(src) + '" alt="Foto ' + (i + 1) + '"><button type="button" class="fcfx" data-fx="' + i + '" aria-label="Tirar a foto ' + (i + 1) + '"' + dis + ">×</button></span>").join("") +
+    (f.fotos.length < 2 && !dis ? '<label class="fcadd"><input type="file" accept="image/*" class="fcin">＋ Foto</label>' : "") + "</div>";
+  h += '<label class="flcampo"><span>O que notaste</span><textarea class="fld fctx" rows="3" maxlength="400" placeholder="Ex.: borda alta e estaladiça, miolo húmido, pouco sal"' + dis + ">" + esc(f.nota || "") + "</textarea></label>";
+  const rod = '<button type="button" class="btn prim" data-fc="guardar">' + (dis ? "Fechar" : "Guardar") + "</button>" + (F.voltar ? '<button type="button" class="btn alt" data-fc="voltar">Voltar ao lote</button>' : "");
+  abrirFolha(h, rod, "Ficha de prova", bola + " · " + rot);
+}
+function guardarFicha() {
+  const F = FICHA;
+  if (!F) return;
+  captarFicha();
+  if (!F.sujo || !db || soLeitura) return;
+  F.sujo = false;
+  const p = passos[F.id] || {}, pv = { ...((p.provas || {})[F.d] || {}) }, f = F.f;
+  const vazia = !notaFicha(f) && !num(f.elast) && !f.forno && !f.nota && !f.fotos.length;
+  if (vazia) delete pv.ficha;
+  else {
+    pv.ficha = { ...f, ts: Date.now() };
+    if (notaFicha(f) > 0 && !(num(pv.provada) > 0)) { pv.provada = Date.now(); if (!(num(pv.tirada) > 0)) pv.tirada = pv.provada; }
+  }
+  gravarPasso(F.id, { ...p, provas: { ...(p.provas || {}), [F.d]: pv } });
+}
+async function fotoPequena(file) {
+  let img;
+  try { img = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) { img = await createImageBitmap(file); }
+  const k = Math.min(1, 560 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(img.width * k));
+  c.height = Math.max(1, Math.round(img.height * k));
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  if (img.close) img.close();
+  return c.toDataURL("image/jpeg", 0.62);
+}
+$("#folha").addEventListener("click", (ev) => {
+  const t = ev.target;
+  if (!t.closest) return;
+  const ab = t.closest(".flfc");
+  if (ab && folha.id) { abrirFicha(folha.id, ab.dataset.d, folha.id); return; }
+  if (folha.item !== "ficha" || !FICHA) return;
+  const n = t.closest("[data-fv]");
+  if (n && !soLeitura && db) {
+    const g = n.dataset.fg, k = n.dataset.fk, v = Number(n.dataset.fv), f = FICHA.f;
+    const atual = g ? num((f[g] || {})[k]) : num(f[k]), novo = atual === v ? 0 : v;
+    if (g) f[g] = { ...(f[g] || {}), [k]: novo }; else f[k] = novo;
+    FICHA.sujo = true;
+    n.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.fv) === novo)));
+    const el = $("#folha .fcnota");
+    if (el) el.textContent = fmtNota(notaFicha(f));
+    return;
+  }
+  const fx = t.closest("[data-fx]");
+  if (fx) { captarFicha(); FICHA.f.fotos.splice(Number(fx.dataset.fx), 1); FICHA.sujo = true; renderFicha(); return; }
+  const b = t.closest("[data-fc]");
+  if (!b) return;
+  if (b.dataset.fc === "guardar") { const sujo = FICHA.sujo; fecharFolha(); if (sujo) aviso("Ficha guardada.", null); return; }
+  if (b.dataset.fc === "voltar") { guardarFicha(); const v = FICHA.voltar; FICHA = null; folha.item = null; abrirLote(v); }
+});
+$("#folha").addEventListener("input", (ev) => { if (folha.item === "ficha" && FICHA && ev.target.matches(".fctx, .fcforno")) FICHA.sujo = true; });
+$("#folha").addEventListener("change", async (ev) => {
+  if (folha.item !== "ficha" || !FICHA || !ev.target.classList.contains("fcin")) return;
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  try {
+    const src = await fotoPequena(file);
+    if (!FICHA) return;
+    captarFicha();
+    FICHA.f.fotos = [...FICHA.f.fotos, src].slice(0, 2);
+    FICHA.sujo = true;
+    renderFicha();
+  } catch (e) { aviso("Não consegui abrir a foto.", null); }
+});
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest && ev.target.closest(".fcabrir");
+  if (b) abrirFicha(b.dataset.fclote, b.dataset.d, null);
+});
+/* Resultados: as notas de todas as provas lado a lado */
+function htmlResultados() {
+  const lts = lotesTodos().filter((x) => x.estado === "frio");
+  if (!lts.length) return "";
+  const cel = {}, melhor = {};
+  for (const lt of lts) for (const [d] of DIAS) {
+    const nt = notaFicha(fichaDe(lt.p, d));
+    cel[lt.id + d] = nt;
+    if (nt > (melhor[d] || 0)) melhor[d] = nt;
+  }
+  let top = null;
+  for (const lt of lts) for (const [d, , rot] of DIAS) { const nt = cel[lt.id + d]; if (nt > 0 && (!top || nt > top.nt)) top = { lt, rot, nt }; }
+  let h = '<section class="pzb"><h2 class="h2 pzh">Resultados</h2><div class="fcres"><table><thead><tr><th></th>' + DIAS.map(([, , rot]) => '<th scope="col">' + rot + "</th>").join("") + "</tr></thead><tbody>";
+  for (const lt of lts) {
+    h += '<tr><th scope="row"><i style="background:' + lt.linha + '"></i>' + esc(lt.L + (lt.multi ? lt.n : "")) + "</th>" + DIAS.map(([d, , rot], idx) => {
+      const nt = cel[lt.id + d], bola = lt.bolas[idx];
+      if (!bola) return "<td></td>";
+      return '<td><button type="button" class="fcabrir' + (nt > 0 && nt === melhor[d] && lts.length > 1 ? " melhor" : "") + (nt > 0 ? "" : " vazio") + '" data-fclote="' + lt.id + '" data-d="' + d + '" aria-label="' + bola + " · " + rot + (nt > 0 ? ": nota " + fmtNota(nt) : ": sem ficha") + '">' + (nt > 0 ? fmtNota(nt) : "＋") + "<small>" + bola + "</small></button></td>";
+    }).join("") + "</tr>";
+  }
+  h += "</tbody></table></div><p class=\"ptxt\">" + (top ? "A melhor até agora: <b>" + esc(top.lt.rotulo) + "</b> às " + top.rot + " (" + fmtNota(top.nt) + "). Média de crocância, sabor e aspeto à saída e aos 20 minutos." : "Toca numa bola para registar a prova. A nota é a média de crocância, sabor e aspeto, à saída e aos 20 minutos.") + "</p></section>";
+  return h;
+}
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#folha").hidden && !wiz) { ev.preventDefault(); fecharFolha(); } });
 document.addEventListener("pointerdown", (ev) => {
   const cv = ev.target.closest && ev.target.closest("#hjCv");
@@ -5385,7 +5572,7 @@ function bwAgenda(gs, agora) {
     const cores = [...new Set(g.itens.map((e) => e.lt.linha))];
     const barra = cores.length > 1 ? "linear-gradient(" + cores.map((c, j) => c + " " + ((j * 100) / cores.length).toFixed(0) + "% " + (((j + 1) * 100) / cores.length).toFixed(0) + "%").join(",") + ")" : cores[0];
     const btn = g.fase === "tirar" ? '<button type="button" class="bwmini hjja" data-pares="' + esc(JSON.stringify(g.pares)) + '">Já tirei</button>' : '<button type="button" class="bwmini" ' + attrsW(g.w) + ">Começar</button>";
-    return '<li style="--k:' + i + '"><time>' + (dia ? "" : "<small>" + cap(SEMANA[new Date(g.ts).getDay()]) + "</small>") + hora(g.ts) + '</time><i class="bwbar" style="background:' + barra + '"></i><span class="bwat"><b>' + esc(txt) + "</b><small>prova de " + esc(g.dias.join(" e ")) + (g.fase === "tirar" ? " às " + hora(g.provar) : "") + '</small></span><span class="bwad"><span class="bwpill' + (i === 0 ? " um" : "") + (tarde ? " tarde" : "") + '" data-rel="' + g.ts + '" data-relc="1">' + bwRel(g.ts - agora) + "</span>" + btn + "</span></li>";
+    return '<li style="--k:' + i + '"><time>' + (dia ? "" : "<small>" + cap(SEMANA[new Date(g.ts).getDay()]) + "</small>") + hora(g.ts) + '</time><i class="bwbar" style="background:' + barra + '"></i><span class="bwat"><b>' + esc(txt) + "</b><small>" + (difHoras(g) ? esc(horasSo(g)) + " · prova de " + esc(g.dias.join(" e ")) : "prova de " + esc(g.dias.join(" e ")) + (g.fase === "tirar" ? " às " + hora(g.provar) : "")) + '</small></span><span class="bwad"><span class="bwpill' + (i === 0 ? " um" : "") + (tarde ? " tarde" : "") + '" data-rel="' + g.ts + '" data-relc="1">' + bwRel(g.ts - agora) + "</span>" + btn + "</span></li>";
   }).join("");
   return '<section class="bw2 bwag"><div class="bwdia">' + bwCab(esc(cap(bwFmtD.format(d).replace("-feira", ""))), "", VERM) + '<div class="bwdn">' + rolar("dia", String(d.getDate())) + '</div><div class="bwdt"><p class="bwdm">' + esc(cap(bwFmtM.format(d))) + '</p><p class="bwds">' + (hojeN ? hojeN + (hojeN === 1 ? " ação hoje" : " ações hoje") : gs.length ? "nada para hoje" : "sem provas marcadas") + "</p></div></div>" +
     '<div class="bwagl">' + (rows ? "<ul>" + rows + "</ul>" : '<p class="bwvazio">As horas aparecem quando um lote vai para o frio.</p>') + (gs.length > 4 ? '<button type="button" class="bwmais" data-bw="agenda">' + (bento.agTudo ? "Mostrar menos" : "Mais " + (gs.length - 4)) + "</button>" : "") + "</div></section>";
@@ -6389,6 +6576,6 @@ html.cs-vv .folha,html.cs-vv .wiz,html.cs-vv .loja,html.cs-vv #csEntrar{top:var(
 html.cs-vv .chips{top:calc(var(--cs-sb) + var(--vv-t,0px))}
 @media (max-width:760px){html.cs-vv .tabs{transform:translateY(var(--vv-b,0px))}}
 </style>
-<script src="ecra.js?v=b7451faa49"></script>
+<script src="ecra.js?v=0674e996cf"></script>
 </body>
 </html>
