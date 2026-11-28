@@ -7,19 +7,65 @@
    2) quando o teclado fecha ou a app volta a abrir, pede ao iPhone para medir o ecrã outra vez;
    3) se continuar desalinhado, põe o que está fixo onde o iPhone diz que está a parte visível (visualViewport);
    4) guarda um registo pequeno (config/_ecra) do que o iPhone reportou, para se perceber o que fez se voltar a acontecer.
-   Também tira o zoom com dois dedos (o resto do zoom sai pelo viewport e pelo touch-action do index.html).
-   O CSS que usa as classes cs-teclado e cs-vv está no fim do index.html. */
+   Também tira o zoom com dois dedos (o resto do zoom sai pelo viewport e pelo touch-action do index.html),
+   acerta o topo quando a área da app começa abaixo da barra de estado (cs-sob) e faz cada separador
+   lembrar-se de onde estava. O CSS que usa as classes cs-teclado, cs-vv e cs-sob está no fim do index.html. */
 (function () {
   "use strict";
   if (window.top !== window) return;
+  var raiz = document.documentElement;
   // sem zoom com dois dedos: o iPhone às vezes ignora o user-scalable=no do index.html
   ["gesturestart", "gesturechange"].forEach(function (t) {
     document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
   });
+
+  /* topo: no iOS 26 a área da app pode começar logo abaixo da barra de estado (innerHeight = ecrã − barra).
+     Nesse caso marca cs-sob: o CSS não repete o espaço da barra e põe a faixa de cima por cima dela.
+     Antes, essa faixa ficava por cima do título de cada página, que não se via. */
+  var topoInfo = null;
+  function topo() {
+    var sb = 0;
+    try {
+      var d = document.createElement("div");
+      d.style.cssText = "position:absolute;top:0;left:0;width:1px;visibility:hidden;pointer-events:none;height:var(--cs-sb,0px)";
+      document.body.appendChild(d);
+      sb = d.getBoundingClientRect().height;
+      d.remove();
+    } catch (e) {}
+    var w = window.innerWidth, h = window.innerHeight;
+    var app = navigator.standalone === true || !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    var retrato = h > w && Math.abs(screen.width - w) <= 2;
+    var fora = Math.round(screen.height - h);
+    var sob = app && retrato && sb > 0 && Math.abs(fora - sb) <= 3;
+    raiz.classList.toggle("cs-sob", sob);
+    topoInfo = { sb: Math.round(sb), fora: fora, sob: sob };
+  }
+  topo();
+  window.addEventListener("orientationchange", function () { setTimeout(topo, 650); });
+
+  /* separadores: cada um guarda onde estava. Antes, ao mudar de separador com a página a meio, a nova abria
+     também a meio e o título ficava fora do ecrã. Tocar no separador onde já se está volta ao início. */
+  // (o código da app está dentro de um bloco, por isso não dá para embrulhar o mostrarTab: segue-se o toque)
+  (function () {
+    var pos = {};
+    function atual() { var b = document.querySelector('.tab[aria-selected="true"]'); return b ? b.id.replace(/^tab/, "").toLowerCase() : ""; }
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".tab");
+      if (!b) return;
+      var antes = atual();
+      if (antes) pos[antes] = window.scrollY;
+      requestAnimationFrame(function () { // depois de a app trocar de separador, antes de pintar
+        var depois = atual();
+        if (!depois) return;
+        if (depois === antes) window.scrollTo({ top: 0, behavior: "smooth" });
+        else window.scrollTo(0, pos[depois] || 0);
+      });
+    }, true);
+  })();
+
   var vv = window.visualViewport;
   if (!vv) return;
 
-  var raiz = document.documentElement;
   var LIMIAR = 3; // px de diferença que já contam como desalinhado
   var FORCA = { teclado: 4, volta: 3, rodar: 3, inicio: 2, vv: 1, scroll: 0 };
   var EMPURRA = { teclado: 1, volta: 1, rodar: 1, inicio: 1 }; // só nestes casos se mexe no scroll
@@ -240,7 +286,7 @@
     reg.tEnv = Date.now();
     var app = navigator.standalone === true || !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
     window.__csEcra({
-      ecra: { largura: screen.width, altura: screen.height, dpr: window.devicePixelRatio, app: app, seguro: seguros() },
+      ecra: { largura: screen.width, altura: screen.height, dpr: window.devicePixelRatio, app: app, seguro: seguros(), topo: topoInfo },
       contas: { ok: reg.ok, compensa: reg.comp },
       ua: navigator.userAgent,
       eventos: reg.lista.slice(),
