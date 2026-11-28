@@ -36,10 +36,14 @@ if "Claude" in h:
 lig = (D / "ligacao.js").read_text(encoding="utf-8")
 ecra = (D / "ecra.js").read_text(encoding="utf-8")
 supa = (D.parent.parent / "npmdl" / "package" / "dist" / "umd" / "supabase.js").read_text(encoding="utf-8")
+# sem zoom, como uma app: nem com dois dedos, nem com dois toques, nem ao tocar num campo
+VIEWPORT = "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
 EXTRA_CSS = """
 <style>
 body::before{background:var(--bg)}
 html{-webkit-text-size-adjust:100%}
+/* dois toques seguidos (ex.: no + do stock) não fazem zoom; as regras próprias (pan-x, pan-y, none) continuam a valer */
+*{touch-action:manipulation}
 /* enquanto o teclado está aberto, a barra de baixo esconde-se (ecra.js) */
 @media (max-width:760px){
   .tabs{transition:opacity .2s ease}
@@ -53,13 +57,13 @@ html.cs-vv .chips{top:calc(env(safe-area-inset-top,0px) + var(--vv-t,0px))}
 @media (max-width:760px){html.cs-vv .tabs{transform:translateY(var(--vv-b,0px))}}
 </style>
 """
-versao = hashlib.sha1((h + lig + ecra + supa + EXTRA_CSS).encode("utf-8")).hexdigest()[:10]
+versao = hashlib.sha1((h + lig + ecra + supa + EXTRA_CSS + VIEWPORT).encode("utf-8")).hexdigest()[:10]
 
 CABECA = f"""<!doctype html>
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="{VIEWPORT}">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

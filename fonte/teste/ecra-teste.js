@@ -73,6 +73,18 @@ process.on("unhandledRejection", (e) => { console.log(log.join("\n")); console.l
   confere(!t0.vv && !t0.tec && t0.top > 740 && t0.op === "1", "normal: barra em baixo (top " + t0.top + "), sem compensação");
   await page.screenshot({ path: path.join(OUT, "e1-normal.png") });
 
+  // Z) sem zoom: viewport, dois toques e dois dedos
+  const z = await page.evaluate(() => {
+    const m = document.querySelector('meta[name="viewport"]').content, mais = document.querySelector("li.srow .stp.mais");
+    const e = new Event("gesturestart", { cancelable: true });
+    document.dispatchEvent(e);
+    return { m, mais: mais ? getComputedStyle(mais).touchAction : "(sem botão)", corpo: getComputedStyle(document.body).touchAction, linha: getComputedStyle(document.querySelector("#lista li[data-id]") || document.body).touchAction, gesto: e.defaultPrevented };
+  });
+  confere(/maximum-scale=1/.test(z.m) && /user-scalable=no/.test(z.m), "viewport sem zoom: " + z.m);
+  confere(z.mais === "manipulation" && z.corpo === "manipulation", "dois toques no + não fazem zoom (touch-action " + z.mais + ")");
+  confere(z.linha === "pan-y", "linhas da lista continuam a deslizar (touch-action " + z.linha + ")");
+  confere(z.gesto, "gesto de dois dedos bloqueado");
+
   // A) teclado na lista
   await page.click("#tabLista");
   await page.waitForTimeout(300);
@@ -130,8 +142,9 @@ process.on("unhandledRejection", (e) => { console.log(log.join("\n")); console.l
   await moz.locator(".qv").click();
   await page.waitForSelector("#folha .rgo");
   await page.waitForTimeout(500);
-  const fl = await page.evaluate(() => { const f = document.querySelector("#folha"), cs = getComputedStyle(f), r = f.getBoundingClientRect(); return { top: cs.top, bottom: cs.bottom, rt: Math.round(r.top), rb: Math.round(r.bottom) }; });
+  const fl = await page.evaluate(() => { const f = document.querySelector("#folha"), cs = getComputedStyle(f), r = f.getBoundingClientRect(), rg = document.querySelector("#folha .rgf"); return { top: cs.top, bottom: cs.bottom, rt: Math.round(r.top), rb: Math.round(r.bottom), regua: rg ? getComputedStyle(rg).touchAction : "?" }; });
   confere(fl.top === "330px" && fl.bottom === "-330px", "folha acompanha a parte visível: " + JSON.stringify(fl));
+  confere(fl.regua === "pan-x", "régua continua a deslizar de lado (touch-action " + fl.regua + ")");
   await tocar("#folha .rgn");
   await page.waitForTimeout(250);
   const tF = await barra();
