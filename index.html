@@ -14,8 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" href="icone-192.png">
-<script src="supabase.js?v=5cd71fbe01"></script>
-<script src="ligacao.js?v=5cd71fbe01"></script>
+<script src="supabase.js?v=d2697cc298"></script>
+<script src="ligacao.js?v=d2697cc298"></script>
 </head>
 <body>
 <title>Compras e Stock</title>
@@ -6371,6 +6371,18 @@ renderGramas();
 <style>
 body::before{background:var(--bg)}
 html{-webkit-text-size-adjust:100%}
+/* enquanto o teclado está aberto, a barra de baixo esconde-se (ecra.js) */
+@media (max-width:760px){
+  .tabs{transition:opacity .2s ease}
+  html.cs-teclado .tabs,html.cs-teclado .tpill{opacity:0;pointer-events:none}
+}
+/* ecrã desalinhado pelo iPhone depois do teclado (ecra.js): o que está fixo vai para a parte que se vê */
+html.cs-vv body::before{transform:translateY(var(--vv-t,0px))}
+html.cs-vv .toast,html.cs-vv .tpill{transform:translate(-50%,var(--vv-b,0px))}
+html.cs-vv .folha,html.cs-vv .wiz,html.cs-vv .loja,html.cs-vv #csEntrar{top:var(--vv-t,0px);bottom:calc(-1*var(--vv-b,0px))}
+html.cs-vv .chips{top:calc(env(safe-area-inset-top,0px) + var(--vv-t,0px))}
+@media (max-width:760px){html.cs-vv .tabs{transform:translateY(var(--vv-b,0px))}}
 </style>
+<script src="ecra.js?v=d2697cc298"></script>
 </body>
 </html>

@@ -177,7 +177,7 @@
       var r = await sb.from(TAB).select("id,data").eq("col", n).limit(5000);
       if (r.error) throw r.error;
       var c = col(n), novos = new Map();
-      r.data.forEach(function (l) { novos.set(l.id, l.data); });
+      r.data.forEach(function (l) { if (String(l.id).charAt(0) !== "_") novos.set(l.id, l.data); }); // "_…" são registos internos
       pend.forEach(function (q, k) {
         if (k.indexOf(n + "/") !== 0) return;
         var id = k.slice(n.length + 1);
@@ -218,7 +218,7 @@
         .on("postgres_changes", { event: "*", schema: "public", table: TAB }, function (p) {
           var nv = p.new && p.new.col ? p.new : null, vl = p.old || {};
           var n = nv ? nv.col : vl.col, id = nv ? nv.id : vl.id;
-          if (!n || !id || !cols.has(n)) return;
+          if (!n || !id || !cols.has(n) || String(id).charAt(0) === "_") return;
           if ((pend.get(n + "/" + id) || 0) > 0) return; // ainda há uma escrita nossa a caminho
           var c = cols.get(n);
           if (p.eventType === "DELETE") { if (!c.docs.has(id)) return; c.docs.delete(id); }
@@ -337,6 +337,25 @@
   var db = {
     collection: function (caminho) { return refCol(String(caminho)); },
     doc: function (caminho) { var p = String(caminho).split("/"); return refDoc(p[0], p.slice(1).join("/")); },
+  };
+
+  /* registo do ecrã do iPhone (ecra.js): fica em config/_ecra, fora do resto da app */
+  window.__csEcra = function (novo) {
+    return acesso.then(async function () {
+      var r = await sb.from(TAB).select("id,data").eq("col", "config").eq("id", "_ecra").limit(1);
+      var velho = !r.error && Array.isArray(r.data) ? r.data.filter(function (l) { return l.id === "_ecra"; })[0] : null;
+      var antes = velho && velho.data && Array.isArray(velho.data.eventos) ? velho.data.eventos : [];
+      var vistos = {}, eventos = [];
+      antes.concat(novo.eventos || []).forEach(function (e) {
+        if (!e) return;
+        var k = e.q + "|" + e.a + "|" + e.m;
+        if (vistos[k]) return;
+        vistos[k] = true;
+        eventos.push(e);
+      });
+      var dados = Object.assign({}, novo, { eventos: eventos.slice(-40), atualizado: new Date().toISOString() });
+      await sb.from(TAB).upsert({ col: "config", id: "_ecra", data: dados }, { onConflict: "col,id" });
+    }).catch(function () {});
   };
 
   /* ---------------- leitura de faturas e fotos ---------------- */
