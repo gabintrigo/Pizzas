@@ -7,11 +7,17 @@
    2) quando o teclado fecha ou a app volta a abrir, pede ao iPhone para medir o ecrã outra vez;
    3) se continuar desalinhado, põe o que está fixo onde o iPhone diz que está a parte visível (visualViewport);
    4) guarda um registo pequeno (config/_ecra) do que o iPhone reportou, para se perceber o que fez se voltar a acontecer.
+   Também tira o zoom com dois dedos (o resto do zoom sai pelo viewport e pelo touch-action do index.html).
    O CSS que usa as classes cs-teclado e cs-vv está no fim do index.html. */
 (function () {
   "use strict";
+  if (window.top !== window) return;
+  // sem zoom com dois dedos: o iPhone às vezes ignora o user-scalable=no do index.html
+  ["gesturestart", "gesturechange"].forEach(function (t) {
+    document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+  });
   var vv = window.visualViewport;
-  if (!vv || window.top !== window) return;
+  if (!vv) return;
 
   var raiz = document.documentElement;
   var LIMIAR = 3; // px de diferença que já contam como desalinhado
