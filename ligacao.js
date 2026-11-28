@@ -230,8 +230,8 @@
         });
     });
   }
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) recarregarTudo(); });
-  window.addEventListener("online", function () { ultimaVolta = 0; recarregarTudo(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { recarregarTudo(); if (typeof enviarFila === "function") enviarFila(); } });
+  window.addEventListener("online", function () { ultimaVolta = 0; esperaFila = 0; enviarFila(); recarregarTudo(); });
 
   function ouvirCol(n, cb, erro) {
     var c = col(n);
@@ -259,27 +259,93 @@
     er.cause = e;
     return er;
   }
-  function escrever(n, id, aplicar, pedido, apagar) {
+  /* Escrever: a mudança aparece logo no ecrã e segue para o Supabase.
+     Sem rede, fica numa fila guardada no telemóvel (compras.fila) e segue, pela ordem, quando a ligação voltar.
+     Se o Supabase recusar (permissão, documento apagado), a mudança é desfeita e lê-se outra vez o que lá está. */
+  var FILA = "compras.fila", fila = [], aEnviar = false, tFila = 0, esperaFila = 0;
+  try { fila = JSON.parse(localStorage.getItem(FILA) || "[]"); if (!Array.isArray(fila)) fila = []; } catch (e) { fila = []; }
+  fila.forEach(function (q) { var k = q.n + "/" + q.id; pend.set(k, (pend.get(k) || 0) + 1); if (q.op === "delete") pendApagar.add(k); else pendApagar.delete(k); });
+  function guardarFila() { try { if (fila.length) localStorage.setItem(FILA, JSON.stringify(fila)); else localStorage.removeItem(FILA); } catch (e) {} }
+  function semRede(e) { var m = String((e && (e.message || e.error_description || e.details)) || e || ""); return /fetch|network|load failed|offline|internet/i.test(m); }
+  function avisarFila(extra) { try { window.dispatchEvent(new CustomEvent("cs-fila", { detail: Object.assign({ n: fila.length }, extra || {}) })); } catch (e) {} }
+  function pedidoDe(q) {
+    return (async function () {
+      await acesso;
+      var r;
+      if (q.op === "set") { r = await sb.from(TAB).upsert({ col: q.n, id: q.id, data: q.d }, { onConflict: "col,id" }).select("data").single(); if (r.error) throw r.error; return r.data.data; }
+      if (q.op === "update") { r = await sb.rpc("cs_atualizar", { p_col: q.n, p_id: q.id, p_campos: q.d }); if (r.error) throw r.error; return r.data; }
+      r = await sb.from(TAB).delete().eq("col", q.n).eq("id", q.id);
+      if (r.error) throw r.error;
+      return null;
+    })();
+  }
+  function largar(k) {
+    var q = (pend.get(k) || 1) - 1;
+    if (q > 0) { pend.set(k, q); return false; }
+    pend.delete(k);
+    pendApagar.delete(k);
+    return true;
+  }
+  function soltar(q, res) {
+    var c = col(q.n);
+    if (!largar(q.n + "/" + q.id)) return;
+    if (res === null) { if (c.docs.has(q.id)) { c.docs.delete(q.id); emitir(q.n); } }
+    else if (res !== undefined && !igual(res, c.docs.get(q.id))) { c.docs.set(q.id, res); emitir(q.n); }
+  }
+  function porNaFila(q) {
+    fila.push({ n: q.n, id: q.id, op: q.op, d: q.d });
+    guardarFila();
+    avisarFila();
+    clearTimeout(tFila);
+    tFila = setTimeout(enviarFila, esperaFila || 4000);
+  }
+  function enviarFila() {
+    if (aEnviar || !fila.length) return;
+    aEnviar = true;
+    clearTimeout(tFila);
+    var enviadas = 0, erro = false;
+    (async function () {
+      while (fila.length) {
+        var q = fila[0], res;
+        try { res = await pedidoDe(q); }
+        catch (e) {
+          if (semRede(e)) break;
+          fila.shift(); // o Supabase recusou: larga e lê outra vez o que lá está
+          guardarFila();
+          largar(q.n + "/" + q.id);
+          erro = true;
+          carregar(q.n).catch(function () {});
+          continue;
+        }
+        fila.shift();
+        guardarFila();
+        enviadas++;
+        soltar(q, res);
+      }
+    })().catch(function () {}).then(function () {
+      aEnviar = false;
+      avisarFila({ enviadas: enviadas, erro: erro });
+      if (fila.length) { esperaFila = Math.min(60000, (esperaFila || 4000) * 2); clearTimeout(tFila); tFila = setTimeout(enviarFila, esperaFila); }
+      else esperaFila = 0;
+    });
+  }
+  acesso.then(function () { if (fila.length) enviarFila(); });
+  window.__csFila = function () { return fila.length; };
+  function escrever(n, id, aplicar, q, apagar) {
     var k = n + "/" + id, c = col(n), antes = c.docs.has(id) ? clone(c.docs.get(id)) : undefined;
+    q.n = n;
+    q.id = id;
     aplicar(c);
     pend.set(k, (pend.get(k) || 0) + 1);
     if (apagar) pendApagar.add(k); else pendApagar.delete(k);
     emitirDepois(n);
-    function largar() {
-      var q = (pend.get(k) || 1) - 1;
-      if (q > 0) { pend.set(k, q); return false; }
-      pend.delete(k);
-      pendApagar.delete(k);
-      return true;
-    }
-    return (async function () { await acesso; return pedido(); })().then(function (res) {
-      if (largar()) {
-        if (res === null) { if (c.docs.has(id)) { c.docs.delete(id); emitir(n); } }
-        else if (res !== undefined && !igual(res, c.docs.get(id))) { c.docs.set(id, res); emitir(n); }
-      }
+    if (fila.length) { porNaFila(q); return Promise.resolve(); } // há mudanças por enviar: esta vai atrás delas, pela ordem
+    return pedidoDe(q).then(function (res) {
+      soltar(q, res);
       return res;
     }, function (e) {
-      largar();
+      if (semRede(e)) { porNaFila(q); return undefined; }
+      largar(k);
       carregar(n).catch(function () {
         if (antes === undefined) c.docs.delete(id); else c.docs.set(id, antes);
         emitir(n);
@@ -301,26 +367,14 @@
       get: function () { return carregar(n).catch(function () {}).then(function () { return snapDoc(n, id); }); },
       set: function (dados) {
         var d = clone(dados) || {};
-        return escrever(n, id, function (c) { c.docs.set(id, d); }, async function () {
-          var r = await sb.from(TAB).upsert({ col: n, id: id, data: d }, { onConflict: "col,id" }).select("data").single();
-          if (r.error) throw r.error;
-          return r.data.data;
-        }).then(function () {});
+        return escrever(n, id, function (c) { c.docs.set(id, clone(d)); }, { op: "set", d: d }).then(function () {});
       },
       update: function (campos) {
         var p = clone(campos) || {};
-        return escrever(n, id, function (c) { if (c.docs.has(id)) c.docs.set(id, Object.assign({}, c.docs.get(id), p)); }, async function () {
-          var r = await sb.rpc("cs_atualizar", { p_col: n, p_id: id, p_campos: p });
-          if (r.error) throw r.error;
-          return r.data;
-        }).then(function () {});
+        return escrever(n, id, function (c) { if (c.docs.has(id)) c.docs.set(id, Object.assign({}, c.docs.get(id), clone(p))); }, { op: "update", d: p }).then(function () {});
       },
       delete: function () {
-        return escrever(n, id, function (c) { c.docs.delete(id); }, async function () {
-          var r = await sb.from(TAB).delete().eq("col", n).eq("id", id);
-          if (r.error) throw r.error;
-          return null;
-        }, true).then(function () {});
+        return escrever(n, id, function (c) { c.docs.delete(id); }, { op: "delete", d: null }, true).then(function () {});
       },
     };
   }
