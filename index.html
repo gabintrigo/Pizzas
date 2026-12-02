@@ -14,8 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" href="icone-192.png">
-<script src="supabase.js?v=ce3ad434a2"></script>
-<script src="ligacao.js?v=ce3ad434a2"></script>
+<script src="supabase.js?v=4654a60b4d"></script>
+<script src="ligacao.js?v=4654a60b4d"></script>
 </head>
 <body>
 <title>Compras e Stock</title>
@@ -1481,8 +1481,38 @@ li.srow > div:first-child:active{background:var(--chip)}
 
 /* ===== Quem mudou, exportar ===== */
 .quem{margin:18px 0 0;font:400 12.5px/1.4 Geist,Inter,sans-serif;color:var(--muted)}
+/* Ficha: como abriu a bola */
+.fcab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.fcab button{min-height:46px;padding:0 6px;border-radius:14px;border:0;background:var(--chip);color:var(--ink);font:600 14px Geist,Inter,sans-serif;cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.fcab button:active{transform:scale(.95)}
+.fcab button[aria-pressed=true]{background:var(--acc);color:#fff}
+.fcab button[data-fa=bem][aria-pressed=true]{background:var(--basil);color:#fff}
+.fcres td button.so{font:600 13px/1.1 Geist,Inter,sans-serif;letter-spacing:0}
+.fcres td button.so em{font-style:normal}
+.fcres td button.so.mal{color:var(--acc)}
+/* Ensaios: lotes que recomeçaram do zero */
+.flens{margin:22px 0 0;padding-top:16px;border-top:1px dashed var(--line)}
+.flens .btn{width:100%;min-height:48px;border-radius:16px}
+.encom{display:grid;gap:8px;margin-top:6px}
+.enl{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:16px;background:var(--chip);cursor:pointer}
+.enl input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--acc)}
+.enx{display:grid;gap:2px;font:400 14.5px/1.35 Geist,Inter,sans-serif;color:var(--ink)}
+.enl small{font:400 12.5px/1.35 Geist,Inter,sans-serif;color:var(--muted)}
+.pzens > summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pzens > summary::-webkit-details-marker{display:none}
+.pzens > summary .h2t{flex:1}
+.pzens > summary small{font:500 11px var(--mono,"JetBrains Mono",monospace);letter-spacing:.04em;color:var(--muted)}
+.pzens .lchev{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.pzens[open] .lchev{transform:rotate(180deg)}
+.pzens > summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:12px}
+.lt.ens{background:transparent;border:1.5px dashed var(--line);color:var(--muted)}
+.enmot{margin:4px 0 0;padding:12px 14px;border-radius:16px;background:var(--chip);font:400 15px/1.45 Geist,Inter,sans-serif;color:var(--ink)}
+.enprov{list-style:none;margin:6px 0 0;padding:0}
+.enprov li{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}
+.enprov li b{font:600 14.5px Geist,Inter,sans-serif;color:var(--ink)}
+.enprov li span{font:400 13.5px/1.4 Geist,Inter,sans-serif;color:var(--muted)}
 #stockLista .shead > .h2{margin-right:auto}
-.fcexp{width:100%;margin:4px 0 6px}
+.fcexp,.fcens{width:100%;margin:4px 0 6px}
 </style>
 
 <header class="band">
@@ -2710,7 +2740,7 @@ const TAREFAS_DIA = [["frio", "Tirar do frio"], ["molho", "Molho, queijo e peppe
 const ULTIMO = 10;
 const LADO = { "Metade 1": "esquerda", "Metade 2": "direita" };
 const ICON_PIZZA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9.3" cy="9.8" r="1.4" fill="currentColor"/><circle cx="14.8" cy="10.2" r="1.2" fill="currentColor"/><circle cx="12.2" cy="14.8" r="1.4" fill="currentColor"/></svg>';
-let pzVista = "passos", pzDia = null, passos = {}, passosPend = {}, filaP = {}, passosCarregado = false;
+let pzVista = "passos", pzDia = null, passos = {}, passosPend = {}, filaP = {}, passosCarregado = false, ensaios = [], ensAberto = false;
 let wiz = null, timer = null, actx = null, wl = null;
 const abertos = new Set(), pizzaFeitas = {}, pizzaProg = {};
 try {
@@ -2944,6 +2974,7 @@ function renderPassos() {
     const outrasP = gruposAgenda(agendaLotes()).filter((g) => g.w.tipo === "sessao");
     if (outrasP.length) h += '<section class="pzb"><h2 class="h2 pzh">Próximas provas</h2><ul class="sel">' + outrasP.map((g) => linhaSel(attrsW(g.w), g.dias[0].replace(" ", ""), "sm", (g.fase === "tirar" ? "Tirar " + juntarE(g.bolas) + " do frio" : "Provar " + juntarE(g.bolas)), (difHoras(g) ? cap(horasSo(g)) : (g.fase === "tirar" ? "Às " : "Prova às ") + hora(g.ts)) + " · " + relTempo(g.ts - Date.now()))).join("") + "</ul></section>";
   } else h += vazioHTML("trigo", "Sem farinhas no stock", "As receitas das massas aparecem quando houver farinha.", ["stock", "Ir ao stock"]);
+  h += htmlEnsaios();
   const outras = []; // as outras pizzas vivem no separador Pizzas (cartão com «Passo a passo»)
   if (outras.length) {
     h += '<section class="pzb"><h2 class="h2 pzh">Outras pizzas</h2><ul class="sel">' + outras.map((c) => {
@@ -4782,6 +4813,8 @@ function fecharFolha() {
   folha.novo = null;
   folha.item = null;
   folha.arq = null;
+  folha.ens = null;
+  folha.ensK = null;
   if (!wiz) document.body.style.overflow = "";
   pilulaTimer();
 }
@@ -4806,13 +4839,14 @@ function renderFolhaLote() {
       const b = lt.bolas[idx];
       if (!b) return "";
       const st = estadoProva(lt, d), t = lt.frioTs + Number(d) * 3600e3, fc = fichaDe(lt.p, d), nt = notaFicha(fc);
-      const bfc = '<button type="button" class="flfc' + (fc ? " tem" : "") + '" data-d="' + d + '"' + dis + ">" + (fc ? '<b>' + fmtNota(nt) + "</b> Ficha de prova" + (fc.nota ? " · " + esc(fc.nota.slice(0, 40)) + (fc.nota.length > 40 ? "…" : "") : "") : "＋ Ficha de prova") + "</button>";
+      const bfc = '<button type="button" class="flfc' + (fc ? " tem" : "") + '" data-d="' + d + '"' + dis + ">" + (fc ? '<b>' + (nt > 0 ? fmtNota(nt) : ABRIU_CURTO[fc.abriu] || "—") + "</b> Ficha de prova" + (fc.nota ? " · " + esc(fc.nota.slice(0, 40)) + (fc.nota.length > 40 ? "…" : "") : "") : "＋ Ficha de prova") + "</button>";
       return '<li><span class="flb"><b>' + b + " · " + rot + "</b><small>" + esc(diaHora(t)) + "<br>tira às " + hora(t - 2 * 3600e3) + '</small></span><label class="flt"><input type="checkbox" class="flpv" data-d="' + d + '" data-c="tirada"' + (st.tirada ? " checked" : "") + dis + '>Fora do frio</label><label class="flt"><input type="checkbox" class="flpv" data-d="' + d + '" data-c="provada"' + (st.provada ? " checked" : "") + dis + ">Provada</label>" + bfc + "</li>";
     }).join("") + "</ul>";
     const res = lt.bolas.slice(DIAS.length);
     if (res.length) h += '<p class="flsub">' + (res.length > 1 ? "As bolas " + juntarE(res) + " ficam" : "A bola " + res[0] + " fica") + " de reserva.</p>";
     if (eventosCalendario(lt.id).length) h += '<button type="button" class="btn alt flcal">Pôr as horas no calendário</button>';
   }
+  if (!dis && (lt.estado === "frio" || lt.estado === "meio")) h += '<div class="flens"><button type="button" class="btn alt" data-f="ensaio">Foi um ensaio</button><p class="fcaj">Correu mal ou foi para treinar? O lote recomeça do zero, com as mesmas etiquetas, e o que registaste fica guardado em «Ensaios».</p></div>';
   const rod = '<button type="button" class="btn prim" ' + attrsW({ tipo: "massa", id: lt.id }) + ">" + (lt.estado === "frio" ? "Ver a receita" : lt.estado === "meio" ? "Continuar a receita" : "Começar a receita") + "</button>" +
     (soLeitura || !db ? "" : lt.estado === "frio" ? '<button type="button" class="btn alt" data-f="arquivar">Arquivar</button>' : lt.n > 1 && lt.estado === "fazer" ? '<button type="button" class="btn alt" data-f="apagar">Apagar lote</button>' : "");
   abrirFolha(h + quemMudou(lt.p), rod, lt.estado === "frio" ? "No frio há " + Math.floor((Date.now() - lt.frioTs) / 3600e3) + " h" : lt.estado === "meio" ? "A meio" : "Por fazer", lt.rotulo + " · " + lt.nome);
@@ -5148,6 +5182,7 @@ $("#folha").addEventListener("click", (ev) => {
     abrirWiz({ tipo: "massa", id }, null);
     return;
   }
+  if (f.dataset.f === "ensaio" && folha.id) { abrirConfEnsaio(folha.id); return; }
   if (f.dataset.f === "arquivar" && folha.id) {
     const id = folha.id, p = passos[id] || {};
     gravarPasso(id, { ...p, arquivado: true });
@@ -5178,6 +5213,10 @@ $("#folha").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.t
 /* ---------- Ficha de prova: notas de cada bola, à saída do forno e aos 20 minutos ---------- */
 const FICHA_SAI = [["croc", "Crocância"], ["sabor", "Sabor"], ["aspeto", "Aspeto"]];
 const FICHA_V20 = [["croc", "Crocância"], ["sabor", "Sabor"]];
+/* como a bola abriu: é o que mais varia de bola para bola. Rija = não estica e volta para trás; rasgou = parte ou faz buracos.
+   Marcar só isto já conta como provada: as bolas que correm mal também ficam registadas. */
+const FICHA_ABRIU = [["bem", "Abriu bem"], ["rija", "Rija, encolhe"], ["rasga", "Rasgou"]];
+const ABRIU_CURTO = { bem: "Abriu", rija: "Rija", rasga: "Rasgou" };
 let FICHA = null; // { id, d, f, voltar, sujo }
 function fichaDe(p, d) { const f = ((p && p.provas) || {})[d]; return f && f.ficha && typeof f.ficha === "object" ? f.ficha : null; }
 function notaFicha(f) {
@@ -5192,7 +5231,7 @@ function abrirFicha(id, d, voltar) {
   const lt = loteDe(id);
   if (!lt) return;
   const f0 = fichaDe(lt.p, d) || {};
-  FICHA = { id, d, voltar: voltar || null, sujo: false, f: JSON.parse(JSON.stringify({ sai: {}, v20: {}, elast: 0, forno: "", nota: "", fotos: [], ...f0 })) };
+  FICHA = { id, d, voltar: voltar || null, sujo: false, f: JSON.parse(JSON.stringify({ sai: {}, v20: {}, abriu: "", forno: "", nota: "", fotos: [], ...f0 })) };
   if (!Array.isArray(FICHA.f.fotos)) FICHA.f.fotos = [];
   folha.id = null;
   folha.novo = null;
@@ -5214,10 +5253,11 @@ function renderFicha() {
   captarFicha();
   const idx = DIAS.findIndex((x) => x[0] === F.d), bola = lt.bolas[idx] || lt.L + "?", rot = (DIAS[idx] || [])[2] || F.d + " h", f = F.f, dis = soLeitura || !db ? " disabled" : "";
   let h = '<div class="fctop"><div><p class="fck">Nota</p><p class="fcnota">' + fmtNota(notaFicha(f)) + '</p></div><p class="fcsub">' + esc(lt.rotulo + " · " + lt.nome) + "<br>" + esc(rot) + " no frio · média das notas</p></div>";
+  h += '<h3 class="flh3">Ao abrir a bola</h3><div class="fcab" role="group" aria-label="Como abriu a bola">' + FICHA_ABRIU.map(([k, r]) => '<button type="button" data-fa="' + k + '" aria-pressed="' + (f.abriu === k) + '"' + dis + ">" + r + "</button>").join("") + "</div>" +
+    '<p class="fcaj">Rija: não estica e volta para trás. Rasgou: parte ou faz buracos ao esticar. Regista também as que correm mal.</p>';
+  h += '<label class="flcampo"><span>Tempo de forno</span><input class="fld fcforno" inputmode="numeric" maxlength="6" placeholder="Ex.: 3:30" value="' + esc(f.forno || "") + '"' + dis + "></label>";
   h += '<h3 class="flh3">À saída do forno</h3>' + FICHA_SAI.map(([k, r]) => linhaNotas("sai", k, r, (f.sai || {})[k])).join("");
   h += '<h3 class="flh3">Aos 20 minutos, na caixa</h3>' + FICHA_V20.map(([k, r]) => linhaNotas("v20", k, r, (f.v20 || {})[k])).join("");
-  h += '<h3 class="flh3">Ao abrir a massa</h3>' + linhaNotas("", "elast", "Elasticidade", f.elast) + '<p class="fcaj">1 = rasga ou encolhe · 5 = estica sem esforço. Não entra na nota.</p>';
-  h += '<label class="flcampo"><span>Tempo de forno</span><input class="fld fcforno" inputmode="numeric" maxlength="6" placeholder="Ex.: 3:30" value="' + esc(f.forno || "") + '"' + dis + "></label>";
   h += '<h3 class="flh3">Fotos</h3><div class="fcfotos">' + f.fotos.map((src, i) => '<span class="fcfoto"><img src="' + esc(src) + '" alt="Foto ' + (i + 1) + '"><button type="button" class="fcfx" data-fx="' + i + '" aria-label="Tirar a foto ' + (i + 1) + '"' + dis + ">×</button></span>").join("") +
     (f.fotos.length < 2 && !dis ? '<label class="fcadd"><input type="file" accept="image/*" class="fcin">＋ Foto</label>' : "") + "</div>";
   h += '<label class="flcampo"><span>O que notaste</span><textarea class="fld fctx" rows="3" maxlength="400" placeholder="Ex.: borda alta e estaladiça, miolo húmido, pouco sal"' + dis + ">" + esc(f.nota || "") + "</textarea></label>";
@@ -5231,11 +5271,11 @@ function guardarFicha() {
   if (!F.sujo || !db || soLeitura) return;
   F.sujo = false;
   const p = passos[F.id] || {}, pv = { ...((p.provas || {})[F.d] || {}) }, f = F.f;
-  const vazia = !notaFicha(f) && !num(f.elast) && !f.forno && !f.nota && !f.fotos.length;
+  const vazia = !notaFicha(f) && !f.abriu && !num(f.elast) && !f.forno && !f.nota && !f.fotos.length;
   if (vazia) delete pv.ficha;
   else {
     pv.ficha = { ...f, ts: Date.now() };
-    if (notaFicha(f) > 0 && !(num(pv.provada) > 0)) { pv.provada = Date.now(); if (!(num(pv.tirada) > 0)) pv.tirada = pv.provada; }
+    if ((notaFicha(f) > 0 || f.abriu) && !(num(pv.provada) > 0)) { pv.provada = Date.now(); if (!(num(pv.tirada) > 0)) pv.tirada = pv.provada; }
   }
   gravarPasso(F.id, { ...p, provas: { ...(p.provas || {}), [F.d]: pv } });
 }
@@ -5255,6 +5295,14 @@ $("#folha").addEventListener("click", (ev) => {
   const ab = t.closest(".flfc");
   if (ab && folha.id) { abrirFicha(folha.id, ab.dataset.d, folha.id); return; }
   if (folha.item !== "ficha" || !FICHA) return;
+  const fa = t.closest("[data-fa]");
+  if (fa && !soLeitura && db) {
+    const f = FICHA.f;
+    f.abriu = f.abriu === fa.dataset.fa ? "" : fa.dataset.fa;
+    FICHA.sujo = true;
+    fa.parentElement.querySelectorAll("[data-fa]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.fa === f.abriu)));
+    return;
+  }
   const n = t.closest("[data-fv]");
   if (n && !soLeitura && db) {
     const g = n.dataset.fg, k = n.dataset.fk, v = Number(n.dataset.fv), f = FICHA.f;
@@ -5340,13 +5388,15 @@ function htmlResultados() {
   let h = '<section class="pzb"><h2 class="h2 pzh">Resultados</h2><div class="fcres"><table><thead><tr><th></th>' + DIAS.map(([, , rot]) => '<th scope="col">' + rot + "</th>").join("") + "</tr></thead><tbody>";
   for (const lt of lts) {
     h += '<tr><th scope="row"><i style="background:' + lt.linha + '"></i>' + esc(lt.L + (lt.multi ? lt.n : "")) + "</th>" + DIAS.map(([d, , rot], idx) => {
-      const nt = cel[lt.id + d], bola = lt.bolas[idx];
+      const nt = cel[lt.id + d], bola = lt.bolas[idx], ab = (fichaDe(lt.p, d) || {}).abriu, abt = ABRIU_CURTO[ab];
       if (!bola) return "<td></td>";
-      return '<td><button type="button" class="fcabrir' + (nt > 0 && nt === melhor[d] && lts.length > 1 ? " melhor" : "") + (nt > 0 ? "" : " vazio") + '" data-fclote="' + lt.id + '" data-d="' + d + '" aria-label="' + bola + " · " + rot + (nt > 0 ? ": nota " + fmtNota(nt) : ": sem ficha") + '">' + (nt > 0 ? fmtNota(nt) : "＋") + "<small>" + bola + "</small></button></td>";
+      const cls = nt > 0 ? (nt === melhor[d] && lts.length > 1 ? " melhor" : "") : abt ? " so" + (ab === "bem" ? "" : " mal") : " vazio";
+      return '<td><button type="button" class="fcabrir' + cls + '" data-fclote="' + lt.id + '" data-d="' + d + '" aria-label="' + bola + " · " + rot + (nt > 0 ? ": nota " + fmtNota(nt) : abt ? ": " + abt.toLowerCase() + ", sem notas" : ": sem ficha") + '">' + (nt > 0 ? fmtNota(nt) : abt ? "<em>" + abt + "</em>" : "＋") + "<small>" + bola + "</small></button></td>";
     }).join("") + "</tr>";
   }
   h += "</tbody></table></div><p class=\"ptxt\">" + (top ? "A melhor até agora: <b>" + esc(top.lt.rotulo) + "</b> às " + top.rot + " (" + fmtNota(top.nt) + "). Média de crocância, sabor e aspeto à saída e aos 20 minutos." : "Toca numa bola para registar a prova. A nota é a média de crocância, sabor e aspeto, à saída e aos 20 minutos.") + "</p>" +
-    '<button type="button" class="btn alt fcexp">Exportar as provas para o Excel</button></section>';
+    '<button type="button" class="btn alt fcexp">Exportar as provas para o Excel</button>' +
+    (soLeitura || !db ? "" : '<button type="button" class="btn alt fcens" data-fcens="' + lts[0].id + '">Esta ronda foi um ensaio</button>') + "</section>";
   return h;
 }
 /* ---- Exportar para o Excel (CSV com ; e vírgula decimal, como o Excel em português abre) ---- */
@@ -5387,13 +5437,14 @@ function exportarStock() {
 function exportarProvas() {
   const lts = lotesTodos().filter((x) => num(x.frioTs) > 0);
   if (!lts.length) { aviso("Ainda não há lotes no frio para exportar.", null); return; }
-  const ls = [["Lote", "Farinha", "Receita", "No frio desde", "Prova", "Bola", "Tirada", "Provada", "Nota", "Crocância à saída", "Sabor à saída", "Aspeto à saída", "Crocância aos 20 min", "Sabor aos 20 min", "Elasticidade", "Tempo de forno", "O que notaste"]];
+  const ls = [["Lote", "Farinha", "Receita", "No frio desde", "Prova", "Bola", "Tirada", "Provada", "Nota", "Ao abrir", "Crocância à saída", "Sabor à saída", "Aspeto à saída", "Crocância aos 20 min", "Sabor aos 20 min", "Tempo de forno", "O que notaste"]];
+  const abriu = Object.fromEntries(FICHA_ABRIU);
   for (const lt of lts) DIAS.forEach(([d, , rot], idx) => {
     const bola = lt.bolas[idx];
     if (!bola) return;
     const st = estadoProva(lt, d), f = fichaDe(lt.p, d) || {}, sai = f.sai || {}, v20 = f.v20 || {}, nt = notaFicha(f);
     ls.push([lt.rotulo, lt.nome, (ehNY(lt.r) ? "Nova Iorque: " : "") + txtReceita(gramasReceita(lt.r)), dataHora(lt.frioTs), rot, bola, st.tirada > 1 ? dataHora(st.tirada) : st.tirada ? "sim" : "", st.provada > 1 ? dataHora(st.provada) : st.provada ? "sim" : "",
-      nt > 0 ? Math.round(nt * 10) / 10 : "", num(sai.croc) || "", num(sai.sabor) || "", num(sai.aspeto) || "", num(v20.croc) || "", num(v20.sabor) || "", num(f.elast) || "", f.forno || "", f.nota || ""]);
+      nt > 0 ? Math.round(nt * 10) / 10 : "", abriu[f.abriu] || "", num(sai.croc) || "", num(sai.sabor) || "", num(sai.aspeto) || "", num(v20.croc) || "", num(v20.sabor) || "", f.forno || "", f.nota || ""]);
   });
   partilharFicheiro("provas-" + hojeISO() + ".csv", csvDe(ls));
 }
@@ -5401,6 +5452,209 @@ document.addEventListener("click", (ev) => {
   if (ev.target.closest && ev.target.closest(".fcexp")) exportarProvas();
   else if (ev.target.closest && ev.target.closest("#sExportar")) exportarStock();
 });
+/* ---------- Ensaios: um lote que correu mal recomeça do zero, com as mesmas etiquetas e a mesma receita.
+   O que se registou (horas, provas e fichas, sem as fotos) fica guardado em config/ensaios. O stock não volta:
+   a farinha foi mesmo gasta. ---------- */
+const loteAtivo = (x) => x.estado === "frio" || x.estado === "meio";
+const chaveEns = (e) => e.id + "@" + e.em;
+const etiquetasDe = (bolas) => (Array.isArray(bolas) && bolas.length ? juntarE([bolas[0], bolas[bolas.length - 1]]).replace(" e ", " a ") : "");
+const diaMes = (ts) => { const d = new Date(num(ts)); return isNaN(d) ? "" : d.getDate() + " " + MESES[d.getMonth()]; };
+const rotMarcar = (n) => (n > 1 ? "Marcar os " + n + " como ensaio" : "Marcar como ensaio");
+const gravarEnsaios = () => db.doc("config/ensaios").set({ lista: ensaios });
+function loteDoZero(lt) {
+  const p = lt.p || {}, o = { n: lt.n, nota: p.nota || "", criado: Date.now(), feitos: [] };
+  if (p.receita) o.receita = p.receita;
+  if (p.farinhaId) { o.farinhaId = p.farinhaId; o.farinhaNome = p.farinhaNome || lt.nome; }
+  return o;
+}
+function semFotos(p) {
+  // as fotos ficam de fora: os ensaios vivem num documento só, que tem de se manter pequeno
+  const c = JSON.parse(JSON.stringify(p || {}));
+  for (const d of Object.keys(c.provas || {})) {
+    const f = c.provas[d] && c.provas[d].ficha;
+    if (f && Array.isArray(f.fotos) && f.fotos.length) { f.fotosN = f.fotos.length; f.fotos = []; }
+  }
+  return c;
+}
+function sessoesSo(lts, ficam) {
+  // documentos da prova do dia (prova-24, sessao-A1h24-B1h24…) que só dizem respeito a estes lotes.
+  // Se ficassem, o lote que recomeça herdava as horas de tirar e de provar do ensaio.
+  const out = {};
+  for (const lt of lts) for (const [d] of DIAS) for (const k of docsDeProva(lt, d)) {
+    if (out[k] || !passos[k]) continue;
+    const outros = k.startsWith("prova-") ? ficam.filter((x) => x.n === 1) : ficam.filter((x) => paresDaSessao(k.slice(7)).some((q) => q.id === x.id));
+    if (!outros.length) out[k] = passos[k];
+  }
+  return out;
+}
+function apagarPasso(id) {
+  delete passos[id];
+  passosPend[id] = (passosPend[id] || 0) + 1;
+  filaP[id] = (filaP[id] || Promise.resolve()).then(() => db.doc("passos/" + id).delete()).catch(falhou).finally(() => { passosPend[id]--; });
+}
+function marcarEnsaio(ids, motivo) {
+  if (!db || soLeitura) return;
+  const lts = ids.map(loteDe).filter((x) => x && loteAtivo(x));
+  if (!lts.length) return;
+  const ficam = lotesTodos().filter((x) => loteAtivo(x) && !lts.some((y) => y.id === x.id));
+  const sess = sessoesSo(lts, ficam), em = Date.now(), orig = {};
+  for (const lt of lts) orig[lt.id] = passos[lt.id];
+  const novos = lts.map((lt, i) => {
+    const e = { id: lt.id, L: lt.L, n: lt.n, rotulo: lt.rotulo, farinha: lt.nome, bolas: lt.bolas, frioTs: lt.frioTs, motivo: motivo || "", em, passos: semFotos(lt.p) };
+    if (!i && Object.keys(sess).length) e.sessoes = semFotos(sess);
+    return e;
+  });
+  ensaios = novos.concat(ensaios).slice(0, 30);
+  renderPizzas();
+  // primeiro a cópia, só depois o recomeço: se a cópia não gravar, não se perde nada
+  gravarEnsaios().then(() => {
+    for (const lt of lts) gravarPasso(lt.id, loteDoZero(lt));
+    for (const k of Object.keys(sess)) apagarPasso(k);
+    renderPizzas();
+    const nomes = juntarE(lts.map((x) => x.L + (x.multi ? x.n : "")));
+    aviso((lts.length > 1 ? "Massas " + nomes + " marcadas como ensaio. Recomeçam" : lts[0].rotulo + " marcada como ensaio. Recomeça") + " do zero.", () => desfazerEnsaio(novos, orig, sess));
+  }).catch(falhou);
+}
+function desfazerEnsaio(novos, orig, sess) {
+  const tirar = new Set(novos.map(chaveEns));
+  for (const id of Object.keys(orig)) gravarPasso(id, orig[id]);
+  for (const k of Object.keys(sess)) gravarPasso(k, sess[k]);
+  ensaios = ensaios.filter((e) => !tirar.has(chaveEns(e)));
+  gravarEnsaios().catch(falhou);
+  renderPizzas();
+}
+function abrirConfEnsaio(id) {
+  const lt = loteDe(id);
+  if (!lt || !db || soLeitura) return;
+  // os outros lotes feitos no mesmo dia costumam ser da mesma ronda: ficam já escolhidos
+  const dia = (x) => new Date(x.frioTs || num(x.p.criado) || Date.now()).toDateString();
+  folha.id = null;
+  folha.novo = null;
+  folha.item = "ensaio-conf";
+  folha.ens = { id, motivo: "", com: new Set(lotesTodos().filter((x) => x.id !== id && loteAtivo(x) && dia(x) === dia(lt)).map((x) => x.id)) };
+  renderConfEnsaio();
+}
+function renderConfEnsaio() {
+  const E = folha.ens, lt = E && loteDe(E.id);
+  if (!lt || !loteAtivo(lt)) { fecharFolha(); return; }
+  const tx = $("#folha .entx");
+  if (tx) E.motivo = tx.value;
+  const outros = lotesTodos().filter((x) => x.id !== E.id && loteAtivo(x));
+  let h = '<p class="flsub">A <b>' + esc(lt.rotulo) + "</b> volta a «Por fazer», com as etiquetas <b>" + esc(etiquetasDe(lt.bolas)) + "</b> e a mesma receita. As horas, as provas e as fichas ficam guardadas em «Ensaios», nos Testes. O stock não muda: a farinha já foi gasta.</p>";
+  if (outros.length) h += '<h3 class="flh3">Também foram ensaio?</h3><div class="encom">' + outros.map((x) => '<label class="enl"><input type="checkbox" class="enoutro" value="' + x.id + '"' + (E.com.has(x.id) ? " checked" : "") + '><span class="enx"><span><b>' + esc(x.rotulo) + "</b> · " + esc(x.nome) + "</span><small>" + esc(x.estado === "frio" ? "No frio desde " + diaHora(x.frioTs) : "A meio da receita") + "</small></span></label>").join("") + "</div>";
+  h += '<label class="flcampo"><span>O que correu mal (opcional)</span><textarea class="fld entx" rows="3" maxlength="300" placeholder="Ex.: umas não esticavam, outras rasgavam">' + esc(E.motivo) + "</textarea></label>";
+  const rod = '<button type="button" class="btn prim" data-en="sim">' + rotMarcar(1 + outros.filter((x) => E.com.has(x.id)).length) + '</button><button type="button" class="btn alt" data-en="nao">Cancelar</button>';
+  abrirFolha(h, rod, "Foi um ensaio", lt.rotulo + " · " + lt.nome);
+}
+function resumoEnsaio(e) {
+  const p = e.passos || {}, pv = p.provas || {};
+  const tiradas = DIAS.filter(([d]) => num((pv[d] || {}).tirada) > 0).length, fichas = DIAS.filter(([d]) => fichaDe(p, d)).length;
+  return (num(e.frioTs) > 0 ? "No frio a " + diaMes(e.frioTs) : "Ficou a meio") + " · " + (e.motivo || tiradas + (tiradas === 1 ? " prova tirada, " : " provas tiradas, ") + fichas + (fichas === 1 ? " ficha" : " fichas"));
+}
+function htmlEnsaios() {
+  if (!ensaios.length) return "";
+  return '<details class="pzb pzens"' + (ensAberto ? " open" : "") + '><summary class="h2 pzh"><span class="h2t">Ensaios</span><small>' + ensaios.length + '</small><svg class="lchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>' +
+    '<p class="ptxt">Lotes que recomeçaram do zero. Toca para ver o que ficou registado.</p><ul class="sel">' +
+    ensaios.map((e) => linhaSel('data-ens="' + esc(chaveEns(e)) + '"', esc(e.L || "?") + (e.n > 1 ? "<sub>" + e.n + "</sub>" : ""), "ens", (e.rotulo || "Massa") + (e.farinha ? " · " + e.farinha : ""), resumoEnsaio(e))).join("") + "</ul></details>";
+}
+function abrirEnsaio(k) {
+  if (!ensaios.some((e) => chaveEns(e) === k)) return;
+  folha.id = null;
+  folha.novo = null;
+  folha.item = "ensaio";
+  folha.ensK = k;
+  renderFolhaEnsaio();
+}
+function renderFolhaEnsaio() {
+  const e = ensaios.find((x) => chaveEns(x) === folha.ensK);
+  if (!e) { fecharFolha(); return; }
+  const p = e.passos || {}, r = receitaDe(p), g = gramasReceita(r), bolas = Array.isArray(e.bolas) ? e.bolas : [], abriu = Object.fromEntries(FICHA_ABRIU);
+  let h = e.motivo ? '<p class="enmot">' + esc(e.motivo) + "</p>" : "";
+  h += '<h3 class="flh3">Receita</h3><p class="flrec">' + txtReceita(g) + '</p><p class="flsub">' + g.bolas + " bolas de " + fmtG(g.peso) + " · " + fmtN.format(r.h) + " % de água" + (p.nota ? " · " + esc(p.nota) : "") + "</p>";
+  if (num(e.frioTs) > 0) {
+    h += '<h3 class="flh3">Provas</h3><ul class="enprov">' + DIAS.map(([d, , rot], idx) => {
+      const b = bolas[idx];
+      if (!b) return "";
+      const pv = (p.provas || {})[d] || {}, f = fichaDe(p, d), nt = notaFicha(f), partes = [];
+      if (num(pv.tirada) > 0) partes.push("tirada " + diaHora(pv.tirada));
+      if (num(pv.provada) > 0) partes.push("provada");
+      if (f && abriu[f.abriu]) partes.push(abriu[f.abriu].toLowerCase());
+      if (nt > 0) partes.push("nota " + fmtNota(nt));
+      if (f && f.nota) partes.push("«" + f.nota + "»");
+      return "<li><b>" + esc(b + " · " + rot) + "</b><span>" + esc(partes.length ? cap(partes.join(" · ")) : "Não chegou a sair do frio") + "</span></li>";
+    }).join("") + "</ul>";
+    h += '<p class="flsub">No frio desde ' + esc(diaHora(e.frioTs)) + ".</p>";
+  } else h += '<p class="flsub">Ficou a meio da receita.</p>';
+  const atual = passos[e.id], livre = !atual || (!feitosDe(e.id).size && !(num(atual.frioTs) > 0));
+  h += '<p class="quem">Marcado como ensaio a ' + esc(diaMes(e.em)) + " às " + hora(e.em) + (livre ? "" : ". O lote já recomeçou, por isso já não dá para o repor") + ".</p>";
+  const rod = (livre && !soLeitura ? '<button type="button" class="btn prim" data-ensf="repor">Repor o lote</button>' : "") + (soLeitura ? "" : '<button type="button" class="btn alt" data-ensf="apagar">Apagar</button>');
+  abrirFolha(h, rod, "Ensaio", (e.rotulo || "Massa") + (e.farinha ? " · " + e.farinha : ""));
+}
+function reporEnsaio(k) {
+  const e = ensaios.find((x) => chaveEns(x) === k);
+  if (!e || !db || soLeitura) return;
+  const atual = passos[e.id];
+  if (atual && (feitosDe(e.id).size || num(atual.frioTs) > 0)) { aviso("Esse lote já recomeçou. Já não dá para o repor.", null); return; }
+  const sess = Object.entries(e.sessoes || {}).filter(([sk]) => !passos[sk]);
+  fecharFolha();
+  gravarPasso(e.id, e.passos || {});
+  for (const [sk, sv] of sess) gravarPasso(sk, sv);
+  ensaios = ensaios.filter((x) => x !== e);
+  gravarEnsaios().catch(falhou);
+  renderPizzas();
+  aviso((e.rotulo || "O lote") + " voltou aos lotes.", () => {
+    if (atual) gravarPasso(e.id, atual); else apagarPasso(e.id);
+    for (const [sk] of sess) apagarPasso(sk);
+    ensaios = [e].concat(ensaios.filter((x) => chaveEns(x) !== chaveEns(e)));
+    gravarEnsaios().catch(falhou);
+    renderPizzas();
+  });
+}
+function apagarEnsaio(k) {
+  const i = ensaios.findIndex((x) => chaveEns(x) === k);
+  if (i < 0 || !db || soLeitura) return;
+  const e = ensaios[i];
+  fecharFolha();
+  ensaios = ensaios.filter((x) => x !== e);
+  renderPizzas();
+  gravarEnsaios().then(() => aviso("Ensaio apagado.", () => {
+    ensaios = ensaios.slice(0, i).concat([e], ensaios.slice(i));
+    gravarEnsaios().catch(falhou);
+    renderPizzas();
+  })).catch(falhou);
+}
+$("#folha").addEventListener("click", (ev) => {
+  const t = ev.target;
+  if (!t.closest) return;
+  if (folha.item === "ensaio-conf" && folha.ens) {
+    const b = t.closest("[data-en]");
+    if (!b) return;
+    const E = folha.ens, tx = $("#folha .entx"), motivo = (tx ? tx.value : E.motivo).trim();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (b.dataset.en === "nao") { folha.item = null; folha.ens = null; abrirLote(E.id); return; }
+    const ids = [E.id].concat([...document.querySelectorAll("#folha .enoutro:checked")].map((x) => x.value));
+    fecharFolha();
+    marcarEnsaio(ids, motivo);
+    return;
+  }
+  if (folha.item === "ensaio") {
+    const b = t.closest("[data-ensf]");
+    if (b && b.dataset.ensf === "repor") reporEnsaio(folha.ensK);
+    else if (b && b.dataset.ensf === "apagar") apagarEnsaio(folha.ensK);
+  }
+});
+$("#folha").addEventListener("change", (ev) => {
+  if (folha.item !== "ensaio-conf" || !folha.ens || !ev.target.classList.contains("enoutro")) return;
+  if (ev.target.checked) folha.ens.com.add(ev.target.value); else folha.ens.com.delete(ev.target.value);
+  const b = $('#folha [data-en="sim"]');
+  if (b) b.textContent = rotMarcar(1 + document.querySelectorAll("#folha .enoutro:checked").length);
+});
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest && ev.target.closest("[data-ens], [data-fcens]");
+  if (b && b.dataset.ens) abrirEnsaio(b.dataset.ens);
+  else if (b) abrirConfEnsaio(b.dataset.fcens);
+});
+$("#pzPassos").addEventListener("toggle", (ev) => { if (ev.target.classList && ev.target.classList.contains("pzens")) ensAberto = ev.target.open; }, true);
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#folha").hidden && !wiz) { ev.preventDefault(); fecharFolha(); } });
 document.addEventListener("pointerdown", (ev) => {
   const cv = ev.target.closest && ev.target.closest("#hjCv");
@@ -7123,6 +7377,12 @@ renderGramas();
     render();
     if (folha.item === "arquivo") renderArquivo();
   }, () => {});
+  db.doc("config/ensaios").onSnapshot((snap) => {
+    const d = snap.exists ? snap.data() : null;
+    ensaios = d && Array.isArray(d.lista) ? d.lista.filter((e) => e && e.id && e.em) : [];
+    renderPizzas();
+    if (folha.item === "ensaio") renderFolhaEnsaio();
+  }, () => {});
   db.collection("passos").onSnapshot((snap) => {
     const ids = new Set();
     for (const d of snap.docs) { ids.add(d.id); if (!passosPend[d.id]) passos[d.id] = { ...d.data() }; }
@@ -7155,6 +7415,6 @@ html.cs-vv .folha,html.cs-vv .wiz,html.cs-vv .loja,html.cs-vv #csEntrar{top:var(
 html.cs-vv .chips{top:calc(var(--cs-sb) + var(--vv-t,0px))}
 @media (max-width:760px){html.cs-vv .tabs{transform:translateY(var(--vv-b,0px))}}
 </style>
-<script src="ecra.js?v=ce3ad434a2"></script>
+<script src="ecra.js?v=4654a60b4d"></script>
 </body>
 </html>
