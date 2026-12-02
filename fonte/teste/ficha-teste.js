@@ -60,9 +60,11 @@ process.on("unhandledRejection", (e) => { console.log(log.join("\n")); console.l
   await page.waitForTimeout(600);
   const tit = await page.evaluate(() => document.querySelector("#flK").textContent + " | " + document.querySelector("#flTit").textContent);
   confere(tit === "Ficha de prova | A1 · 24 h", "abre a ficha: " + tit);
-  for (const [g, k, v] of [["sai", "croc", 4], ["sai", "sabor", 5], ["sai", "aspeto", 4], ["v20", "croc", 3], ["v20", "sabor", 4], ["", "elast", 4]]) {
+  for (const [g, k, v] of [["sai", "croc", 4], ["sai", "sabor", 5], ["sai", "aspeto", 4], ["v20", "croc", 3], ["v20", "sabor", 4]]) {
     await page.click('#folha [data-fg="' + g + '"][data-fk="' + k + '"][data-fv="' + v + '"]');
   }
+  await page.click('#folha [data-fa="rija"]');
+  confere((await page.getAttribute('#folha [data-fa="rija"]', "aria-pressed")) === "true", "ao abrir: rija");
   confere((await page.textContent("#folha .fcnota")) === "4", "nota ao vivo: " + (await page.textContent("#folha .fcnota")));
   await page.fill("#folha .fcforno", "3:30");
   await page.fill("#folha .fctx", "Borda alta e estaladiça; miolo bom.");
@@ -75,7 +77,7 @@ process.on("unhandledRejection", (e) => { console.log(log.join("\n")); console.l
   await page.click('#folha [data-fc="guardar"]');
   await page.waitForTimeout(700);
   const guardado = await page.evaluate(() => { const p = window.__cs.get("passos/massa-A").data, pv = (p.provas || {})["24"] || {}; return { f: pv.ficha, provada: pv.provada > 0, tirada: pv.tirada > 0 }; });
-  confere(guardado.f && guardado.f.sai.croc === 4 && guardado.f.v20.sabor === 4 && guardado.f.elast === 4 && guardado.f.forno === "3:30" && guardado.f.fotos.length === 1, "guardado no Supabase (a fingir): notas, forno e foto");
+  confere(guardado.f && guardado.f.sai.croc === 4 && guardado.f.v20.sabor === 4 && guardado.f.abriu === "rija" && guardado.f.forno === "3:30" && guardado.f.fotos.length === 1, "guardado no Supabase (a fingir): notas, como abriu, forno e foto");
   confere(guardado.provada && guardado.tirada, "fica marcada como provada");
   confere(/Ficha guardada/.test(await page.textContent("#toastTx")), "aviso: " + (await page.textContent("#toastTx")));
   const cel = await page.evaluate(() => { const b = document.querySelector('.fcabrir[data-fclote="massa-A"][data-d="24"]'); return { txt: b.textContent, melhor: b.classList.contains("melhor") }; });

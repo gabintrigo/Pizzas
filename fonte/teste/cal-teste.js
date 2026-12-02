@@ -13,6 +13,7 @@ process.on("exit", () => servidor.kill());
   await new Promise((r) => setTimeout(r, 700));
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 440, height: 894 }, serviceWorkers: "block", acceptDownloads: true, timezoneId: "Europe/Lisbon" });
+  await ctx.clock.install({ time: new Date("2026-11-28T20:00:00Z") }); // hora fixa: as provas dos dados reais ainda estão por fazer
   await ctx.addInitScript((s) => { window.__semente = s; }, semente);
   await ctx.route("**/supabase.js*", (r) => r.fulfill({ contentType: "application/javascript", body: MOCK }));
   await ctx.route("https://fonts.**/**", (r) => r.fulfill({ body: "" }));
