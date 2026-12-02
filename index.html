@@ -14,8 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" type="image/png" href="icone-192.png">
-<script src="supabase.js?v=4654a60b4d"></script>
-<script src="ligacao.js?v=4654a60b4d"></script>
+<script src="supabase.js?v=3d48bbbdff"></script>
+<script src="ligacao.js?v=3d48bbbdff"></script>
 </head>
 <body>
 <title>Compras e Stock</title>
@@ -1492,6 +1492,7 @@ li.srow > div:first-child:active{background:var(--chip)}
 .fcres td button.so.mal{color:var(--acc)}
 /* Ensaios: lotes que recomeçaram do zero */
 .flens{margin:22px 0 0;padding-top:16px;border-top:1px dashed var(--line)}
+.flf [data-ensf]{flex:1}
 .flens .btn{width:100%;min-height:48px;border-radius:16px}
 .encom{display:grid;gap:8px;margin-top:6px}
 .enl{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:16px;background:var(--chip);cursor:pointer}
@@ -5549,7 +5550,8 @@ function renderConfEnsaio() {
 function resumoEnsaio(e) {
   const p = e.passos || {}, pv = p.provas || {};
   const tiradas = DIAS.filter(([d]) => num((pv[d] || {}).tirada) > 0).length, fichas = DIAS.filter(([d]) => fichaDe(p, d)).length;
-  return (num(e.frioTs) > 0 ? "No frio a " + diaMes(e.frioTs) : "Ficou a meio") + " · " + (e.motivo || tiradas + (tiradas === 1 ? " prova tirada, " : " provas tiradas, ") + fichas + (fichas === 1 ? " ficha" : " fichas"));
+  const mot = String(e.motivo || "").trim(), curto = mot.length > 64 ? mot.slice(0, 64).replace(/[\s,.;:]+\S*$/, "") + "…" : mot;
+  return (num(e.frioTs) > 0 ? "No frio a " + diaMes(e.frioTs) : "Ficou a meio") + " · " + (curto || tiradas + (tiradas === 1 ? " prova tirada, " : " provas tiradas, ") + fichas + (fichas === 1 ? " ficha" : " fichas"));
 }
 function htmlEnsaios() {
   if (!ensaios.length) return "";
@@ -5587,7 +5589,7 @@ function renderFolhaEnsaio() {
   } else h += '<p class="flsub">Ficou a meio da receita.</p>';
   const atual = passos[e.id], livre = !atual || (!feitosDe(e.id).size && !(num(atual.frioTs) > 0));
   h += '<p class="quem">Marcado como ensaio a ' + esc(diaMes(e.em)) + " às " + hora(e.em) + (livre ? "" : ". O lote já recomeçou, por isso já não dá para o repor") + ".</p>";
-  const rod = (livre && !soLeitura ? '<button type="button" class="btn prim" data-ensf="repor">Repor o lote</button>' : "") + (soLeitura ? "" : '<button type="button" class="btn alt" data-ensf="apagar">Apagar</button>');
+  const rod = (livre && !soLeitura ? '<button type="button" class="btn alt" data-ensf="repor">Repor o lote</button>' : "") + (soLeitura ? "" : '<button type="button" class="btn alt" data-ensf="apagar">Apagar</button>');
   abrirFolha(h, rod, "Ensaio", (e.rotulo || "Massa") + (e.farinha ? " · " + e.farinha : ""));
 }
 function reporEnsaio(k) {
@@ -7415,6 +7417,6 @@ html.cs-vv .folha,html.cs-vv .wiz,html.cs-vv .loja,html.cs-vv #csEntrar{top:var(
 html.cs-vv .chips{top:calc(var(--cs-sb) + var(--vv-t,0px))}
 @media (max-width:760px){html.cs-vv .tabs{transform:translateY(var(--vv-b,0px))}}
 </style>
-<script src="ecra.js?v=4654a60b4d"></script>
+<script src="ecra.js?v=3d48bbbdff"></script>
 </body>
 </html>
