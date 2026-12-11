@@ -719,6 +719,7 @@ body.ljon .toast{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
 .bwarco .mk{fill:var(--wc);stroke:color-mix(in srgb,var(--lc) 60%,transparent);stroke-width:1.6}
 .bwarco .mk.ok{fill:var(--lc);stroke:var(--lc)}
 .bwarco .mk.px{stroke:var(--ac);stroke-width:2.2;animation:bwMk 1.8s ease-in-out infinite}
+.bwarco .mk.nf{stroke:color-mix(in srgb,var(--lc) 30%,transparent);stroke-dasharray:2 2}
 @keyframes bwMk{50%{stroke-width:4}}
 .bwarco .dc{fill:var(--lc);stroke:var(--wc);stroke-width:2}
 .bwarco .dg{fill:var(--lc);opacity:.2;animation:bwDg 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
@@ -800,6 +801,8 @@ body.ljon .toast{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
 .pd.fora{background:var(--ac);box-shadow:0 0 0 4px rgba(255,74,61,.16)}
 .pd.px{box-shadow:inset 0 0 0 2.2px var(--ac);animation:bwPx 1.8s ease-in-out infinite}
 .pd.res{width:6px;height:6px;margin:0 5px;background:var(--wt);box-shadow:none}
+.pd.nf{box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--lc,#8A8079) 30%,transparent)}
+.pd.nf::after{content:"";position:absolute;left:4px;right:4px;top:calc(50% - .75px);height:1.5px;border-radius:1px;background:color-mix(in srgb,var(--lc,#8A8079) 60%,transparent)}
 @keyframes bwPx{50%{box-shadow:inset 0 0 0 2.2px var(--ac),0 0 0 5px rgba(255,74,61,.14)}}
 .bw.entra .bwrack .pd{animation:bwPdIn .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--k) * 26ms + 220ms)}
 .bw.entra .bwrack .pd.px{animation:bwPdIn .5s cubic-bezier(.3,1.6,.5,1) both,bwPx 1.8s ease-in-out 1.4s infinite;animation-delay:calc(var(--k) * 26ms + 220ms),1.4s}
@@ -811,6 +814,7 @@ body.ljon .toast{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
 .bwleg .pd.ok::after{background-size:100%}
 .bwleg .pd.fora{box-shadow:none}
 .bwleg .pd.px{animation:none;box-shadow:inset 0 0 0 1.6px var(--ac)}
+.bwleg .pd.nf::after{left:3px;right:3px}
 
 /* linha do tempo */
 .bwlinha .bwr{gap:8px}
@@ -1008,6 +1012,9 @@ input:checked+.box{background:var(--basil);border-color:var(--basil)}
 .mini{min-height:34px;padding:0 13px;border:0;border-radius:99px;background:var(--chip);color:var(--ink);font:500 13px Geist,Inter,sans-serif}
 .toast{padding:10px 10px 10px 18px;border-radius:20px;background:light-dark(#141317,#F2F0EB);color:light-dark(#F2F0EB,#141317);font:500 14px Geist,Inter,sans-serif;box-shadow:0 18px 40px -16px rgba(0,0,0,.55)}
 .toast button{border-radius:99px;background:light-dark(rgba(242,240,235,.14),rgba(20,19,23,.1));color:inherit;font:600 14px Geist,Inter,sans-serif}
+/* com left:50% o aviso só tinha meio ecrã de largura: os textos compridos partiam em 3 linhas e o «Desfazer» ficava cortado */
+.toast{width:max-content}
+.toast button{flex:none}
 
 /* stock */
 .ler{padding:16px 16px 18px}
@@ -1351,6 +1358,12 @@ li.srow > div:first-child:active{background:var(--chip)}
 .flfc{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1.5px dashed var(--line);border-radius:14px;background:transparent;color:var(--muted);font:500 13.5px Geist,Inter,sans-serif;text-align:left;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .flfc.tem{border:0;background:var(--chip);color:var(--ink)}
 .flfc b{font:600 15px Geist,Inter,sans-serif;color:var(--acc)}
+/* prova não feita (ex.: ninguém em casa): sai da agenda e das contas */
+.flprov li.cnf .flfc{grid-column:1 / 3}
+.flnf{min-height:40px;padding:0 14px;border:1.5px dashed var(--line);border-radius:14px;background:transparent;color:var(--muted);font:500 13.5px Geist,Inter,sans-serif;white-space:nowrap;cursor:pointer}
+.flnf.des{grid-column:2 / -1;border-style:solid;color:var(--ink)}
+.flnf:disabled{opacity:.55;cursor:default}
+.flprov li.nf .flb b{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
 .fctop{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:2px 0 4px}
 .fck{margin:0;font:500 11px var(--mono,"JetBrains Mono",monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .fcnota{margin:2px 0 0;font:300 54px/1 Geist,Inter,sans-serif;letter-spacing:-.045em;color:var(--ink)}
@@ -1382,6 +1395,8 @@ li.srow > div:first-child:active{background:var(--chip)}
 .fcres td button.vazio{background:transparent;box-shadow:none;border:1.5px dashed var(--line);color:var(--muted);font-size:20px}
 .fcres td button.melhor{background:var(--acc);color:#fff}
 .fcres td button.melhor small{color:rgba(255,255,255,.85)}
+.fcres td .fcnf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:60px;border-radius:16px;border:1.5px dashed var(--line);color:var(--muted);font:300 20px/1 Geist,Inter,sans-serif}
+.fcres td .fcnf small{font:500 10.5px var(--mono,"JetBrains Mono",monospace);letter-spacing:.04em}
 .flpre{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--chip);margin:14px 0 2px}
 .flpr{flex:1;min-height:42px;border:0;border-radius:99px;background:transparent;color:var(--muted);font:600 15px Geist,Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s}
 .flpr[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
@@ -4339,9 +4354,16 @@ function criarLote(L, receita, nota) {
 function marcarProva(id, d, campo, on) {
   if (!db || soLeitura) return;
   const p = passos[id] || {}, pv = { ...((p.provas || {})[d] || {}) };
-  pv[campo] = on ? Date.now() : null;
-  if (campo === "provada" && on && !(num(pv.tirada) > 0)) pv.tirada = pv.provada;
-  if (campo === "tirada" && !on) pv.provada = null;
+  if (campo === "naoFeita") {
+    // ao desfazer, sai também o «provada» marcado à mesma hora (foi assim que a prova das 24 h da massa C ficou de fora, antes deste botão)
+    if (!on && num(pv.provada) > 0 && num(pv.provada) === num(pv.naoFeita)) pv.provada = null;
+    pv.naoFeita = on ? Date.now() : null;
+    if (on) pv.provada = null;
+  } else {
+    pv[campo] = on ? Date.now() : null;
+    if (campo === "provada" && on && !(num(pv.tirada) > 0)) pv.tirada = pv.provada;
+    if (campo === "tirada" && !on) pv.provada = null;
+  }
   gravarPasso(id, { ...p, provas: { ...(p.provas || {}), [d]: pv } });
 }
 let chavesDiaM = null;
@@ -4354,13 +4376,15 @@ function docsDeProva(lt, d) {
 }
 function estadoProva(lt, d) {
   const pv = (lt.p.provas || {})[d] || {};
+  // não feita (ex.: ninguém em casa à hora): sai da agenda, dos avisos e das contas de provadas
+  if (num(pv.naoFeita) > 0) return { tirada: 0, provada: 0, naoFeita: num(pv.naoFeita) };
   let tirada = num(pv.tirada) > 0 ? num(pv.tirada) : 0, provada = num(pv.provada) > 0 ? num(pv.provada) : 0;
   for (const docId of docsDeProva(lt, d)) {
     const doc = passos[docId] || {}, fe = feitosDe(docId), tp = doc.tempos || {};
     if (!tirada && fe.has("frio.0")) tirada = num(tp["frio.0"]) || 1;
     if (!provada && (doc.feitaId || (fe.size && todasChavesDia().every((k) => fe.has(k))))) provada = num(tp["provar.3"]) || 1;
   }
-  return { tirada, provada };
+  return { tirada, provada, naoFeita: 0 };
 }
 function agendaLotes() {
   const ev = [];
@@ -4370,7 +4394,7 @@ function agendaLotes() {
       const bola = lt.bolas[idx];
       if (!bola) return;
       const st = estadoProva(lt, d);
-      if (st.provada) return;
+      if (st.provada || st.naoFeita) return;
       const tirar = lt.frioTs + (Number(d) - 2) * 3600e3, provar = lt.frioTs + Number(d) * 3600e3;
       ev.push({ lt, d, rot, bola, tirar, provar, tirada: st.tirada, fase: st.tirada ? "provar" : "tirar", ts: st.tirada ? provar : tirar });
     });
@@ -4722,7 +4746,7 @@ function desenharLinha() {
   mix(1);
   // provas que dá para fazer juntas
   const pend = [];
-  lts.forEach((lt, r) => DIAS.forEach(([d], idx) => { if (lt.bolas[idx] && !estadoProva(lt, d).provada) pend.push({ r, t: lt.frioTs + Number(d) * 3600e3 }); }));
+  lts.forEach((lt, r) => DIAS.forEach(([d], idx) => { const st = estadoProva(lt, d); if (lt.bolas[idx] && !st.provada && !st.naoFeita) pend.push({ r, t: lt.frioTs + Number(d) * 3600e3 }); }));
   pend.sort((a, b) => a.t - b.t);
   for (let i = 0; i < pend.length; i++) {
     const grupo = pend.filter((p) => Math.abs(p.t - pend[i].t) <= 60 * 60e3);
@@ -4742,9 +4766,10 @@ function desenharLinha() {
     DIAS.forEach(([d, , rot], idx) => {
       if (!lt.bolas[idx]) return;
       const tp = lt.frioTs + Number(d) * 3600e3, st = estadoProva(lt, d), xa = X(tp - 2 * 3600e3), xb = X(tp);
-      c.fillStyle = cor; mix(st.provada ? 0.35 : 0.8); cvRR(c, xa, y - 5, Math.max(4, xb - xa), 10, 5); c.fill(); mix(1);
+      c.fillStyle = cor; mix(st.provada ? 0.35 : st.naoFeita ? 0.12 : 0.8); cvRR(c, xa, y - 5, Math.max(4, xb - xa), 10, 5); c.fill(); mix(1);
       c.beginPath(); c.arc(xb, y, 6, 0, 7);
-      if (st.provada) { c.fillStyle = cor; c.fill(); c.strokeStyle = papel; c.lineWidth = 1.8; c.beginPath(); c.moveTo(xb - 2.8, y + 0.2); c.lineTo(xb - 0.8, y + 2.2); c.lineTo(xb + 3, y - 2); c.stroke(); }
+      if (st.naoFeita) { c.fillStyle = papel; c.fill(); c.strokeStyle = cor; c.lineWidth = 1.6; mix(0.45); c.stroke(); c.beginPath(); c.moveTo(xb - 3, y); c.lineTo(xb + 3, y); c.stroke(); mix(1); }
+      else if (st.provada) { c.fillStyle = cor; c.fill(); c.strokeStyle = papel; c.lineWidth = 1.8; c.beginPath(); c.moveTo(xb - 2.8, y + 0.2); c.lineTo(xb - 0.8, y + 2.2); c.lineTo(xb + 3, y - 2); c.stroke(); }
       else { c.fillStyle = papel; c.fill(); c.strokeStyle = cor; c.lineWidth = 2.2; c.stroke(); c.fillStyle = ink; mix(0.7); c.font = CVF.mono(9.5); c.textAlign = "center"; c.fillText(lt.bolas[idx] + " · " + d + "h", xb, y - 10); c.textAlign = "left"; mix(1); }
     });
     c.restore();
@@ -4821,8 +4846,10 @@ function renderFolhaLote() {
       const b = lt.bolas[idx];
       if (!b) return "";
       const st = estadoProva(lt, d), t = lt.frioTs + Number(d) * 3600e3, fc = fichaDe(lt.p, d), nt = notaFicha(fc);
+      if (st.naoFeita) return '<li class="nf"><span class="flb"><b>' + b + " · " + rot + "</b><small>" + esc(diaHora(t)) + '<br>Não feita</small></span><button type="button" class="flnf des" data-d="' + d + '"' + dis + ">Desfazer</button></li>";
+      const bnf = st.provada ? "" : '<button type="button" class="flnf" data-d="' + d + '"' + dis + ">Não feita</button>";
       const bfc = '<button type="button" class="flfc' + (fc ? " tem" : "") + '" data-d="' + d + '"' + dis + ">" + (fc ? '<b>' + (nt > 0 ? fmtNota(nt) : ABRIU_CURTO[fc.abriu] || "—") + "</b> Ficha de prova" + (fc.nota ? " · " + esc(fc.nota.slice(0, 40)) + (fc.nota.length > 40 ? "…" : "") : "") : "＋ Ficha de prova") + "</button>";
-      return '<li><span class="flb"><b>' + b + " · " + rot + "</b><small>" + esc(diaHora(t)) + "<br>tira às " + hora(t - 2 * 3600e3) + '</small></span><label class="flt"><input type="checkbox" class="flpv" data-d="' + d + '" data-c="tirada"' + (st.tirada ? " checked" : "") + dis + '>Fora do frio</label><label class="flt"><input type="checkbox" class="flpv" data-d="' + d + '" data-c="provada"' + (st.provada ? " checked" : "") + dis + ">Provada</label>" + bfc + "</li>";
+      return "<li" + (bnf ? ' class="cnf"' : "") + '><span class="flb"><b>' + b + " · " + rot + "</b><small>" + esc(diaHora(t)) + "<br>tira às " + hora(t - 2 * 3600e3) + '</small></span><label class="flt"><input type="checkbox" class="flpv" data-d="' + d + '" data-c="tirada"' + (st.tirada ? " checked" : "") + dis + '>Fora do frio</label><label class="flt"><input type="checkbox" class="flpv" data-d="' + d + '" data-c="provada"' + (st.provada ? " checked" : "") + dis + ">Provada</label>" + bfc + bnf + "</li>";
     }).join("") + "</ul>";
     const res = lt.bolas.slice(DIAS.length);
     if (res.length) h += '<p class="flsub">' + (res.length > 1 ? "As bolas " + juntarE(res) + " ficam" : "A bola " + res[0] + " fica") + " de reserva.</p>";
@@ -5274,6 +5301,14 @@ async function fotoPequena(file) {
 $("#folha").addEventListener("click", (ev) => {
   const t = ev.target;
   if (!t.closest) return;
+  const nf = t.closest(".flnf");
+  if (nf && folha.id) {
+    if (nf.disabled) return;
+    const id = folha.id, d = nf.dataset.d, on = !nf.classList.contains("des"), rot = (DIAS.find(([x]) => x === d) || [d, 0, d + " h"])[2];
+    marcarProva(id, d, "naoFeita", on);
+    if (on) aviso("Prova das " + rot + " marcada como não feita.", () => marcarProva(id, d, "naoFeita", false));
+    return;
+  }
   const ab = t.closest(".flfc");
   if (ab && folha.id) { abrirFicha(folha.id, ab.dataset.d, folha.id); return; }
   if (folha.item !== "ficha" || !FICHA) return;
@@ -5372,6 +5407,7 @@ function htmlResultados() {
     h += '<tr><th scope="row"><i style="background:' + lt.linha + '"></i>' + esc(lt.L + (lt.multi ? lt.n : "")) + "</th>" + DIAS.map(([d, , rot], idx) => {
       const nt = cel[lt.id + d], bola = lt.bolas[idx], ab = (fichaDe(lt.p, d) || {}).abriu, abt = ABRIU_CURTO[ab];
       if (!bola) return "<td></td>";
+      if (estadoProva(lt, d).naoFeita) return '<td><span class="fcnf" role="img" aria-label="' + bola + " · " + rot + ': não feita">—<small>' + bola + "</small></span></td>";
       const cls = nt > 0 ? (nt === melhor[d] && lts.length > 1 ? " melhor" : "") : abt ? " so" + (ab === "bem" ? "" : " mal") : " vazio";
       return '<td><button type="button" class="fcabrir' + cls + '" data-fclote="' + lt.id + '" data-d="' + d + '" aria-label="' + bola + " · " + rot + (nt > 0 ? ": nota " + fmtNota(nt) : abt ? ": " + abt.toLowerCase() + ", sem notas" : ": sem ficha") + '">' + (nt > 0 ? fmtNota(nt) : abt ? "<em>" + abt + "</em>" : "＋") + "<small>" + bola + "</small></button></td>";
     }).join("") + "</tr>";
@@ -5425,7 +5461,7 @@ function exportarProvas() {
     const bola = lt.bolas[idx];
     if (!bola) return;
     const st = estadoProva(lt, d), f = fichaDe(lt.p, d) || {}, sai = f.sai || {}, v20 = f.v20 || {}, nt = notaFicha(f);
-    ls.push([lt.rotulo, lt.nome, (ehNY(lt.r) ? "Nova Iorque: " : "") + txtReceita(gramasReceita(lt.r)), dataHora(lt.frioTs), rot, bola, st.tirada > 1 ? dataHora(st.tirada) : st.tirada ? "sim" : "", st.provada > 1 ? dataHora(st.provada) : st.provada ? "sim" : "",
+    ls.push([lt.rotulo, lt.nome, (ehNY(lt.r) ? "Nova Iorque: " : "") + txtReceita(gramasReceita(lt.r)), dataHora(lt.frioTs), rot, bola, st.tirada > 1 ? dataHora(st.tirada) : st.tirada ? "sim" : "", st.naoFeita ? "não feita" : st.provada > 1 ? dataHora(st.provada) : st.provada ? "sim" : "",
       nt > 0 ? Math.round(nt * 10) / 10 : "", abriu[f.abriu] || "", num(sai.croc) || "", num(sai.sabor) || "", num(sai.aspeto) || "", num(v20.croc) || "", num(v20.sabor) || "", f.forno || "", f.nota || ""]);
   });
   partilharFicheiro("provas-" + hojeISO() + ".csv", csvDe(ls));
@@ -5559,8 +5595,11 @@ function renderFolhaEnsaio() {
       const b = bolas[idx];
       if (!b) return "";
       const pv = (p.provas || {})[d] || {}, f = fichaDe(p, d), nt = notaFicha(f), partes = [];
-      if (num(pv.tirada) > 0) partes.push("tirada " + diaHora(pv.tirada));
-      if (num(pv.provada) > 0) partes.push("provada");
+      if (num(pv.naoFeita) > 0) partes.push("não feita");
+      else {
+        if (num(pv.tirada) > 0) partes.push("tirada " + diaHora(pv.tirada));
+        if (num(pv.provada) > 0) partes.push("provada");
+      }
       if (f && abriu[f.abriu]) partes.push(abriu[f.abriu].toLowerCase());
       if (nt > 0) partes.push("nota " + fmtNota(nt));
       if (f && f.nota) partes.push("«" + f.nota + "»");
@@ -6277,16 +6316,16 @@ function bwLote(lt, agora) {
   }
   const idade = Math.max(0, agora - lt.frioTs), ih = idade / 3600e3, H = Math.max(72, Math.ceil(ih / 12) * 12);
   const ev = DIAS.map(([d, , r], idx) => ({ d, r, bola: lt.bolas[idx], st: estadoProva(lt, d), t: lt.frioTs + Number(d) * 3600e3 }));
-  const prox = ev.find((e) => e.bola && !e.st.provada), fora = ev.find((e) => e.bola && e.st.tirada && !e.st.provada);
+  const prox = ev.find((e) => e.bola && !e.st.provada && !e.st.naoFeita), fora = ev.find((e) => e.bola && e.st.tirada && !e.st.provada);
   let arco = '<svg class="bwarco" viewBox="0 0 160 66" data-frio="' + lt.frioTs + '" data-h="' + H + '" aria-hidden="true"><path class="a0" d="M8 58Q80 -14 152 58"/><path class="a1" d="' + bwArcoD(bento.entra ? 0 : Math.min(1, ih / H)) + '"/>';
   for (const e of ev) {
     if (!e.bola) continue;
     const q = bwArcoPts(Math.min(1, Number(e.d) / H)).B;
-    arco += '<circle class="mk' + (e.st.provada ? " ok" : e === prox ? " px" : "") + '" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (e.st.provada ? 4.4 : 3.8) + '"/>';
+    arco += '<circle class="mk' + (e.st.provada ? " ok" : e.st.naoFeita ? " nf" : e === prox ? " px" : "") + '" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (e.st.provada ? 4.4 : 3.8) + '"/>';
   }
   const p0 = bwArcoPts(bento.entra ? 0 : Math.min(1, ih / H)).B;
   arco += '<g class="dot" transform="translate(' + p0[0].toFixed(1) + " " + p0[1].toFixed(1) + ')"><circle class="dg" r="9"/><circle class="dc" r="4.4"/></g></svg>';
-  let nx = "Todas as provas feitas.";
+  let nx = ev.some((e) => e.bola && e.st.naoFeita) ? "Sem provas por fazer." : "Todas as provas feitas.";
   if (prox) { const tirar = prox.t - 2 * 3600e3, q = prox.st.tirada ? prox.t : tirar; nx = (prox.st.tirada ? "Provar " : "Tirar ") + prox.bola + " às " + hora(q) + ' · <b data-rel="' + q + '" data-relc="1">' + bwRel(q - agora) + "</b>"; }
   return '<article class="bw1 bwlote" data-lote="' + lt.id + '" tabindex="0" role="button" style="--lc:' + lt.linha + '" aria-label="' + esc(lt.rotulo + ", " + Math.floor(ih) + " horas no frio") + '">' + bwCab(rot, prox ? prox.d + " H" : "✓", lt.linha) +
     '<div class="bwbig"><span data-dh="' + lt.frioTs + '">' + rolar("lh:" + lt.id, String(Math.floor(ih))) + "</span><small>h</small></div>" +
@@ -6352,19 +6391,21 @@ function bwAgenda(gs, agora) {
 }
 function bwProvas(frio, agora) {
   if (!frio.length) return "";
-  let tot = 0, ok = 0, n = 0, rows = "";
+  let tot = 0, ok = 0, n = 0, rows = "", nfs = 0;
   for (const lt of frio) {
     const ev = DIAS.map(([d, , r], idx) => ({ d, r, bola: lt.bolas[idx], st: estadoProva(lt, d), t: lt.frioTs + Number(d) * 3600e3 }));
-    const prox = ev.find((e) => e.bola && !e.st.provada);
+    const prox = ev.find((e) => e.bola && !e.st.provada && !e.st.naoFeita);
     let dots = "";
     lt.bolas.forEach((b, i) => {
       const e = ev[i] && ev[i].bola ? ev[i] : null;
-      if (e) { tot++; if (e.st.provada) ok++; }
-      dots += '<i class="pd' + (!e ? " res" : e.st.provada ? " ok" : e.st.tirada ? " fora" : e === prox ? " px" : "") + '" style="--k:' + n++ + '" title="' + esc(b + (e ? " · " + e.r + (e.st.provada ? " · provada" : e.st.tirada ? " · fora do frio" : "") : " · reserva")) + '"></i>';
+      if (e && e.st.naoFeita) nfs++;
+      else if (e) { tot++; if (e.st.provada) ok++; }
+      dots += '<i class="pd' + (!e ? " res" : e.st.naoFeita ? " nf" : e.st.provada ? " ok" : e.st.tirada ? " fora" : e === prox ? " px" : "") + '" style="--k:' + n++ + '" title="' + esc(b + (e ? " · " + e.r + (e.st.naoFeita ? " · não feita" : e.st.provada ? " · provada" : e.st.tirada ? " · fora do frio" : "") : " · reserva")) + '"></i>';
     });
-    const notas = DIAS.map(([d]) => notaFicha(fichaDe(lt.p, d) || {})).filter((x) => x > 0), feitasN = ev.filter((e) => e.bola && e.st.provada).length, deN = ev.filter((e) => e.bola).length;
+    // as provas não feitas não contam: 1 de 2 provadas, e não 1 de 3
+    const notas = DIAS.map(([d]) => notaFicha(fichaDe(lt.p, d) || {})).filter((x) => x > 0), feitasN = ev.filter((e) => e.bola && e.st.provada).length, deN = ev.filter((e) => e.bola && !e.st.naoFeita).length;
     const nx = notas.length ? "nota <b>" + fmtNota(notas.reduce((a, b) => a + b, 0) / notas.length) + "</b>" : feitasN + "/" + deN + " provadas";
-    rows += '<div class="bwrow" data-lote="' + lt.id + '" role="button" tabindex="0" style="--lc:' + lt.linha + '" aria-label="' + esc(lt.rotulo + ": " + ev.filter((e) => e.bola && e.st.provada).length + " de " + ev.filter((e) => e.bola).length + " provas feitas") + '"><span class="bwrl"><i></i>' + esc(lt.L + (lt.multi ? "·" + lt.n : "")) + '</span><span class="bwdots">' + dots + '</span><span class="bwrn">' + nx + "</span></div>";
+    rows += '<div class="bwrow" data-lote="' + lt.id + '" role="button" tabindex="0" style="--lc:' + lt.linha + '" aria-label="' + esc(lt.rotulo + ": " + feitasN + " de " + deN + " provas feitas") + '"><span class="bwrl"><i></i>' + esc(lt.L + (lt.multi ? "·" + lt.n : "")) + '</span><span class="bwdots">' + dots + '</span><span class="bwrn">' + nx + "</span></div>";
   }
   if (!bento.pv) { try { bento.pv = localStorage.getItem("compras.pv") || "pontos"; } catch (e) { bento.pv = "pontos"; } }
   const v = bento.pv === "linha" ? "linha" : "pontos", z = linhaT.zoom || (window.innerWidth < 560 ? 36 : 72);
@@ -6372,7 +6413,7 @@ function bwProvas(frio, agora) {
   return '<section class="bw2 bwprov hjpap" data-pv="' + v + '">' +
     bwCab("Provas", seg("Vista", '<button type="button" data-bw="pv" data-v="pontos" aria-pressed="' + (v === "pontos") + '">Pontos</button><button type="button" data-bw="pv" data-v="linha" aria-pressed="' + (v === "linha") + '">Linha</button>'), VERM) +
     '<div class="bwbig md">' + rolar("prov", ok + "/" + tot) + "<small>provadas · " + (tot ? Math.round((ok / tot) * 100) : 0) + " %</small></div>" +
-    '<div class="bwpv bwpv-p"><div class="bwrack">' + rows + '</div><p class="bwleg"><span><i class="pd ok"></i>provada</span><span><i class="pd fora"></i>fora do frio</span><span><i class="pd px"></i>a seguir</span><span><i class="pd"></i>por provar</span></p></div>' +
+    '<div class="bwpv bwpv-p"><div class="bwrack">' + rows + '</div><p class="bwleg"><span><i class="pd ok"></i>provada</span><span><i class="pd fora"></i>fora do frio</span><span><i class="pd px"></i>a seguir</span><span><i class="pd"></i>por provar</span>' + (nfs ? '<span><i class="pd nf"></i>não feita</span>' : "") + "</p></div>" +
     '<div class="bwpv bwpv-l"><div class="bwlz">' + seg("Escala", '<button type="button" data-bw="zoom" data-z="36" aria-pressed="' + (z === 36) + '">36 h</button><button type="button" data-bw="zoom" data-z="72" aria-pressed="' + (z === 72) + '">3 dias</button>') + '<button type="button" class="bwmini" id="hjAgora">Agora</button></div>' +
     '<div class="hjcv"><canvas id="hjCv" aria-label="Linha do tempo das provas de todos os lotes" role="img"></canvas></div><p class="hjleg"><span><i class="lg1"></i>no frio</span><span><i class="lg2"></i>fora do frio</span><span><i class="lg3"></i>prova</span><span><i class="lg4"></i>dá para provar juntas</span></p></div></section>';
 }

@@ -7,12 +7,13 @@ const FS = path.join(DIR, "node_modules", "@fontsource");
 const FONTES = { "geist-300": "geist/files/geist-latin-300-normal.woff2", "geist-400": "geist/files/geist-latin-400-normal.woff2", "geist-500": "geist/files/geist-latin-500-normal.woff2", "geist-600": "geist/files/geist-latin-600-normal.woff2", "jb-500": "jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2" };
 const CSS = [["Geist", 300, "geist-300"], ["Geist", 400, "geist-400"], ["Geist", 500, "geist-500"], ["Geist", 600, "geist-600"], ["JetBrains Mono", 500, "jb-500"]].map(([f, w, k]) => "@font-face{font-family:'" + f + "';font-weight:" + w + ";src:url(https://fonts.gstatic.com/local/" + k + ".woff2) format('woff2')}").join("\n");
 
-async function abrir({ porta, semente, escuro = false, largura = 440, altura = 894, antes } = {}) {
+async function abrir({ porta, semente, escuro = false, largura = 440, altura = 894, antes, relogio } = {}) {
   const servidor = spawn("python3", ["-m", "http.server", String(porta), "--bind", "127.0.0.1"], { cwd: SITE, stdio: "ignore" });
   process.on("exit", () => servidor.kill());
   await new Promise((r) => setTimeout(r, 700));
   const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
   const ctx = await browser.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: 1, locale: "pt-PT", timezoneId: "Europe/Lisbon", serviceWorkers: "block", acceptDownloads: true, colorScheme: escuro ? "dark" : "light" });
+  if (relogio) await ctx.clock.install({ time: new Date(relogio) }); // hora fixa, para as provas estarem onde o teste espera
   const dados = semente || JSON.parse(fs.readFileSync(path.join(DIR, "dados-reais.json"), "utf8"));
   await ctx.addInitScript((s) => { window.__semente = s; }, dados);
   if (antes) await ctx.addInitScript(antes);
